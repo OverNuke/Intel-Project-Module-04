@@ -13,3 +13,6 @@ token*.json
 credentials*.json
 client_secret*.json
 .atl/
+
+prompts/
+banco-contexto/fuentes/DECISIONES.md
