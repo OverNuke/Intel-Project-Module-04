@@ -1,0 +1,9 @@
+{
+  "name": "ariadna-codigo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dependencias SOLO para las pruebas en Node. En n8n, Luxon (3.7.2) llega como el global DateTime.",
+  "dependencies": {
+    "luxon": "3.7.2"
+  }
+}

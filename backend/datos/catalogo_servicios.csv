@@ -1,0 +1,57 @@
+empresa_id,mesa,categoria,subcategoria,tipo_default,palabras_clave,campos_obligatorios,promovible,sensible
+ALFA,TI,Equipo de cómputo,Falla de laptop o PC,incidente,computadora|laptop|pc|no enciende|pantalla azul|lenta|se congela|monitor|teclado|mouse,tipo_equipo|sintoma|desde_cuando|ubicacion,no,no
+ALFA,TI,Equipo de cómputo,Lentitud o bloqueos,incidente,computadora|laptop|pc|no enciende|pantalla azul|lenta|se congela|monitor|teclado|mouse,tipo_equipo|sintoma|desde_cuando|ubicacion,no,no
+ALFA,TI,Equipo de cómputo,"Monitor, teclado o mouse",incidente,computadora|laptop|pc|no enciende|pantalla azul|lenta|se congela|monitor|teclado|mouse,tipo_equipo|sintoma|desde_cuando|ubicacion,no,no
+ALFA,TI,Impresión y periféricos,Impresora no imprime,incidente,impresora|imprimir|toner|escaner|etiquetas|atasco,impresora_o_ubicacion|sintoma|desde_cuando,si,no
+ALFA,TI,Impresión y periféricos,Calidad de impresión o tóner,incidente,impresora|imprimir|toner|escaner|etiquetas|atasco,impresora_o_ubicacion|sintoma|desde_cuando,si,no
+ALFA,TI,Impresión y periféricos,Escáner u otro periférico,incidente,impresora|imprimir|toner|escaner|etiquetas|atasco,impresora_o_ubicacion|sintoma|desde_cuando,si,no
+ALFA,TI,Software estándar,Instalar software del catálogo,solicitud,instalar|programa|software|office|excel|word|pdf|actualizar|licencia,software|sistema_operativo|motivo,si,no
+ALFA,TI,Software estándar,Actualización de software,solicitud,instalar|programa|software|office|excel|word|pdf|actualizar|licencia,software|sistema_operativo|motivo,si,no
+ALFA,TI,Software estándar,"Ofimática (Office, PDF)",incidente,instalar|programa|software|office|excel|word|pdf|actualizar|licencia,software|sistema_operativo|motivo,si,no
+ALFA,TI,Red y VPN,Sin conexión a internet o Wi-Fi,incidente,wifi|internet|red|vpn|sin conexion|no conecta,sistema_operativo|tipo_conexion|mensaje_error|desde_cuando,no,no
+ALFA,TI,Red y VPN,VPN,incidente,wifi|internet|red|vpn|sin conexion|no conecta,sistema_operativo|tipo_conexion|mensaje_error|desde_cuando,no,no
+ALFA,TI,Red y VPN,Red lenta,incidente,wifi|internet|red|vpn|sin conexion|no conecta,sistema_operativo|tipo_conexion|mensaje_error|desde_cuando,no,no
+ALFA,TI,Correo y colaboración,Correo (Outlook o Gmail),incidente,correo|outlook|gmail|teams|videollamada|calendario|buzon lleno,aplicacion|sintoma|mensaje_error,no,no
+ALFA,TI,Correo y colaboración,Teams o videollamada,incidente,correo|outlook|gmail|teams|videollamada|calendario|buzon lleno,aplicacion|sintoma|mensaje_error,no,no
+ALFA,TI,Correo y colaboración,Calendario o buzón lleno,incidente,correo|outlook|gmail|teams|videollamada|calendario|buzon lleno,aplicacion|sintoma|mensaje_error,no,no
+ALFA,TI,Telefonía,Teléfono IP o extensión,incidente,telefono|extension|diadema|audio|llamadas|linea telefonica,extension_o_equipo|sintoma,no,no
+ALFA,TI,Telefonía,Diadema o audio,incidente,telefono|extension|diadema|audio|llamadas|linea telefonica,extension_o_equipo|sintoma,no,no
+ALFA,TI,Telefonía,Línea o llamadas,incidente,telefono|extension|diadema|audio|llamadas|linea telefonica,extension_o_equipo|sintoma,no,no
+ALFA,TI,Servidores y almacenamiento,Carpeta compartida,incidente,servidor|carpeta compartida|respaldo|restaurar|almacenamiento|servicio caido,recurso|sintoma|personas_afectadas,no,no
+ALFA,TI,Servidores y almacenamiento,Respaldo o restauración de archivo,solicitud,servidor|carpeta compartida|respaldo|restaurar|almacenamiento|servicio caido,recurso|sintoma|personas_afectadas,no,no
+ALFA,TI,Servidores y almacenamiento,Servicio caído,incidente,servidor|carpeta compartida|respaldo|restaurar|almacenamiento|servicio caido,recurso|sintoma|personas_afectadas,no,no
+ALFA,TI,Otro (TI),Otro,incidente,,descripcion,no,no
+ALFA,MTO,Instalaciones eléctricas y climatización,Instalaciones eléctricas y climatización,incidente,luz|electricidad|aire acondicionado|climatizacion,ubicacion|sintoma|desde_cuando,no,no
+ALFA,MTO,Mobiliario y edificio,Mobiliario y edificio,incidente,mobiliario|silla|escritorio|puerta|gotera|fuga de agua,ubicacion|sintoma|desde_cuando,no,no
+ALFA,MTO,Maquinaria de planta,Maquinaria de planta,incidente,banda|maquina|linea|equipo de planta,equipo|ubicacion|sintoma|desde_cuando,no,no
+ALFA,ACC,Restablecer contraseña o desbloquear cuenta,Restablecer contraseña o desbloquear cuenta,solicitud,contrasena|clave|bloqueado|desbloquear,usuario|sistema|desde_cuando,no,si
+ALFA,ACC,Permisos y accesos a sistemas,Permisos y accesos a sistemas,solicitud,permiso|acceso a|rol,usuario|sistema|justificacion,no,si
+ALFA,ACC,Cuenta comprometida o privilegios elevados,Cuenta comprometida o privilegios elevados,solicitud,cuenta comprometida|inicios de sesion raros|privilegios|administrador,usuario|sistema|que_observo,no,si
+BETA,TI,Equipo de cómputo,Falla de laptop o PC,incidente,computadora|laptop|pc|no enciende|pantalla azul|lenta|se congela|monitor|teclado|mouse,tipo_equipo|sintoma|desde_cuando|ubicacion,no,no
+BETA,TI,Equipo de cómputo,Lentitud o bloqueos,incidente,computadora|laptop|pc|no enciende|pantalla azul|lenta|se congela|monitor|teclado|mouse,tipo_equipo|sintoma|desde_cuando|ubicacion,no,no
+BETA,TI,Equipo de cómputo,"Monitor, teclado o mouse",incidente,computadora|laptop|pc|no enciende|pantalla azul|lenta|se congela|monitor|teclado|mouse,tipo_equipo|sintoma|desde_cuando|ubicacion,no,no
+BETA,TI,Impresión y periféricos,Impresora no imprime,incidente,impresora|imprimir|toner|escaner|etiquetas|atasco,impresora_o_ubicacion|sintoma|desde_cuando,si,no
+BETA,TI,Impresión y periféricos,Calidad de impresión o tóner,incidente,impresora|imprimir|toner|escaner|etiquetas|atasco,impresora_o_ubicacion|sintoma|desde_cuando,si,no
+BETA,TI,Impresión y periféricos,Escáner u otro periférico,incidente,impresora|imprimir|toner|escaner|etiquetas|atasco,impresora_o_ubicacion|sintoma|desde_cuando,si,no
+BETA,TI,Software estándar,Instalar software del catálogo,solicitud,instalar|programa|software|office|excel|word|pdf|actualizar|licencia,software|sistema_operativo|motivo,si,no
+BETA,TI,Software estándar,Actualización de software,solicitud,instalar|programa|software|office|excel|word|pdf|actualizar|licencia,software|sistema_operativo|motivo,si,no
+BETA,TI,Software estándar,"Ofimática (Office, PDF)",incidente,instalar|programa|software|office|excel|word|pdf|actualizar|licencia,software|sistema_operativo|motivo,si,no
+BETA,TI,Red y VPN,Sin conexión a internet o Wi-Fi,incidente,wifi|internet|red|vpn|sin conexion|no conecta,sistema_operativo|tipo_conexion|mensaje_error|desde_cuando,no,no
+BETA,TI,Red y VPN,VPN,incidente,wifi|internet|red|vpn|sin conexion|no conecta,sistema_operativo|tipo_conexion|mensaje_error|desde_cuando,no,no
+BETA,TI,Red y VPN,Red lenta,incidente,wifi|internet|red|vpn|sin conexion|no conecta,sistema_operativo|tipo_conexion|mensaje_error|desde_cuando,no,no
+BETA,TI,Correo y colaboración,Correo (Outlook o Gmail),incidente,correo|outlook|gmail|teams|videollamada|calendario|buzon lleno,aplicacion|sintoma|mensaje_error,no,no
+BETA,TI,Correo y colaboración,Teams o videollamada,incidente,correo|outlook|gmail|teams|videollamada|calendario|buzon lleno,aplicacion|sintoma|mensaje_error,no,no
+BETA,TI,Correo y colaboración,Calendario o buzón lleno,incidente,correo|outlook|gmail|teams|videollamada|calendario|buzon lleno,aplicacion|sintoma|mensaje_error,no,no
+BETA,TI,Telefonía,Teléfono IP o extensión,incidente,telefono|extension|diadema|audio|llamadas|linea telefonica,extension_o_equipo|sintoma,no,no
+BETA,TI,Telefonía,Diadema o audio,incidente,telefono|extension|diadema|audio|llamadas|linea telefonica,extension_o_equipo|sintoma,no,no
+BETA,TI,Telefonía,Línea o llamadas,incidente,telefono|extension|diadema|audio|llamadas|linea telefonica,extension_o_equipo|sintoma,no,no
+BETA,TI,Servidores y almacenamiento,Carpeta compartida,incidente,servidor|carpeta compartida|respaldo|restaurar|almacenamiento|servicio caido,recurso|sintoma|personas_afectadas,no,no
+BETA,TI,Servidores y almacenamiento,Respaldo o restauración de archivo,solicitud,servidor|carpeta compartida|respaldo|restaurar|almacenamiento|servicio caido,recurso|sintoma|personas_afectadas,no,no
+BETA,TI,Servidores y almacenamiento,Servicio caído,incidente,servidor|carpeta compartida|respaldo|restaurar|almacenamiento|servicio caido,recurso|sintoma|personas_afectadas,no,no
+BETA,TI,Otro (TI),Otro,incidente,,descripcion,no,no
+BETA,MTO,Instalaciones eléctricas y climatización,Instalaciones eléctricas y climatización,incidente,luz|electricidad|aire acondicionado|climatizacion,ubicacion|sintoma|desde_cuando,no,no
+BETA,MTO,Mobiliario y edificio,Mobiliario y edificio,incidente,mobiliario|silla|escritorio|puerta|gotera|fuga de agua,ubicacion|sintoma|desde_cuando,no,no
+BETA,MTO,Maquinaria de planta,Maquinaria de planta,incidente,banda|maquina|linea|equipo de planta,equipo|ubicacion|sintoma|desde_cuando,no,no
+BETA,ACC,Restablecer contraseña o desbloquear cuenta,Restablecer contraseña o desbloquear cuenta,solicitud,contrasena|clave|bloqueado|desbloquear,usuario|sistema|desde_cuando,no,si
+BETA,ACC,Permisos y accesos a sistemas,Permisos y accesos a sistemas,solicitud,permiso|acceso a|rol,usuario|sistema|justificacion,no,si
+BETA,ACC,Cuenta comprometida o privilegios elevados,Cuenta comprometida o privilegios elevados,solicitud,cuenta comprometida|inicios de sesion raros|privilegios|administrador,usuario|sistema|que_observo,no,si

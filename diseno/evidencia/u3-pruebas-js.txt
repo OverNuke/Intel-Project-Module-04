@@ -1,0 +1,59 @@
+Pruebas JavaScript de la Unidad 3, ejecutadas el 2026-11-30 en la VM Linux del dispositivo.
+Montaje: copia temporal con codigo/, datos/ y flujos/; node v22.23.5; npm ci (luxon).
+Prueban el código de U3, no el de la versión en Python.
+
+== pruebas_aprobacion_registro.js (salida 0)
+ok  pie Leer folio => Calcular folio: folio, fila de folios y ticket con el contacto sintético
+ok  pie Registrar => Mensaje de decisión (aprobado) con el folio del Calcular folio
+ok  pie ¿Decisión? => Mensaje de decisión (rechazado y expirado)
+72 pruebas de Aprobación y Registro pasan
+== pruebas_errores.js (salida 0)
+ok  enmascararError: texto normal no cambia
+ok  autocontenido: sin `require` dentro del archivo (un Code de n8n no puede hacerlo)
+ok  pie de despacho: ejecutado como Code node devuelve una fila lista para insertar
+23 pruebas de Errores pasan
+== pruebas_escalamiento.js (salida 0)
+OK    senal con evidencia literal escala
+OK    senal con evidencia inventada se ignora
+OK    senal con evidencia de < 3 palabras se ignora
+Todas las pruebas pasan
+== pruebas_generador_c1.js (salida 1)
+  syscall: 'open',
+  path: '/tmp/u3run/flujos/ariadna-capa1-wip-tramoB.json'
+}
+Node.js v22.23.5
+== pruebas_generador_c2.js (salida 1)
+  syscall: 'open',
+  path: '/tmp/u3run/flujos/ariadna-capa1-wip-tramoC1.json'
+}
+Node.js v22.23.5
+== pruebas_guardian.js (salida 0)
+OK    contacto viaja aparte y no entra al texto
+OK    un correo dentro del texto se enmascara aunque coincida con el contacto
+OK    lista embebida de nombres == nombres_sinteticos.json
+Todas las pruebas pasan
+== pruebas_guardian_privacidad.js (salida 0)
+LIMITE domicilio   -> Vivo en Calle Reforma 123, Col. Centro y no tengo internet
+LIMITE fecha de nacimiento   -> Mi fecha de nacimiento es 12/03/1990 y el portal la pide
+Limites confirmados (10): cuenta bancaria de 12 digitos sin patron | dato de salud: VIH | dato de salud: embarazo | dato de salud: diagnostico | dato de salud: medicamento | dato de salud sin patron |
+Todas las pruebas de la seccion A pasan
+== pruebas_nodo_emergencia.js (salida 0)
+OK    ya resuelto -> emergencia=false
+OK    ya resuelto coincide con evaluar_escalamiento.js
+OK    emergencia con texto enmascarado
+Todas las pruebas pasan
+== pruebas_plantilla_correo.js (salida 0)
+ok  error: el correo NO lleva el mensaje del sistema ni la acción sugerida, aunque traiga PII o secretos
+ok  error: sin ejecución ni URL válida no hay botón ni número, y no lanza
+ok  error: la severidad cambia el tono de la pastilla
+20 pruebas de la plantilla de correo pasan
+== pruebas_sla.js (salida 0)
+ok  fallaDeModelo CON base: no copia contacto, texto de error ni llaves ajenas de la base (BR-9)
+ok  fallaDeModelo CON base: no muta la base
+ok  recibido_en en UTC con Z (como lo entrega Normalizar): T-20 sigue dando lun 28-dic 16:00 -06:00
+72 pruebas de Prioridad y SLA pasan
+== pruebas_tramo_b.js (salida 0)
+ok  completitud: otras combinaciones (Medio x Alta, Alto x Media) sin desde_cuando => siguen preguntando
+ok  completitud: Alto x Alta en categoria que no pide desde_cuando no agrega el campo
+ok  paquete: asunto y campos G.3; el contacto del solicitante NO viaja en el correo
+Todas las pruebas del tramo B pasan (35)

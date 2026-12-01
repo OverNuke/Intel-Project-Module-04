@@ -1,0 +1,19 @@
+# Evidencia reproducible (sin llaves ni modelos)
+
+Ejecutada el 2026-11-30 en Linux con Python 3.13, `langgraph 1.2.24`, `langgraph-checkpoint-sqlite 3.1.3`, `langchain 1.5.2`, `fastmcp 4.2.6`, `mcp 2.3.0`. **No** se probó en Windows.
+
+```
+pip install langgraph==1.2.24 langgraph-checkpoint-sqlite==3.1.3 "langchain[mcp]==1.5.2"
+cd diseno/evidencia
+python pausa.py iniciar      # pausado: True
+python pausa.py reanudar     # {'decision': 'aprobado'} · veces que entró al nodo: 2
+python cliente_mcp.py        # herramientas: ['consultar_catalogo']
+python reintentos.py         # esperas (s): [10, 30, 60] y el filtro por defecto
+```
+Borra `estado.db` y `ejecuciones.log` antes de repetir la primera prueba.
+
+| Prueba | Qué demuestra | Qué no demuestra |
+| --- | --- | --- |
+| `pausa.py` | La pausa sobrevive a un proceso nuevo y el nodo se repite al reanudar | Concurrencia ni plazos |
+| `cliente_mcp.py` | Un servidor MCP local expone una herramienta que LangChain puede llamar | Que un modelo la elija bien |
+| `reintentos.py` | Los valores dan 10/30/60 s | Que la excepción de Gemini dispare el reintento |

@@ -1,0 +1,17 @@
+[project]
+name = "ariadna"
+version = "0.1.0"
+description = "Ariadna: reglas de dominio del asistente de ingreso de solicitudes de TI"
+requires-python = ">=3.13,<3.14"
+# Windows no trae base de zonas horarias; 2022.6 incluye el fin del horario de verano en Mexico.
+dependencies = ["tzdata>=2022.6"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["uv_build>=0.11.17,<0.12"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

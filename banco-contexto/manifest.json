@@ -1,0 +1,132 @@
+{
+  "documentos": [
+    {
+      "ruta": "banco-contexto/artefactos/ariadna-srs-v0.8-requisitos.md",
+      "titulo": "SRS v0.8, pestaña Requisitos",
+      "origen": "https://claude.ai/artifact/MP51gBT1kEd6x8cqEtKqta",
+      "fecha_copia": "2026-11-30",
+      "estado": "vigente",
+      "sha256": "e52172b035f6b88ea0ff73fdab14c48953a7b3c97db25b3f21fe79195b0ab159"
+    },
+    {
+      "ruta": "banco-contexto/artefactos/ariadna-srs-v0.8-diagramas.md",
+      "titulo": "SRS v0.8, pestaña Diagramas (solo texto)",
+      "origen": "https://claude.ai/artifact/MP51gBT1kEd6x8cqEtKqta",
+      "fecha_copia": "2026-11-30",
+      "estado": "vigente",
+      "sha256": "872c1ea5d798c41de290390b32651481558538193aa7b0c3e45ee20b7f8280cc"
+    },
+    {
+      "ruta": "banco-contexto/curso/criterios-tema-4.4.md",
+      "titulo": "Criterios de la Unidad 4 (resumen propio)",
+      "origen": "Drive del curso: Tema_4.4_Tu_Sistema_Ahora_en_Codigo.pdf",
+      "fecha_copia": "2026-11-30",
+      "estado": "vigente",
+      "sha256": "b6f2640cf3b9f1fa0ec0e44fe123e432097b7be712294f7bdc4373d72b49b9f4"
+    },
+    {
+      "ruta": "banco-contexto/fuentes/srs-ariadna-borrador-v0.7.md",
+      "titulo": "SRS v0.7: historias, pruebas y anexos",
+      "origen": "Project de Claude: claude/srs-ariadna-borrador-v0.7.md",
+      "fecha_copia": "pendiente",
+      "estado": "vigente en anexos",
+      "sha256": null
+    },
+    {
+      "ruta": "banco-contexto/fuentes/plan-ariadna-v1.md",
+      "titulo": "Plan de construcción v1",
+      "origen": "Project de Claude: claude/plan-ariadna-v1.md",
+      "fecha_copia": "pendiente",
+      "estado": "histórico",
+      "sha256": null
+    },
+    {
+      "ruta": "banco-contexto/fuentes/ariadna-reporte-plan-y-decisiones.md",
+      "titulo": "Plan del reporte y decisiones U3",
+      "origen": "Project de Claude: claude/ariadna-reporte-plan-y-decisiones.md",
+      "fecha_copia": "pendiente",
+      "estado": "vigente",
+      "sha256": null
+    },
+    {
+      "ruta": "banco-contexto/fuentes/DECISIONES.md",
+      "titulo": "Bitácora de decisiones de U3",
+      "origen": "Tu PC: 3.4-PROJECT/docs/DECISIONES.md (compartido en el chat el 2026-11-30)",
+      "fecha_copia": "2026-11-30",
+      "estado": "vigente",
+      "sha256": "83ba818686b84028d770d6022b68daf8fd14c96b73b71c569e4edeba7c9f1ae3"
+    },
+    {
+      "ruta": "banco-contexto/codigo-modulo-03/evaluar_escalamiento.js",
+      "titulo": "Reglas de emergencia y escalamiento a portar",
+      "origen": "Tu PC: código de la Unidad 3, copiado por Keff el 2026-11-30",
+      "fecha_copia": "2026-11-30",
+      "estado": "referencia",
+      "sha256": "80b793009e82ed8dae655eaf7bb8548f368bb69bd6850f94189bed0c1fcb8b76"
+    },
+    {
+      "ruta": "banco-contexto/curso/fechas-y-entrega.md",
+      "titulo": "Fechas y formato de entrega (resumen propio)",
+      "origen": "Chat con Keff y video de clase del 30-nov",
+      "fecha_copia": "2026-11-30",
+      "estado": "vigente",
+      "sha256": "9bf62017b53add605ecd0193e3666890a12cd7e02ddcc7d6f8b4e85944627290"
+    },
+    {
+      "ruta": "banco-contexto/codigo-modulo-03/politica_escalamiento_alfa.json",
+      "titulo": "Patrones de emergencia y escalamiento de ALFA",
+      "origen": "Tu PC: código de la Unidad 3, copiado por Keff el 2026-11-30",
+      "fecha_copia": "2026-11-30",
+      "estado": "referencia",
+      "sha256": "6f864c80e5333498e85487702b1db3cbd81c9963abbd5a257c75b241dd81f8a1"
+    },
+    {
+      "ruta": "banco-contexto/codigo-modulo-03/nodo_guardian.js",
+      "titulo": "Enmascarado y bloqueo de la Unidad 3",
+      "origen": "Tu PC: código de la Unidad 3, copiado por Keff el 2026-11-30",
+      "fecha_copia": "2026-11-30",
+      "estado": "referencia",
+      "sha256": "1f22ba4a2fb2ca72fefc73c93ddf9c2133a863716c3077121980c952ecb34c39"
+    },
+    {
+      "ruta": "banco-contexto/codigo-modulo-03/nodo_prioridad_sla.js",
+      "titulo": "Prioridad y SLA de la Unidad 3",
+      "origen": "Tu PC: código de la Unidad 3, copiado por Keff el 2026-11-30",
+      "fecha_copia": "2026-11-30",
+      "estado": "referencia",
+      "sha256": "54c3fdd060475ab3d24a27bd96e19369aeea5495bee760884c8964c73e20bc2d"
+    },
+    {
+      "ruta": "banco-contexto/codigo-modulo-03/nodo_completitud.js",
+      "titulo": "Completitud de la Unidad 3",
+      "origen": "Tu PC: código de la Unidad 3, copiado por Keff el 2026-11-30",
+      "fecha_copia": "2026-11-30",
+      "estado": "referencia",
+      "sha256": "3b251532cf07d823190c9d7c7ca06f0676f3f3617634499ebc05330ff39aba65"
+    },
+    {
+      "ruta": "banco-contexto/curso/gobernanza-tema-4.3.md",
+      "titulo": "Tema 4.3: gobernanza y matriz de riesgos (resumen propio)",
+      "origen": "Presentación del curso compartida por Keff",
+      "fecha_copia": "2026-11-30",
+      "estado": "vigente",
+      "sha256": "b6ef159920ccbdb2b06b481c6e11c785ab1cead3191f4397cba017da96712433"
+    },
+    {
+      "ruta": "banco-contexto/Ariadna.json",
+      "titulo": "Flujo de n8n de U3: prompts de los cuatro agentes",
+      "origen": "Tu PC: exportación copiada por Keff",
+      "fecha_copia": "2026-11-30",
+      "estado": "referencia",
+      "sha256": "9ab2b69cab5ac3e3fc43832b3d9a7e0aebebd547a5a9a4ff506241790cd19950"
+    },
+    {
+      "ruta": "banco-contexto/datos-modulo-03/README-semilla.md",
+      "titulo": "Datos semilla sintéticos de U3 (CSV en la misma carpeta)",
+      "origen": "Tu PC: copiado por Keff",
+      "fecha_copia": "2026-11-30",
+      "estado": "referencia",
+      "sha256": "f7fccb108a7beb065ce168b5b1f6ca2393bec868a98ccbe2da8cfe8d361c2e4a"
+    }
+  ]
+}

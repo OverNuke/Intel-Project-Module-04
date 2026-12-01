@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+*.sqlite*
+*.log
+.claude/settings.local.json
+token*.json
+credentials*.json
+client_secret*.json
+.atl/

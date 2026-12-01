@@ -1,0 +1,122 @@
+# Diseño del agente — grafo, estado y memoria
+
+**Estado:** propuesta, conciliada con la bitácora de U3. Falta aprobar cada etapa antes de programarla.
+
+## Grafo
+```mermaid
+flowchart TD
+  IN[Entrada y Guardian<br/>fuera del grafo] --> R{evaluar_riesgo<br/>siempre}
+  R -->|emergencia o escalamiento| T[transferir]
+  R -->|bloqueado sin riesgo| BL[responder_bloqueo]
+  R -->|vacío| VA[pedir_problema]
+  R -->|primer mensaje| E[enrutar LLM]
+  R -->|respuesta a una pregunta| V[validar LLM]
+  E --> S{verificar_senal}
+  S -->|señal válida| T
+  S -->|otra área o fuera| L[responder_limite]
+  S -->|TI, o falta información sin área| V
+  V --> C[clasificar LLM]
+  C --> K{completitud}
+  K -->|categoría inválida o sensible| T
+  K -->|falta y quedan preguntas| P[[preguntar: interrupt]]
+  P -->|respuesta ya enmascarada| R
+  K -->|falta y ya hubo 3| T
+  K -->|completo| SLA[prioridad_sla]
+  SLA --> M{regla_modo}
+  M -->|crítica| T
+  M -->|aprobar| D[redactar LLM]
+  D --> F{verificar_formato}
+  F -->|falla, 1 vez| D
+  F -->|falla otra vez| T
+  F -->|ok| A1[avisar_aprobador]
+  A1 --> A2[[esperar_aprobacion: interrupt]]
+  A2 -->|aprobado| G[registrar]
+  A2 -->|rechazado o expirado| N[responder_sin_registro]
+  G --> OK[responder_folio]
+  BL --> MED[medir]
+  VA --> MED
+  T --> MED
+  L --> MED
+  N --> MED
+  OK --> MED
+```
+
+**Precedencia (D-14 y P-5):** emergencia > escalamiento > bloqueado > vacío. `evaluar_riesgo` corre siempre, también sobre mensajes bloqueados: lee el texto enmascarado, pero ningún agente lo recibe. Sobre un mensaje bloqueado, el escalamiento solo lo detectan las listas.
+
+Que un segundo fallo de formato termine en `transferir` es una propuesta: el SRS no lo define.
+
+Cada respuesta a una pregunta vuelve a pasar por el Guardian y por `evaluar_riesgo` (política de escalamiento, regla 1). El área se fija en el primer mensaje y no cambia. **Límite:** la señal de escalamiento del Enrutador solo se obtiene en el primer mensaje; en las respuestas actúan las listas. Por contrastar con el flujo de U3.
+
+**Equivalencia con D-02:** el `interrupt` con checkpointer no deja un proceso esperando: el estado queda en SQLite y la respuesta se procesa en otra ejecución. La prueba de que una pausa sobrevive a un proceso nuevo está en `evidencia/`.
+
+## Reglas por paso que vienen de U3
+| Paso | Regla | Origen |
+| --- | --- | --- |
+| Entrada | Menos de 3 letras o solo emojis: sin modelo, se pregunta "¿Qué problema tienes?" | D-07 |
+| enrutar | `falta_informacion` sin área se atiende como TI | D-29 |
+| completitud | La pregunta del Validador se acepta solo con un `?`, 80 palabras o menos y sobre el primer campo faltante; si no, plantilla | D-30 |
+| completitud | Alto × Alta: no se pregunta `desde_cuando`, queda "No indicado" | D-63 |
+| transferir (emergencia) | La respuesta al usuario no depende del correo; si el aviso falla, se dice | D-17 |
+| transferir (correo a TI) | Aviso corto; el detalle y el contacto se ven con `ver <hilo>` | P-6 (D-78) |
+| transferir (emergencia) | El correo lleva contacto y mensaje enmascarado | P-7 |
+| transferir (escalamiento) | El correo lleva criterio, evidencia y fuente, sin contacto | P-7 |
+| transferir (avisos) | Un correo por hilo y tipo; la respuesta al usuario sale siempre | P-8 |
+| avisar_aprobador | El correo lo arma el código, sin modelo | D-53 |
+| esperar_aprobacion | Solo aprueba un `True` explícito; solo rechaza un `False`; lo demás expira | D-51 |
+| registrar | El contacto entra aquí; el aprobador se guarda por rol, sin dirección | D-52 |
+
+En Python, D-51 se escribe con `is True` e `is False`, no con `if decision:`, porque un texto como `"no"` cuenta como verdadero:
+```python
+if decision is True:
+    resultado = "aprobado"
+elif decision is False:
+    resultado = "rechazado"
+else:
+    resultado = "expirado"
+```
+
+## Estado
+| Campo | Quién lo escribe |
+| --- | --- |
+| `empresa_id`, `id_hilo`, `id_mensaje`, `recibido_en` | entrada |
+| `mensajes` (solo texto enmascarado), `banderas` | entrada |
+| `ruta`, `area`, `senal` | enrutar |
+| `campos`, `pregunta`, `num_preguntas` | validar, preguntar |
+| `categoria`, `subcategoria`, `impacto`, `urgencia` | clasificar |
+| `faltantes` | completitud |
+| `prioridad`, `sla_horas`, `fecha_limite`, `nota_sla` | prioridad_sla |
+| `resumen`, `descripcion`, `intentos_formato` | redactar |
+| `modo`, `motivo`, `decision`, `folio` | nodos deterministas |
+
+No está en el estado: el texto original, el contacto ni las llaves.
+
+## Contratos de los modelos (salida estructurada)
+| Agente | Salida | Recibe |
+| --- | --- | --- |
+| Enrutador | `{ruta, area, escalamiento{tipo, criterio, evidencia}}` (resuelve H-4) | áreas y palabras clave, sin catálogos |
+| Validador | `{categoria_candidata, campos, faltantes, pregunta}` | catálogo de TI |
+| Clasificador | `{categoria, subcategoria, impacto, urgencia}` (los dos últimos pueden ser `null`) | catálogo vía `consultar_catalogo` |
+| Redactor | `{resumen, descripcion}` | solicitud ya clasificada |
+
+Un valor fuera del catálogo se rechaza en código y se reintenta (FR-13).
+
+**Trabajo nuevo respecto a U3:** los prompts de U3 están en `banco-contexto/Ariadna.json`. El del Enrutador solo devuelve `{ruta, area}`; la señal de escalamiento hay que agregarla (H-4).
+
+## Memoria
+- **Corta (una solicitud):** checkpointer SQLite con `thread_id = id_hilo`.
+- **Registro de negocio:** tickets, folios y medición en tablas propias. El checkpointer no es la base de tickets.
+- **Larga:** ninguna en V1.
+
+## Fallas y paradas
+- Reintentos en nodos con modelo: `RetryPolicy(initial_interval=10, backoff_factor=3, max_interval=60, max_attempts=4, jitter=False)` da esperas de 10, 30 y 60 s (FR-27).
+- **Cuidado:** el filtro por defecto de `RetryPolicy` no reintenta un 429 que llegue como `httpx.HTTPStatusError` (solo 5xx). Hay que escribir `retry_on` según la excepción real de la librería de Gemini `[por comprobar]`.
+- Modelo de respaldo; si todo falla, `transferir` con motivo `falla_modelo` y cola manual (FR-28).
+- Límites: 3 preguntas, 1 reintento de formato y un `recursion_limit` explícito.
+
+## Registro sin duplicados (H-1)
+`avisar_aprobador` y `registrar` son nodos separados de los `interrupt`. `registrar` abre una transacción, comprueba la llave única (`empresa_id`, `id_mensaje`), toma el folio e inserta el ticket. Si algo falla, no se consume el folio.
+
+## Por comprobar antes de programar
+- `langchain.mcp` está en **beta**; la alternativa es `langchain-mcp-adapters`. Fija versiones.
+- Salida estructurada y llamada a herramientas con los modelos de D-73 (requiere llave).
+- Reintentos con la excepción real de Gemini.

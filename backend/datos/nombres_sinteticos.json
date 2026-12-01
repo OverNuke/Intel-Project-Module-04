@@ -1,0 +1,13 @@
+{
+  "_nota": "Lista SINTETICA de nombres para la heuristica de Guardian (NFR-12 se prueba solo con estos). No es una lista de nombres reales de nadie (BR-12). Una expresion regular no detecta cualquier nombre: ver docs/DECISIONES.md.",
+  "nombres": [
+    "Ana", "Luis", "María", "Maria", "Carlos", "Sofía", "Sofia", "Jorge", "Laura", "Pedro",
+    "Lucía", "Lucia", "Miguel", "Elena", "Raúl", "Raul", "Patricia", "Diego", "Valeria", "Andrés",
+    "Andres", "Fernanda", "Ricardo", "Daniela", "Hugo", "Paola", "Javier", "Gabriela", "Roberto", "Mariana"
+  ],
+  "apellidos": [
+    "López", "Lopez", "García", "Garcia", "Hernández", "Hernandez", "Martínez", "Martinez", "Pérez", "Perez",
+    "Gómez", "Gomez", "Sánchez", "Sanchez", "Ramírez", "Ramirez", "Torres", "Flores", "Rivera", "Morales",
+    "Cruz", "Reyes", "Ortiz", "Ruiz", "Mendoza", "Vargas", "Castillo", "Jiménez", "Jimenez", "Romero"
+  ]
+}
