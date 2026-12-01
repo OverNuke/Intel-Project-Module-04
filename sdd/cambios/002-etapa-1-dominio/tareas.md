@@ -1,6 +1,6 @@
 # Tareas: etapa 1, reglas de dominio en Python
 
-**Estado:** aprobadas por Keff; T0 a T2 terminadas, sigue T3. **Plan:** `plan.md` (DP-1 a DP-4 y secciones citadas).
+**Estado:** aprobadas por Keff; T0 a T3 terminadas, sigue T4. **Plan:** `plan.md` (DP-1 a DP-4 y secciones citadas).
 
 Reglas para todas las tareas:
 - Primero la prueba que falla, después la implementación, después la prueba que pasa.
@@ -31,10 +31,10 @@ Reglas para todas las tareas:
 **Listo cuando:** las pruebas de ambas funciones pasan.
 
 ## T3. `guardian.py`: datos personales y credenciales
-- [ ] Pruebas portadas de `pruebas_guardian.js` y de la sección A de privacidad (máscaras, falsos positivos, nombres).
-- [ ] Pruebas de las diferencias: `p` pegada a una CURP, correo con acentos, texto NFD.
-- [ ] Implementación de las máscaras en el orden de U3.
-- [ ] Prueba de que `NOMBRES` y `APELLIDOS` son iguales al JSON.
+- [x] Pruebas portadas de `pruebas_guardian.js` y de la sección A de privacidad (máscaras, falsos positivos, nombres).
+- [x] Pruebas de las diferencias: `p` pegada a una CURP, correo con acentos, texto NFD.
+- [x] Implementación de las máscaras en el orden de U3.
+- [x] Prueba de que `NOMBRES` y `APELLIDOS` son iguales al JSON.
 
 **Listo cuando:** las pruebas pasan y el resultado no tiene campo de contacto.
 

@@ -199,6 +199,7 @@ En U3 conviven regex con bandera `u` y sin ella. Python `re` no tiene `\p{L}` y 
 | Espacios raros (`NBSP`) | `normalizar` los convierte a espacio | Sí, solo detecta más | Prueba con `NBSP` |
 | Bordes con `u` (`[\p{L}\d]`) | `(?<![^\W_])` y `(?![^\W_])` | No en la práctica | Casos con acentos pegados |
 | CURP, RFC y tokens (sin `u`: `\p{L}` significa los caracteres `\ p { L }`; comprobado) | Borde solo de dígitos | Sí, enmascara **más** (`pBADD…` se fugaba en U3). Un borde "de letra" enmascararía menos | Prueba `p` + CURP |
+| Efecto del borde de dígitos: una CURP con un dígito pegado se enmascara en parte como `[RFC]` (`9BADD…` → `9B[RFC]LNS09`) | U3 la dejaba entera | Sí, enmascara más, pero deja restos | Límite anotado (H-6) |
 | Correo (`josé.peña@…` deja `josé.peñ` a la vista) | `\w` Unicode | Sí, enmascara completo | Prueba nueva |
 | Texto descompuesto (NFD): "contraseña" no se enmascara (comprobado) | `guardar` aplica NFC al entrar | Sí, corrige una fuga | Prueba con NFD |
 | `$` acepta un salto de línea final | `re.fullmatch` | No | Prueba de calendario |

@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/cargar_contexto.py"],
+            "timeout": 15,
+            "statusMessage": "Cargando contexto de Ariadna..."
+          }
+        ]
+      }
+    ]
+  }
+}

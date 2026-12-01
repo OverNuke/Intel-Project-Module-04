@@ -8,7 +8,7 @@ venv/
 *.db
 *.sqlite*
 *.log
-.claude/settings.*
+.claude/settings.local.json
 token*.json
 credentials*.json
 client_secret*.json
