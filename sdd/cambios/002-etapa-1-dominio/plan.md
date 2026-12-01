@@ -10,7 +10,7 @@ Portar a Python las reglas de U3 que hoy viven en JavaScript, sin modelo, red ni
 | --- | --- | --- |
 | DP-1 | La máscara de credenciales se traga el riesgo ("la clave es que hay fuego en bodega" no detecta emergencia) | Las listas leen el original (en memoria) **y** el enmascarado. El original no llega a modelo, estado ni trazas |
 | DP-2 | `activo:false` en EM-1 desactiva la emergencia (contra BR-15) | Los criterios base ignoran `activo` |
-| DP-3 | "150.000 pesos" y "1.5 millones de pesos" no escalan: la oración se corta en el punto | No cortar en un punto entre dos dígitos |
+| DP-3 | "150.000 pesos" y "1.5 millones de pesos" no escalan: la oración se corta en el punto | Dos cortes (el de U3 y uno que respeta cifras) y se suma lo que detecte cualquiera (revisada al implementar) |
 | DP-4 | H-2: VPN pide 4 campos, tope 3 | Se mantiene U3: 3 preguntas y `preguntas_agotadas` |
 
 DP-1 cambia la redacción de SRS 4.2 regla 1 (y la nota de precedencia de `diseno/agente.md`). Se actualizan al implementar.
@@ -245,3 +245,31 @@ Pasar las pruebas **no** demuestra que las listas cubran el lenguaje real ni que
 
 ## Cómo volver atrás
 Todo es nuevo y está en `backend/`: borrarlo y revertir los cambios de documentos. Sin repositorio git no hay historial; conviene decidir `git init` antes de implementar.
+
+## 7. Resultado de la implementación (diferencias con U3)
+
+**Comparación automática contra el JavaScript de U3** (scripts temporales, no versionados):
+
+| Qué | Entradas | Diferencias |
+| --- | --- | --- |
+| Enmascarado | 2 082 | 54: Python enmascara más o aplica NFC; ninguna deja visible algo que U3 ocultaba |
+| Banderas | 1 301 | 12: Python bloquea más (tabulador o `NBSP` dentro de "modo administrador") |
+| Listas de riesgo | 21 221 | U3 activa y Python no: **0**. Python activa y U3 no: 61; 59 con punto entre dígitos, 1 por `NBSP` y 1 porque JavaScript cuenta un emoji como 2 caracteres en `.{0,30}` |
+| Completitud | 5 000 | 0 |
+| Prioridad y SLA | — | **No comparado**: requiere instalar `luxon`. Solo se portaron sus casos |
+
+**Diferencias que aparecieron al implementar** (no estaban en las secciones 4 y 5):
+- **DP-3 se revisó:** solo con el corte nuevo, Python perdía 150 detecciones de U3 (también emergencias). Con los dos cortes no pierde ninguna (aprobado por Keff).
+- Una fila de la empresa con `exclusion` vacía se evalúa sin exclusión (en U3 la anulaba en silencio). Un patrón vacío, un tipo desconocido o un umbral no numérico fallan al cargar.
+- Un tipo de escalamiento sin contacto se avisa a TI.
+- `sensible` con un valor distinto de "si"/"no" falla (en U3 contaba como no sensible).
+- Los festivos que no sean `date` se rechazan.
+
+**Ajustes a la tabla de paridad:** la prueba de la lista de nombres quedó en `test_guardian.py`; el caso BR-3 con texto "regístralo como crítico" no aplica porque `calcular_prioridad` no recibe texto; se agregó `test_texto.py`.
+
+**Correspondencia con el SRS:** DP-1 = P-9, DP-2 = P-10, DP-3 = P-11, DP-4 = P-12.
+
+**Límite abierto (H-12):** ni U3 ni Python detectan "Hay fuego, no es simulacro": la exclusión no entiende la negación.
+
+**Sin verificar:** que `tzdata` 2022.6, la versión mínima declarada, baste (solo se probó 2026.6).
+

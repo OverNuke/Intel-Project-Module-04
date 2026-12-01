@@ -75,6 +75,8 @@ else:
     resultado = "expirado"
 ```
 
+**Texto original (P-9):** la entrada pasa a `evaluar_listas` el texto original y el enmascarado. El original vive solo en memoria: no entra al estado, y esa llamada se hace **fuera de cualquier ejecución trazada** (LangSmith). Después se descarta. Aplica también a cada respuesta del usuario, así que la evaluación sobre el original ocurre en la entrada y el grafo recibe el resultado. Pendiente de resolver en la etapa 2.
+
 ## Estado
 | Campo | Quién lo escribe |
 | --- | --- |
