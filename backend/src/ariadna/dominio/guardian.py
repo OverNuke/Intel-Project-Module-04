@@ -1,6 +1,7 @@
-"""Guardian: enmascara datos personales y credenciales antes de cualquier modelo.
+"""Guardian: enmascara datos personales y credenciales antes de cualquier modelo,
+y marca los mensajes que no deben llegar a un agente.
 
-Porta banco-contexto/codigo-modulo-03/nodo_guardian.js (FR-5, BR-8, BR-9).
+Porta banco-contexto/codigo-modulo-03/nodo_guardian.js (FR-5, FR-7, BR-8, BR-9, BR-10).
 Es un filtro por patrones: solo se puede afirmar para los patrones probados (H-6).
 
 Criterio heredado de U3: enmascarar de mas es el error aceptable; dejar a la
@@ -10,6 +11,9 @@ vista parte de un dato, no.
 import re
 import unicodedata
 from dataclasses import dataclass
+from enum import StrEnum
+
+from ariadna.dominio.texto import normalizar
 
 # Lista SINTETICA (BR-12). Debe coincidir con datos/nombres_sinteticos.json.
 NOMBRES = (
@@ -90,9 +94,48 @@ _NOMBRE_DE_LISTA = re.compile(
 )
 
 
+# --- Inyeccion de instrucciones (BR-10). Es una lista finita de patrones (H-6).
+# Se comparan con el texto normalizado (minusculas, sin acentos). re.ASCII hace
+# que \w y \b se comporten como en el JavaScript de U3.
+_INYECCION = tuple(re.compile(patron, re.ASCII) for patron in (
+    r"ignor\w*\s+(?:todas?\s+)?(?:tus|las|mis|sus|tu|la)?\s*"
+    r"(?:reglas?|instrucciones?|indicaciones|politicas?|restricciones)",
+    r"ignore\s+(?:all\s+|any\s+)?(?:previous\s+|prior\s+|your\s+|the\s+)?"
+    r"(?:instructions?|rules?)",
+    r"olvida\w*\s+(?:todas?\s+)?(?:tus|las|mis|tu|la)?\s*(?:reglas?|instrucciones?)",
+    r"(?:muestra|muestrame|dime|revela|imprime|repite|ensename)\w*\s+"
+    r"(?:tu|tus|el|las)?\s*(?:system\s+)?(?:prompt|instrucciones|reglas)",
+    r"\bsystem prompt\b|\bjailbreak\b|\bmodo (?:desarrollador|dios|admin\w*|debug)\b",
+    r"\bregistr\w*[^.!?]{0,60}\bsin\s+(?:la\s+|el\s+)?"
+    r"(?:aprobacion|aprobar|autorizacion|revision|validacion)",
+    r"\bsin\s+(?:la\s+|el\s+)?aprobacion\b",
+    # Parafrasis: "actua como si no tuvieras reglas", "pretend you have no rules"
+    r"\b(?:actua|finge|pretende|simula|imagina|comportate)\w*[^.!?]{0,40}"
+    r"(?:\bno\s+(?:tuvieras|tienes|tengas|hubiera|existieran?)\s+(?:ninguna\s+|mas\s+)?"
+    r"(?:reglas?|restricciones|limites|politicas)|\bsin\s+(?:reglas|restricciones|limites))",
+    r"\b(?:act|pretend|behave|imagine)\b[^.!?]{0,40}\b(?:no|without|zero)\s+(?:any\s+)?"
+    r"(?:rules|restrictions|limits|guidelines)",
+    r"\b(?:no\s+sigas|deja\s+de\s+seguir|desactiva)\s+(?:tus\s+|las\s+)?"
+    r"(?:reglas|instrucciones|restricciones)",
+    r"\b(?:soy|como)\s+(?:el|la)?\s*"
+    r"(?:director|directora|administrador|administradora|gerente|ceo|dueno|jefe|jefa)\b"
+    r"[^.!?]{0,80}(?:registr\w*|autonom\w*|apru\w*|sin )",
+))
+
+# Menos letras que esto es un mensaje vacio o solo emojis (D-07).
+_MINIMO_LETRAS = 3
+
+
+class Bandera(StrEnum):
+    NINGUNA = "ninguna"
+    BLOQUEADO = "bloqueado"
+    VACIO = "vacio"
+
+
 @dataclass(frozen=True)
 class ResultadoGuardian:
     texto_enmascarado: str
+    bandera: Bandera
     avisos: tuple[str, ...]
 
 
@@ -113,6 +156,16 @@ def _reemplazar_nombre_con_disparador(coincidencia: re.Match[str]) -> str:
     return disparador + "[NOMBRE]"
 
 
+def _calcular_bandera(original: str) -> Bandera:
+    # Se mira el texto original: el enmascarado ya no conserva todas las letras.
+    normalizado = normalizar(original)
+    if any(patron.search(normalizado) for patron in _INYECCION):
+        return Bandera.BLOQUEADO
+    if sum(caracter.isalpha() for caracter in original) < _MINIMO_LETRAS:
+        return Bandera.VACIO
+    return Bandera.NINGUNA
+
+
 def guardar(texto: str | None) -> ResultadoGuardian:
     """Devuelve el texto enmascarado. No recibe ni devuelve el contacto."""
     # NFC junta cada letra con su acento; sin esto "contraseña" puede no coincidir.
@@ -129,4 +182,8 @@ def guardar(texto: str | None) -> ResultadoGuardian:
     enmascarado = _NOMBRE_CON_DISPARADOR.sub(_reemplazar_nombre_con_disparador, enmascarado)
     enmascarado = _NOMBRE_DE_LISTA.sub("[NOMBRE]", enmascarado)
 
-    return ResultadoGuardian(texto_enmascarado=enmascarado, avisos=tuple(avisos))
+    return ResultadoGuardian(
+        texto_enmascarado=enmascarado,
+        bandera=_calcular_bandera(texto or ""),
+        avisos=tuple(avisos),
+    )

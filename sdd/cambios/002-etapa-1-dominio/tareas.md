@@ -1,6 +1,6 @@
 # Tareas: etapa 1, reglas de dominio en Python
 
-**Estado:** aprobadas por Keff; T0 a T3 terminadas, sigue T4. **Plan:** `plan.md` (DP-1 a DP-4 y secciones citadas).
+**Estado:** aprobadas por Keff; T0 a T4 terminadas, sigue T5. **Plan:** `plan.md` (DP-1 a DP-4 y secciones citadas).
 
 Reglas para todas las tareas:
 - Primero la prueba que falla, después la implementación, después la prueba que pasa.
@@ -39,9 +39,9 @@ Reglas para todas las tareas:
 **Listo cuando:** las pruebas pasan y el resultado no tiene campo de contacto.
 
 ## T4. `guardian.py`: banderas y límites
-- [ ] Pruebas portadas: inyección, vacío, "VPN", credencial más inyección, `None`.
-- [ ] Implementación de `bloqueado` y `vacio`.
-- [ ] `test_guardian_limites.py`: los 10 sondeos H-6, el nombre fuera de la lista y el falso positivo "sin aprobación".
+- [x] Pruebas portadas: inyección, vacío, "VPN", credencial más inyección, `None`.
+- [x] Implementación de `bloqueado` y `vacio`.
+- [x] `test_guardian_limites.py`: los 10 sondeos H-6, el nombre fuera de la lista y el falso positivo "sin aprobación".
 
 **Listo cuando:** pasan y cada límite queda afirmado como comportamiento actual.
 
