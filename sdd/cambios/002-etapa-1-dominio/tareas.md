@@ -1,6 +1,6 @@
 # Tareas: etapa 1, reglas de dominio en Python
 
-**Estado:** aprobadas por Keff; T0 y T1 terminadas, sigue T2. **Plan:** `plan.md` (DP-1 a DP-4 y secciones citadas).
+**Estado:** aprobadas por Keff; T0 a T2 terminadas, sigue T3. **Plan:** `plan.md` (DP-1 a DP-4 y secciones citadas).
 
 Reglas para todas las tareas:
 - Primero la prueba que falla, después la implementación, después la prueba que pasa.
@@ -25,8 +25,8 @@ Reglas para todas las tareas:
 **Listo cuando:** `uv run python --version` muestra 3.13, `tzdata` se importa desde `.venv` y `uv run pytest` pasa.
 
 ## T2. `texto.py`
-- [ ] `normalizar`: minúsculas, sin acentos, `NBSP` como espacio, conserva saltos de línea.
-- [ ] `a_bool`: `"si"`/`True`, `"no"`/`False`, error con cualquier otro valor.
+- [x] `normalizar`: minúsculas, sin acentos, `NBSP` como espacio, conserva saltos de línea.
+- [x] `a_bool`: `"si"`/`True`, `"no"`/`False`, error con cualquier otro valor.
 
 **Listo cuando:** las pruebas de ambas funciones pasan.
 

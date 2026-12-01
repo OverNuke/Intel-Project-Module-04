@@ -57,7 +57,7 @@ backend/
 | Firma | Notas |
 | --- | --- |
 | `normalizar(texto: str \| None) -> str` | Minúsculas, sin acentos; todo espacio distinto de salto de línea pasa a espacio normal |
-| `a_bool(valor: object) -> bool` | `"si"`/`True` → True; `"no"`/`False` → False; otra cosa lanza `ValueError` |
+| `a_bool(valor: object) -> bool` | `"si"`/`True` → True; `"no"`/`False` → False; otra cosa lanza `ValueError`. En los textos ignora mayúsculas, acentos y espacios alrededor (como el `toLowerCase` de U3) |
 
 ### `guardian.py` (datos: el texto; nombres sintéticos como constantes)
 ```python
