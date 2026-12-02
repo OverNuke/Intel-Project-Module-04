@@ -16,6 +16,9 @@ MAX_PALABRAS = 80
 
 _IMPACTOS = ("Alto", "Medio", "Bajo")
 _URGENCIAS = ("Alta", "Media", "Baja")
+# Publicas: el grafo valida con la misma escala la salida del Clasificador (FR-13).
+IMPACTOS = _IMPACTOS
+URGENCIAS = _URGENCIAS
 _SIN_DATO = re.compile(r"null|no indicado|desconocido|n/a|ninguno", re.IGNORECASE)
 _PLANTILLAS = {
     "impacto": "a cuántas personas o servicios afecta (muchas, un equipo o solo tú)",

@@ -99,3 +99,13 @@ Reglas para todas las tareas:
 - [x] `README.md`: cómo ejecutar las pruebas.
 
 **Listo cuando:** la evidencia se puede volver a abrir y Keff revisa los cambios del SRS. Ahí se detiene la etapa.
+
+## T12. Ajustes del 2-dic
+- [x] Montos (ESC-P4): decimales tras millares, `MXN`/`USD` antes o después de la cifra y `US$` (DP-5, P-13).
+- [x] Controles bajo el umbral, borde de 100 000 exactos y umbral por empresa (ALFA y BETA).
+- [x] Límites declarados con prueba: "$2000k" y "medio millón de pesos".
+- [x] Caracteres invisibles Cf: `quitar_invisibles` en `guardar` y `normalizar` (DP-6, P-14).
+- [x] Pruebas de no regresión: ZWJ entre emojis, acentos, NBSP, saltos de línea, números sin moneda.
+- [x] Límites declarados con prueba: invisible como separador, U+3164 y U+2800, homoglifos.
+- [x] `plan.md` (sección 8), SRS (P-13 y P-14) y `etapa-1-pytest.txt` actualizados.
+

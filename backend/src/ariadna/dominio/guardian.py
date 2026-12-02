@@ -13,7 +13,7 @@ import unicodedata
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ariadna.dominio.texto import normalizar
+from ariadna.dominio.texto import normalizar, quitar_invisibles
 
 # Lista SINTETICA (BR-12). Debe coincidir con datos/nombres_sinteticos.json.
 NOMBRES = (
@@ -168,8 +168,9 @@ def _calcular_bandera(original: str) -> Bandera:
 
 def guardar(texto: str | None) -> ResultadoGuardian:
     """Devuelve el texto enmascarado. No recibe ni devuelve el contacto."""
-    # NFC junta cada letra con su acento; sin esto "contraseña" puede no coincidir.
-    enmascarado = unicodedata.normalize("NFC", texto or "")
+    # Sin invisibles (Cf) y en NFC: un caracter invisible parte la palabra y sin
+    # NFC "contraseña" puede no coincidir.
+    enmascarado = unicodedata.normalize("NFC", quitar_invisibles(texto))
     avisos: list[str] = []
 
     enmascarado, hubo_credencial = _enmascarar_credenciales(enmascarado)

@@ -189,6 +189,55 @@ def test_un_monto_con_punto_bajo_el_umbral_no_escala(criterios):
     assert not evaluar("Podemos perder 5.000 pesos", criterios).escala
 
 
+# --- ESC-P4: decimales tras los millares y moneda antes de la cifra
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "La falla nos genera una pérdida de 2,000,000.00 pesos",
+        "La falla nos genera una pérdida de MXN 2,000,000",
+        "La falla nos genera una pérdida de USD 20,000",
+    ],
+)
+def test_montos_con_decimales_o_moneda_antes_escalan(criterios, texto):
+    assert [a.criterio_id for a in evaluar(texto, criterios).activaciones] == ["ESC-P4"]
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        # Mismos formatos, bajo el umbral de ALFA (100 000 MXN).
+        "La falla nos genera una pérdida de 5,000.00 pesos",
+        "La falla nos genera una pérdida de MXN 5,000",
+        "La falla nos genera una pérdida de USD 500",
+    ],
+)
+def test_montos_bajo_el_umbral_no_escalan_en_esos_formatos(criterios, texto):
+    assert not evaluar(texto, criterios).escala
+
+
+@pytest.mark.parametrize(
+    ("oracion", "montos"),
+    [
+        ("perder 2,000,000.00 pesos", [2_000_000.0]),
+        ("perder 1.500.000,50 pesos", [1_500_000.5]),
+        ("perder mxn 2,000,000", [2_000_000]),
+        ("perder usd 20,000", [360_000]),
+        ("perder mxn 5 mil", [5_000]),
+    ],
+)
+def test_extraer_montos_decimales_y_moneda_antes(oracion, montos):
+    assert extraer_montos_mxn(oracion, 18) == montos
+
+
+@pytest.mark.parametrize("texto", ["Podemos perder $2000k", "Podemos perder medio millón de pesos"])
+def test_limite_formatos_de_monto_que_no_se_reconocen(criterios, texto):
+    # Limite declarado (H-6): "k" y "medio millon" no se interpretan; el monto
+    # se pierde y el mensaje no escala. Si esto deja de ser cierto, revisar el SRS.
+    assert not evaluar(texto, criterios).escala
+
+
 def test_el_monto_y_la_perdida_deben_estar_en_la_misma_oracion(criterios):
     assert not evaluar("Podemos perder el avance. Cuesta 150.000 pesos.", criterios).escala
 
@@ -275,3 +324,74 @@ def test_con_los_dos_cortes_la_evidencia_prefiere_la_oracion_completa(criterios)
 def test_limite_una_negacion_en_la_misma_oracion_no_se_entiende(criterios):
     # Limite heredado de U3 (H-12): "no es simulacro" activa la exclusion.
     assert not evaluar("Hay fuego, no es simulacro", criterios).emergencia
+
+
+@pytest.mark.parametrize("invisible", ["​", "‍", "﻿", "­"])
+def test_la_emergencia_con_invisibles_se_detecta(criterios, invisible):
+    texto = f"hay fue{invisible}go en bodega"
+    assert evaluar(texto, criterios).emergencia
+    # Tambien pasando por el Guardian, como en el flujo real.
+    guardado = guardar(texto).texto_enmascarado
+    assert evaluar_listas(
+        texto_original=texto, texto_enmascarado=guardado, criterios=criterios
+    ).emergencia
+
+
+# --- ESC-P4 (ajustes v2): US$, moneda al final, bordes y umbral por empresa
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "La falla nos genera una pérdida de 2,000,000 MXN",
+        "La falla nos genera una pérdida de 20,000 USD",
+        "La falla nos genera una pérdida de US$20,000",
+        "La falla nos genera una pérdida de MXN 100,000",  # borde: igual al umbral escala
+    ],
+)
+def test_montos_con_moneda_al_final_o_us_dolar_escalan(criterios, texto):
+    assert [a.criterio_id for a in evaluar(texto, criterios).activaciones] == ["ESC-P4"]
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "La falla nos genera una pérdida de USD 5,000",  # 90 000 MXN
+        "La falla nos genera una pérdida de US$5,000",
+        "La falla nos genera una pérdida de MXN 99,999",
+        "La falla nos genera una pérdida de 99,999.99 pesos",
+    ],
+)
+def test_controles_bajo_el_umbral_en_alfa(criterios, texto):
+    assert not evaluar(texto, criterios).escala
+
+
+def test_extraer_montos_us_dolar_se_convierte():
+    assert extraer_montos_mxn("perder us$20,000", 18) == [360_000]
+
+
+@pytest.mark.parametrize(("empresa", "escala"), [("ALFA", True), ("BETA", False)])
+def test_usd_10000_depende_del_umbral_de_la_empresa(leer_csv, empresa, escala):
+    # 10 000 USD = 180 000 MXN: sobre el umbral de ALFA (100 000), bajo el de BETA (250 000).
+    criterios_empresa = [
+        criterio_desde_fila(f)
+        for f in leer_csv("politica_escalamiento.csv")
+        if f["empresa_id"] == empresa
+    ]
+    texto = "La falla nos genera una pérdida de USD 10,000"
+    assert evaluar(texto, criterios_empresa).escala is escala
+
+
+@pytest.mark.parametrize(
+    ("oracion", "montos"),
+    [
+        # Caracterizacion: sin "$" ni moneda no es un monto, como en U3.
+        ("perder 2,000,000.00", []),
+        ("perder 150.000", []),
+        ("perder 3 laptops de 5 mil", []),
+        # Con multiplicador pero sin moneda tampoco.
+        ("perder 2 millones", []),
+    ],
+)
+def test_numeros_sin_signo_ni_moneda_no_son_montos(oracion, montos):
+    assert extraer_montos_mxn(oracion, 18) == montos

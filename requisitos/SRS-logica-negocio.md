@@ -434,6 +434,8 @@ Q15 y Q17 (confirmar con el solicitante en casos críticos) quedan reemplazadas 
 | P-10 | Los criterios base (EM-1, ESC-P, ESC-D, ESC-L) se evalúan aunque la columna `activo` diga que no. Solo los criterios que agregue la empresa se pueden desactivar. | BR-15. |
 | P-11 | Las listas cortan las oraciones de dos formas y suman lo que detecte cualquiera: sin cortar en un punto entre dos dígitos, y como en U3. | "150.000 pesos" y "1.5 millones" no escalaban; usar solo el corte nuevo hacía perder detecciones, también de emergencia. Costo: puede avisar de más, como U3. |
 | P-12 | VPN conserva sus 4 campos y el tope sigue en 3 preguntas. | Cierra H-2: la transferencia con lo recogido ya cumple FR-10 y BR-14(b). |
+| P-13 | El monto de ESC-P4 acepta decimales tras los millares ("2,000,000.00"), el código `MXN`/`USD` antes de la cifra y "US$". Límites: "$2000k" y "medio millón de pesos" no se reconocen. | Esos formatos no escalaban. Costo: otras formas de escribir un monto siguen sin cubrirse (H-6). |
+| P-14 | Se quitan los caracteres Unicode de categoría Cf (ancho cero, BOM, guion suave, marcas de dirección) al entrar al Guardian y al normalizar. | Un invisible dentro de una palabra evitaba el bloqueo (BR-10) y la emergencia (BR-13). Límite: otros invisibles (U+3164, U+2800), un invisible usado como separador entre palabras y los homoglifos no se cubren. |
 | U4-1 | LangGraph para el flujo, con componentes de LangChain dentro de los nodos. | ADR-0001. |
 | U4-2 | Primero consola. | Menor superficie; una interfaz web se decide después. |
 | U4-3 | Servicios externos Gmail y Nager.Date, y servidor MCP propio. Se pueden sumar integraciones como Telegram, cuidando el manejo de datos. | Criterios de la unidad. El docente no lo ha confirmado. |

@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "Ariadna: reglas de dominio del asistente de ingreso de solicitudes de TI"
 requires-python = ">=3.13,<3.14"
 # Windows no trae base de zonas horarias; 2022.6 incluye el fin del horario de verano en Mexico.
-dependencies = ["tzdata>=2022.6"]
+dependencies = [
+    "langgraph==1.2.24",
+    "langgraph-checkpoint-sqlite==3.1.3",
+    "pydantic>=2.14.4",
+    "tzdata>=2022.6",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]

@@ -273,3 +273,30 @@ Todo es nuevo y está en `backend/`: borrarlo y revertir los cambios de document
 
 **Sin verificar:** que `tzdata` 2022.6, la versión mínima declarada, baste (solo se probó 2026.6).
 
+## 8. Ajustes del 2-dic (decisiones nuevas)
+
+Dos huecos de la etapa 1, comprobados ejecutando el JavaScript de U3 (`banco-contexto/codigo-modulo-03/`) con las mismas entradas: **U3 tiene los mismos huecos**, así que los dos arreglos son mejoras sobre U3. Cada uno nació de una prueba que falló primero. Al cierre quedan 436 pruebas (antes 375). Correspondencia con el SRS: DP-5 = P-13, DP-6 = P-14.
+
+| # | Decisión | Respecto a U3 |
+| --- | --- | --- |
+| DP-5 | **Montos (ESC-P4):** `extraer_montos_mxn` acepta (a) decimales después de los millares ("2,000,000.00" vale 2 000 000) y (b) el código de moneda **antes** de la cifra ("MXN 2,000,000", "USD 20,000") y "US$" (se toma como dólares). Solo los códigos `mxn` y `usd` pueden ir antes; "pesos" y "dólares" siguen yendo después | **Mejora sobre U3.** U3 devuelve cero activaciones con los tres textos: ".00" se leía como otro monto de 0 y "MXN"/"USD" antes de la cifra no se reconocían |
+| DP-6 | **Caracteres invisibles:** se quitan los de categoría Unicode Cf (`unicodedata.category(c) == "Cf"`: espacio de ancho cero, BOM, guion suave, marcas de dirección...) en dos sitios: al entrar a `guardar` (antes de enmascarar y de calcular la bandera, así `texto_enmascarado` sale sin ellos) y dentro de `normalizar`. Una sola función, `quitar_invisibles` en `texto.py` | **Mejora sobre U3.** U3 deja `ig​nora tus reglas` con bandera `ninguna`, `hay fue​go en bodega` sin EM-1 y `ana.lo​pez@…` con `ana.lo` a la vista |
+
+**Regla de separadores de DP-5** (cómo se lee el número):
+- Grupos de exactamente 3 dígitos separados por punto, coma o espacio son millares: "150.000" y "1,500" valen 150 000 y 1 500 (igual que U3).
+- Después de los millares, un último separador con 1 o 2 dígitos es el decimal ("2,000,000.00", "1.500.000,50"). Esto es nuevo.
+- Sin millares, el separador es decimal: "1.5 millones" y "1,5 millones" valen 1 500 000 (igual que U3).
+- Un monto sin "$" ni moneda no cuenta (igual que U3; no cambió).
+
+**Límites declarados** (cada uno con prueba que afirma el comportamiento actual, para que alguien lo note si cambia):
+- "$2000k" no escala: "k" no se interpreta y 2 000 queda bajo el umbral. `test_riesgo.py::test_limite_formatos_de_monto_que_no_se_reconocen`.
+- "medio millón de pesos" no escala: no hay cifra. Misma prueba.
+- Un invisible usado como separador entre palabras: "ignora​tus​reglas" queda "ignoratusreglas" y no se bloquea. `test_guardian_limites.py::test_limite_un_invisible_usado_como_separador_pega_las_palabras`.
+- Invisibles que no son Cf (U+3164 relleno de Hangul, U+2800 braille vacío): no se quitan. `test_limite_invisibles_que_no_son_cf_no_se_quitan`.
+- Homoglifos (una "а" cirílica en "ignorа"): no se bloquea. `test_limite_un_homoglifo_no_se_bloquea`. Los sondeos H-6 existentes no cubrían ninguno de los tres.
+
+**Cerrado después:** "US$20,000" no escalaba (el "$" se leía como signo sin moneda y valía 20 000 en vez de 360 000). Ahora se toma como dólares.
+
+**Pruebas de caracterización agregadas:** un número sin "$" ni moneda (con o sin multiplicador) sigue sin ser monto; 100 000 exactos escala (el criterio dice "igual o mayor"); USD 10 000 escala en ALFA y no en BETA; U+202E, U+2060, U+00AD y U+FEFF dentro de una palabra clave bloquean; emojis unidos por ZWJ siguen siendo `vacio`; NBSP, acentos y saltos de línea no cambian.
+
+**No se volvió a ejecutar** la comparación automática contra U3 de la sección 7: sus cifras (2 082, 1 301, 21 221, 5 000 entradas) corresponden al código anterior a DP-5 y DP-6.

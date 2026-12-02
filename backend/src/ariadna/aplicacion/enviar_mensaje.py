@@ -1,0 +1,150 @@
+"""enviar_mensaje: la entrada de cada mensaje del usuario (P-16, P-2, DP-8 a DP-10).
+
+Este es el UNICO lugar donde existe el texto original. Aqui corren el Guardian y las
+listas de riesgo; al grafo solo entran el texto enmascarado, la bandera y la evaluacion
+ya calculada. El original no se guarda ni se pasa a nada que LangSmith pueda trazar.
+"""
+
+from dataclasses import dataclass
+from typing import Any
+
+from langgraph.types import Command, Overwrite
+
+from ariadna.aplicacion.contexto import Contexto
+from ariadna.dominio import mensajes
+from ariadna.dominio.guardian import guardar
+from ariadna.dominio.riesgo import EvaluacionRiesgo, Salida, decidir_precedencia, evaluar_listas
+from ariadna.grafo.estado import activaciones_a_dicts
+
+RECURSION_LIMIT = 40
+
+# DP-14: tras "¿Qué problema tienes?" la siguiente respuesta empieza una corrida nueva en el mismo hilo.
+# Los valores de la corrida anterior se borran para que ninguna ruta lea algo viejo.
+_REINICIO = {
+    "resultado": None, "respuesta": None, "motivo": None, "num_preguntas": 0, "intentos_formato": 0,
+    "preguntas": Overwrite([]),
+    "avisos": [], "decision": None, "aprobador_rol": None, "decidido_en": None, "folio": None,
+    "ruta": None, "area": None, "senal": None,
+}
+
+
+class HiloInterrumpido(RuntimeError):
+    """Un nodo lanzo una excepcion y el hilo quedo a medias. El mensaje NO es una respuesta."""
+
+
+@dataclass(frozen=True)
+class Respuesta:
+    respuesta: str
+    resultado: str
+
+
+def configuracion_de_hilo(id_hilo: str) -> dict[str, Any]:
+    return {"configurable": {"thread_id": id_hilo}, "recursion_limit": RECURSION_LIMIT}
+
+
+def pausa_de(estado: Any) -> dict[str, Any] | None:
+    """La interrupcion pendiente, o None. Un `next` sin interrupcion NO es una pausa.
+
+    Si un nodo lanzo una excepcion, el hilo conserva ese nodo en `next` pero sin interrupciones.
+    """
+    if not estado.next:
+        return None
+    for tarea in estado.tasks:
+        for interrupcion in tarea.interrupts:
+            return interrupcion.value
+    nodos = ", ".join(estado.next)
+    raise HiloInterrumpido(f"el hilo quedo a medias en el nodo: {nodos}")
+
+
+def leer_respuesta(estado: Any) -> Respuesta:
+    """Lo que el usuario debe ver: la pregunta o el texto de espera si hay pausa; si no, la respuesta."""
+    pausa = pausa_de(estado)
+    if pausa is not None:
+        return Respuesta(pausa["texto"], "pregunta" if pausa["tipo"] == "pregunta" else "en_aprobacion")
+    return Respuesta(estado.values["respuesta"], estado.values["resultado"])
+
+
+def _correr_riesgo(
+    ctx: Contexto, *, id_hilo: str, id_mensaje: str, canal: str, recibido_en: str,
+    enmascarado: str, bandera: str, evaluacion: list[dict[str, Any]], empresa_id: str,
+) -> Respuesta:
+    """Corrida auxiliar de DP-15: el grafo atiende el riesgo sin tocar el hilo que espera aprobacion."""
+    config = configuracion_de_hilo(f"{id_hilo}:riesgo")
+    entrada: dict[str, Any] = {
+        "empresa_id": empresa_id, "id_hilo": id_hilo, "id_mensaje": id_mensaje, "canal": canal,
+        "recibido_en": recibido_en, "mensajes": Overwrite([enmascarado]),
+        "bandera": bandera, "evaluacion": evaluacion, "es_respuesta": False,
+    }
+    ctx.grafo.invoke(entrada | _REINICIO, config)  # una corrida nueva cada vez, aunque la anterior termino
+    return leer_respuesta(ctx.grafo.get_state(config))
+
+
+def enviar_mensaje(
+    ctx: Contexto,
+    *,
+    empresa_id: str,
+    id_hilo: str,
+    id_mensaje: str,
+    canal: str,
+    texto: str | None,
+    contacto: str | None,
+) -> Respuesta:
+    registro = ctx.registro
+    previo = registro.buscar_mensaje(empresa_id, id_mensaje)
+    if previo is not None and previo["respuesta"] is not None:
+        return Respuesta(previo["respuesta"], "duplicado")  # BR-7, FR-26: sin tocar el grafo
+
+    # El Guardian y las listas corren ANTES del grafo. `texto` no sale de esta funcion.
+    resultado = guardar(texto)
+    evaluado = evaluar_listas(
+        texto_original=texto or "",
+        texto_enmascarado=resultado.texto_enmascarado,
+        criterios=ctx.config.criterios,
+    )
+    evaluacion = activaciones_a_dicts(evaluado.activaciones)
+    enmascarado = resultado.texto_enmascarado
+    bandera = resultado.bandera.value
+    recibido_en = ctx.reloj.ahora().isoformat()
+    config = configuracion_de_hilo(id_hilo)
+
+    if contacto:
+        registro.guardar_contacto(empresa_id, id_hilo, contacto)  # FR-19: fuera del estado
+
+    estado = ctx.grafo.get_state(config)
+    pausa = pausa_de(estado)
+    reinicia = pausa is None and estado.values.get("resultado") == "entrada_vacia"
+    if pausa is None and estado.values and not reinicia:
+        respuesta = Respuesta(mensajes.hilo_cerrado(), "cerrado")
+    elif pausa is not None and pausa["tipo"] == "aprobacion":
+        # Durante la espera no se reanuda nada: la aprobacion solo la decide `decidir_aprobacion`.
+        salida = decidir_precedencia(EvaluacionRiesgo(evaluado.activaciones), resultado.bandera)
+        if salida in (Salida.EMERGENCIA, Salida.ESCALAMIENTO):
+            # DP-15: BR-13 y BR-18 piden evaluar CADA mensaje. El riesgo corre en un hilo auxiliar
+            # (mismo `id_hilo` dentro del estado, asi P-8 sigue siendo un correo por hilo y tipo)
+            # y la aprobacion sigue esperando.
+            respuesta = _correr_riesgo(
+                ctx, id_hilo=id_hilo, id_mensaje=id_mensaje, canal=canal, recibido_en=recibido_en,
+                enmascarado=enmascarado, bandera=bandera, evaluacion=evaluacion, empresa_id=empresa_id,
+            )
+        else:
+            respuesta = Respuesta(mensajes.espera_aprobacion(), "en_aprobacion")
+    else:
+        if pausa is None:
+            entrada: dict[str, Any] = {
+                "empresa_id": empresa_id, "id_hilo": id_hilo, "id_mensaje": id_mensaje,
+                "canal": canal, "recibido_en": recibido_en, "mensajes": [enmascarado],
+                "bandera": bandera, "evaluacion": evaluacion, "es_respuesta": False,
+            }
+            if reinicia:
+                entrada |= _REINICIO | {"mensajes": Overwrite([enmascarado])}
+            ctx.grafo.invoke(entrada, config)
+        else:
+            # DP-8: siempre un diccionario; `Command(resume=None)` revienta en LangGraph 1.2.24.
+            ctx.grafo.invoke(
+                Command(resume={"mensaje": enmascarado, "bandera": bandera, "evaluacion": evaluacion}),
+                config,
+            )
+        respuesta = leer_respuesta(ctx.grafo.get_state(config))
+
+    registro.guardar_mensaje(empresa_id, id_mensaje, id_hilo, recibido_en, respuesta.respuesta)
+    return respuesta

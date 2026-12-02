@@ -37,12 +37,14 @@ _TIPO_CAMBIO_POR_DEFECTO = 18.0
 _FIN_DE_ORACION_SIN_CORTAR_CIFRAS = re.compile(r"(?<![0-9])\.|\.(?![0-9])|[!?;\n]+")
 _FIN_DE_ORACION_U3 = re.compile(r"[.!?;\n]+")
 
-# Grupos: signo, numero, multiplicador, moneda.
+# Grupos: "us" de "US$", signo, moneda antes de la cifra (solo codigos), numero,
+# multiplicador, moneda despues. El numero con millares puede llevar decimales ("2,000,000.00").
 _MONTO = re.compile(
-    r"(\$\s*)?([0-9]{1,3}(?:[.,\s][0-9]{3})+|[0-9]+(?:[.,][0-9]+)?)"
+    r"(?:(us)(?=\$))?(\$\s*)?(?:(mxn|usd)\s*)?"
+    r"([0-9]{1,3}(?:[.,\s][0-9]{3})+(?:[.,][0-9]{1,2}(?![0-9]))?|[0-9]+(?:[.,][0-9]+)?)"
     r"\s*(millones|millon|mil)?\s*(?:de\s+)?(pesos|mxn|usd|dolares|dlls|dls)?"
 )
-_CON_MILLARES = re.compile(r"[0-9]{1,3}(?:[.,\s][0-9]{3})+")
+_CON_MILLARES = re.compile(r"([0-9]{1,3}(?:[.,\s][0-9]{3})+)(?:[.,]([0-9]{1,2}))?")
 _MONEDA_USD = frozenset({"usd", "dolares", "dlls", "dls"})
 _MULTIPLICADOR = {"millon": 1_000_000, "millones": 1_000_000, "mil": 1_000}
 
@@ -161,11 +163,16 @@ def validar_criterios(criterios: Sequence[Criterio]) -> None:
 def extraer_montos_mxn(oracion: str, tipo_cambio: float) -> list[float]:
     """Montos con "$" o moneda, en pesos. Recibe la oracion ya normalizada."""
     montos = []
-    for signo, numero, multiplicador, moneda in (m.groups() for m in _MONTO.finditer(oracion)):
+    for us, signo, moneda_antes, numero, multiplicador, moneda_despues in (
+        m.groups() for m in _MONTO.finditer(oracion)
+    ):
+        moneda = moneda_despues or moneda_antes or ("usd" if us else None)
         if not signo and not moneda:
             continue  # sin "$" ni moneda no es un monto
-        if _CON_MILLARES.fullmatch(numero):
-            valor = float(re.sub(r"[.,\s]", "", numero))
+        con_millares = _CON_MILLARES.fullmatch(numero)
+        if con_millares:
+            enteros, decimales = con_millares.groups()
+            valor = float(re.sub(r"[.,\s]", "", enteros) + "." + (decimales or "0"))
         else:
             valor = float(numero.replace(",", ".", 1))
         valor *= _MULTIPLICADOR.get(multiplicador, 1)
@@ -260,15 +267,21 @@ def evaluar_senal(
     ),))
 
 
-def decidir_precedencia(evaluacion: EvaluacionRiesgo, bandera: Bandera) -> Salida:
-    """Emergencia > escalamiento > bloqueado > vacio (D-14, P-5)."""
+def decidir_precedencia(
+    evaluacion: EvaluacionRiesgo, bandera: Bandera, *, es_respuesta: bool = False
+) -> Salida:
+    """Emergencia > escalamiento > bloqueado > vacio (D-14, P-5).
+
+    `es_respuesta` (P-15): el mensaje contesta una pregunta de seguimiento.
+    Ahi "no", "si" o "10" son validos, asi que `vacio` se ignora. Lo demas vale igual.
+    """
     if evaluacion.emergencia:
         return Salida.EMERGENCIA
     if evaluacion.escala:
         return Salida.ESCALAMIENTO
     if bandera == Bandera.BLOQUEADO:
         return Salida.BLOQUEADO
-    if bandera == Bandera.VACIO:
+    if bandera == Bandera.VACIO and not es_respuesta:
         return Salida.VACIO
     return Salida.CONTINUAR
 
