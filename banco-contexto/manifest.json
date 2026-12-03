@@ -22,7 +22,7 @@
       "origen": "Drive del curso: Tema_4.4_Tu_Sistema_Ahora_en_Codigo.pdf",
       "fecha_copia": "2026-11-30",
       "estado": "vigente",
-      "sha256": "b6f2640cf3b9f1fa0ec0e44fe123e432097b7be712294f7bdc4373d72b49b9f4"
+      "sha256": "055637618b25a6b0d805e7957e1d775b653bc46b50f33e8b845a831baae4126e"
     },
     {
       "ruta": "banco-contexto/fuentes/srs-ariadna-borrador-v0.7.md",
@@ -127,6 +127,22 @@
       "fecha_copia": "2026-11-30",
       "estado": "referencia",
       "sha256": "f7fccb108a7beb065ce168b5b1f6ca2393bec868a98ccbe2da8cfe8d361c2e4a"
+    },
+    {
+      "ruta": "banco-contexto/fuentes/Ariadna U4 · Registro de decisiones-v-1.2.md",
+      "titulo": "Registro de decisiones de U4 (v1.2)",
+      "origen": "Project de Claude: claude/u4-registro-de-decisiones.md",
+      "fecha_copia": "2026-12-03",
+      "estado": "vigente",
+      "sha256": "0a47bc7fd139821efe12a5a8d3edd9db6ac69e9390fa52c7fed1c733d7ec5307"
+    },
+    {
+      "ruta": "banco-contexto/fuentes/obsoletos/Ariadna U4 · Registro de decisiones-v-1.1.md",
+      "titulo": "Registro de decisiones de U4 (v1.1)",
+      "origen": "Project de Claude, versión anterior",
+      "fecha_copia": "2026-12-02",
+      "estado": "obsoleto: reemplazado por v1.2",
+      "sha256": "9c66a4447e0043e05a5b007e2c5a017985069b52af9eee796ad9a6546abec4f1"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Gobernanza y riesgos de Ariadna
 
-**Estado:** diseño. Nada de lo descrito está implementado ni probado en código. La matriz usa el formato del Tema 4.3; el marco general es NIST AI RMF como guía, sin afirmar cumplimiento.
+**Estado:** diseño. Las etapas 1 y 2 ya tienen código, pero este documento no verifica qué controles de la matriz están implementados ni probados: hasta que cada fila cite una prueba o una traza, todo lo descrito cuenta como diseñado. La matriz usa el formato del Tema 4.3; el marco general es NIST AI RMF como guía, sin afirmar cumplimiento.
 
 ## NIST AI RMF
 | Función | En Ariadna | Evidencia que habrá que mostrar |

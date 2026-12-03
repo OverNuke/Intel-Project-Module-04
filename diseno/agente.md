@@ -105,14 +105,15 @@ Un valor fuera del catálogo se rechaza en código y se reintenta (FR-13).
 **Trabajo nuevo respecto a U3:** los prompts de U3 están en `banco-contexto/Ariadna.json`. El del Enrutador solo devuelve `{ruta, area}`; la señal de escalamiento hay que agregarla (H-4).
 
 ## Memoria
-- **Corta (una solicitud):** checkpointer SQLite con `thread_id = id_hilo`.
+- **Corta (una solicitud):** checkpointer SQLite persistente con `thread_id = id_hilo`.
 - **Registro de negocio:** tickets, folios y medición en tablas propias. El checkpointer no es la base de tickets.
-- **Larga:** ninguna en V1.
+- **Larga:** ninguna en esta entrega. No hay store de largo plazo; se difiere por tiempo.
+- **Limitaciones a declarar:** Ariadna no recuerda nada entre solicitudes distintas. El aviso a las 24 h no es proactivo.
 
 ## Fallas y paradas
 - Reintentos en nodos con modelo: `RetryPolicy(initial_interval=10, backoff_factor=3, max_interval=60, max_attempts=4, jitter=False)` da esperas de 10, 30 y 60 s (FR-27).
 - **Cuidado:** el filtro por defecto de `RetryPolicy` no reintenta un 429 que llegue como `httpx.HTTPStatusError` (solo 5xx). Hay que escribir `retry_on` según la excepción real de la librería de Gemini `[por comprobar]`.
-- Modelo de respaldo; si todo falla, `transferir` con motivo `falla_modelo` y cola manual (FR-28).
+- Modelo de respaldo; si todo falla, `transferir` con motivo `falla_modelo`, sin cola manual (FR-28 queda sin cola; ver NFR-4 en `requisitos/SRS-logica-negocio.md`, sección 6.1).
 - Límites: 3 preguntas, 1 reintento de formato y un `recursion_limit` explícito.
 
 ## Registro sin duplicados (H-1)

@@ -16,3 +16,5 @@ client_secret*.json
 
 prompts/
 banco-contexto/fuentes/DECISIONES.md
+
+banco-contexto/curso/*.pdf

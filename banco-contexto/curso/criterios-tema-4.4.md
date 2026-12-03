@@ -11,6 +11,8 @@
 | 5. Riesgos y controles | 20 | Matriz de 3 riesgos (prevención, detección, recuperación), guardrail, antes y después, jailbreak bloqueado |
 
 Adversariales nombrados: instrucción oculta en un ticket, correo a un dominio externo y suplantación de autoridad.
+
+**Nota (2026-12-03):** este resumen sigue la guía del Tema 4.4. La rúbrica de la unidad (PDF en esta carpeta) y el registro de decisiones v1.2 (D2) fijan los 9 casos como 3 normales, 3 límite y 3 de error; los ataques no están entre los 9 y van en la sección 5.
 Reglas: evidencia para cada afirmación, análisis crítico y ninguna llave en el repositorio ni en capturas.
 Etapas de entrega: esqueleto → integraciones → pruebas → controles → reporte.
 
