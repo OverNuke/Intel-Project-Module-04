@@ -1,0 +1,9 @@
+# Gitleaks configuration for Ariadna.
+# Keeps every default rule and only adds exceptions for known false positives.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "False positive in commit e281d57: an empty GOOGLE_API_KEY= followed by the LANGSMITH_TRACING flag. The flag is not a credential."
+# By default a regex is matched against the detected secret, not the whole file.
+regexes = ['''LANGSMITH_TRACING=true''']
