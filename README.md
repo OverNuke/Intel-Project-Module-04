@@ -9,6 +9,33 @@ Asistente que recibe solicitudes de TI en lenguaje natural, las completa, clasif
 3. Evidencia reproducible: `diseno/evidencia/README.md`
 4. Trabajo con Claude Code: `CLAUDE.md` y `.claude/`
 
+## Instalación y configuración
+Usa Python 3.13. Hay dos `requirements.txt` y no son lo mismo:
+
+| Archivo | Para qué sirve |
+| --- | --- |
+| `requirements.txt` (raíz) | Solo herramientas del repositorio (`pre-commit`). No instala el agente. |
+| `backend/requirements.txt` | Dependencias del agente con versiones fijas, exportadas de `backend/uv.lock`. Incluye `pytest`. |
+
+Todo se ejecuta desde `backend/`:
+```
+cd backend
+uv sync                          # recomendado: usa uv.lock
+# o, sin uv:
+python -m venv .venv
+.venv\Scripts\activate           # en Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt  # la línea "-e ." instala el paquete ariadna
+```
+Para regenerar el archivo después de cambiar dependencias: `uv export --no-hashes -o requirements.txt`, desde `backend/`.
+
+### Llaves
+Las llaves viven solo en `backend/.env`, que git ignora. Nunca se suben.
+```
+cd backend
+copy .env.example .env           # en Linux/macOS: cp .env.example .env
+```
+Después llena los valores. Hoy `backend/src` no lee ninguna de esas variables; son para la etapa con modelos reales.
+
 ## Pruebas de la etapa 1
 Requiere `uv`. Usa Python 3.13.
 ```

@@ -44,3 +44,16 @@ El hook `.claude/hooks/cargar_contexto.py` te da al iniciar un índice. Lee el a
 | Texto, typo, ajuste local sin efecto en reglas | Ninguno: cambio directo |
 | Funcionalidad nueva o cambio de varios archivos | ODD (`odd/README.md`) |
 | Toca un BR, el contrato del estado, la forma del grafo, la aprobación, el registro o un envío externo | SDD (`sdd/README.md`) |
+
+## Reglas de trabajo con código
+- Prueba que falla primero, y muestra que falla por la razón correcta. No cambies ni borres una prueba para que pase: si contradice la spec, el SRS o una decisión, detente y dime cuál.
+- Archivos con LF y sin caracteres invisibles literales (escribe `\u200b`).
+- Dependencias: solo las que autorice la tarea. Si hace falta otra, pregunta.
+- Si agregas o cambias una variable de entorno, actualiza `.env.example`. Si cambian dependencias, regenera `backend/requirements.txt` desde `backend/` con `uv export --no-hashes -o requirements.txt`.
+- Nunca imprimas un valor secreto: enmascáralo.
+
+## Cuando el cambio es ODD
+- Trabaja con el protocolo ODD de gentle-ai y lleva el seguimiento en `odd/tasks/<nombre>.md` con `odd/PLANTILLA.md`.
+- Si el protocolo de la herramienta difiere de `odd/README.md`, manda la herramienta: dime en qué difiere.
+- No uses SDD en el mismo cambio.
+- Si al explorar ves alguno de los casos SDD de la tabla anterior, detente y dímelo: ese cambio pasa a SDD.
