@@ -133,12 +133,18 @@ class MesaDB:
 
     def abrir_aprobacion(
         self, empresa_id: str, id_hilo: str, solicitada_en: str, vence_en: str
-    ) -> None:
+    ) -> str:
         self.conexion.execute(
             "INSERT OR IGNORE INTO aprobaciones (empresa_id, id_hilo, solicitada_en, vence_en) "
             "VALUES (?, ?, ?, ?)",
             (empresa_id, id_hilo, solicitada_en, vence_en),
         )
+        # Si la fila ya existia, el INSERT se ignoro: se devuelve el valor guardado, no el recibido.
+        (guardado,) = self.conexion.execute(
+            "SELECT vence_en FROM aprobaciones WHERE empresa_id = ? AND id_hilo = ?",
+            (empresa_id, id_hilo),
+        ).fetchone()
+        return guardado
 
     def cerrar_aprobacion(
         self, empresa_id: str, id_hilo: str, estado: str, decidida_en: str,

@@ -1,5 +1,5 @@
 # Plan: persistencia de la aprobación y registro (expiración perezosa y esquemas de entrada)
-**Spec:** `sdd/cambios/004-persistencia-y-registro/spec.md` (aprobada por Keff el 2026-12-02). **Estado del plan:** aprobado por Keff el 2026-12-02, eligiendo editar `tests/_proceso.py` (opción A) y que `abrir_aprobacion` devuelva el valor guardado (opción X). Compuerta 2 de `sdd/README.md` cumplida. Siguiente: `tareas.md`, con su aprobación. No se escribe código de producto antes de esa compuerta.
+**Spec:** `sdd/cambios/004-persistencia-y-registro/spec.md` (aprobada por Keff el 2026-12-02). **Estado del plan:** aprobado por Keff el 2026-12-02, eligiendo editar `tests/_proceso.py` (opción A) y que `abrir_aprobacion` devuelva el valor guardado (opción X). Compuerta 2 de `sdd/README.md` cumplida. `tareas.md` aprobado por Keff el 2026-12-03 (compuerta 3). Siguiente: implementación y evidencia (compuerta 4).
 
 ## Contexto y comprobaciones previas
 Hechas hoy, solo de lectura, en `backend/`:
@@ -109,7 +109,7 @@ Más pruebas nuevas (no en la lista de la spec): `test_recorte.py` (función pur
 **Documentación (al cerrar, con el diff antes de guardar donde se indica).**
 - `requisitos/SRS-logica-negocio.md`, sección 10 (Q5): FR-25 → "parcial"; A27 con expiración perezosa; P-20 y las decisiones nuevas. **Diff antes de guardar.**
 - `diseno/agente.md`: tabla de estado (`vence_en`) y la memoria, con la idea del store de largo plazo como no implementada (M6).
-- `diseno/sistema.md`: encabezado ("Nada está implementado") y la nota de que `registrar_ticket` es un método del puerto `Registro` y `avisar_por_correo` es el puerto `Notificador`. Ambos archivos ya tienen cambios sin commit de Keff; las ediciones se hacen sobre ellos sin pisarlos.
+- `diseno/sistema.md`: la nota de que `registrar_ticket` es un método del puerto `Registro` y `avisar_por_correo` es el puerto `Notificador`. Ambos archivos ya tienen cambios sin commit de Keff; las ediciones se hacen sobre ellos sin pisarlos.
 - `diseno/gobernanza.md`: las filas de `registrar_ticket` y `avisar_por_correo` citan los esquemas y la lista permitida.
 
 ## Desviaciones y aclaraciones respecto a la spec

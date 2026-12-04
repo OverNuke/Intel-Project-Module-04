@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from langgraph.types import interrupt
+from pydantic import ValidationError
 
 from ariadna.agentes.contratos import (
     CategoriaCatalogo,
@@ -54,6 +55,7 @@ from ariadna.grafo.estado import (
     senal_a_dict,
     senal_desde_dict,
 )
+from ariadna.grafo.herramientas import DatosDelTicket, EntradaRegistrarTicket
 from ariadna.grafo.reintentos import llamar_con_respaldo
 
 Nodo = Callable[[Mapping[str, Any]], dict[str, Any]]
@@ -290,8 +292,45 @@ def crear_nodos(
             "intentos_formato": estado.get("intentos_formato", 0) + 1,
         }
 
+    def _datos_del_ticket(estado: Mapping[str, Any]) -> dict[str, Any]:
+        """Los campos de `DatosDelTicket`: los usa `verificar_formato` (antes de aprobar) y `registrar`."""
+        fila = next(
+            (f for f in config.catalogo_ti
+             if (f["categoria"], f["subcategoria"]) == (estado["categoria"], estado["subcategoria"])),
+            None,
+        )
+        return {
+            "mesa": config.mesa,
+            "tipo": fila["tipo_default"] if fila else estado.get("ruta"),
+            "resumen": estado["resumen"], "descripcion": estado["descripcion"],
+            "categoria": estado["categoria"], "subcategoria": estado["subcategoria"],
+            "impacto": estado["impacto"], "urgencia": estado["urgencia"],
+            "prioridad": estado["prioridad"], "sla_horas": estado["sla_horas"],
+            "fecha_limite_sla": estado["fecha_limite"], "nota_sla": estado.get("nota_sla"),
+            "estado": "registrado", "canal": estado.get("canal"),
+            "id_hilo": estado["id_hilo"],
+            "id_mensaje": estado["id_mensaje"],  # el del mensaje de origen del hilo (DP-11)
+            "politica_aplicada": "politica_autonomia_v1", "recibido_en": estado["recibido_en"],
+        }
+
+    def _problemas_del_esquema(estado: Mapping[str, Any]) -> list[str]:
+        """N-3: un borrador que no cabe en el ticket no llega al aprobador. Solo campo y tipo de error:
+        nunca el valor, para no copiar el texto del borrador a `problemas_formato`."""
+        try:
+            DatosDelTicket(**_datos_del_ticket(estado))
+        except ValidationError as error:
+            return [
+                f"El campo {'.'.join(str(parte) for parte in e['loc'])} no cumple el esquema del ticket "
+                f"({e['type']})."
+                for e in error.errors()
+            ]
+        return []
+
     def verificar_formato_nodo(estado: Mapping[str, Any]) -> dict[str, Any]:
-        problemas = verificar_formato(estado["resumen"], estado["descripcion"])
+        problemas = [
+            *verificar_formato(estado["resumen"], estado["descripcion"]),
+            *_problemas_del_esquema(estado),
+        ]
         agotado = bool(problemas) and estado["intentos_formato"] >= _MAX_REDACCIONES
         return {"problemas_formato": problemas, "motivo": "formato_invalido" if agotado else None}
 
@@ -300,7 +339,7 @@ def crear_nodos(
     def avisar_aprobador(estado: Mapping[str, Any]) -> dict[str, Any]:
         empresa_id, id_hilo = estado["empresa_id"], estado["id_hilo"]
         solicitada = reloj.ahora()
-        registro.abrir_aprobacion(
+        vence_en = registro.abrir_aprobacion(
             empresa_id, id_hilo, solicitada.isoformat(),
             (solicitada + _VIGENCIA_DE_LA_APROBACION).isoformat(),
         )
@@ -313,14 +352,25 @@ def crear_nodos(
         )
         correo = armar_correo(config=config, tipo="aprobacion", id_hilo=id_hilo, asunto=asunto, cuerpo=cuerpo)
         enviado = enviar_aviso_unico(registro=registro, notificador=notificador, correo=correo)
-        return {"avisos": _unir_avisos(estado.get("avisos"), {"aprobacion": enviado})}
+        return {
+            "vence_en": vence_en,  # el guardado en la tabla, aunque este nodo corra otra vez (N-1)
+            "avisos": _unir_avisos(estado.get("avisos"), {"aprobacion": enviado}),
+        }
 
     def esperar_aprobacion(estado: Mapping[str, Any]) -> dict[str, Any]:
         # Antes del interrupt no se hace nada: al reanudar el nodo corre otra vez desde el inicio.
         valor = interrupt({"tipo": "aprobacion", "texto": mensajes.espera_aprobacion()})
         cruda = valor.get("decision") if isinstance(valor, Mapping) else None
+        decidido = reloj.ahora()
+        # Expiracion perezosa (spec 004 M4, N-2, N-4): este nodo es la unica autoridad del plazo.
+        # Toda decision que llega con `ahora >= vence_en` se ignora, sea cual sea su valor, y un
+        # estado sin `vence_en` se trata como vencido: la ausencia nunca aprueba.
+        vence_en = estado.get("vence_en")
+        vencida = vence_en is None or decidido >= datetime.fromisoformat(vence_en)
         # D-51: solo `True` aprueba y solo `False` rechaza; cualquier otra cosa expira.
-        if cruda is True:
+        if vencida:
+            decision = "expirado"
+        elif cruda is True:
             decision = "aprobado"
         elif cruda is False:
             decision = "rechazado"
@@ -329,7 +379,7 @@ def crear_nodos(
         return {
             "decision": decision,
             "aprobador_rol": config.aprobador_rol if decision != "expirado" else None,
-            "decidido_en": ahora(),
+            "decidido_en": decidido.isoformat(),
         }
 
     def responder_sin_registro(estado: Mapping[str, Any]) -> dict[str, Any]:
@@ -345,26 +395,20 @@ def crear_nodos(
         return {"respuesta": mensajes.sin_respuesta_24h(), "resultado": "expirado"}
 
     def registrar(estado: Mapping[str, Any]) -> dict[str, Any]:
-        fila = next(
-            (f for f in config.catalogo_ti
-             if (f["categoria"], f["subcategoria"]) == (estado["categoria"], estado["subcategoria"])),
-            None,
+        # Segunda linea de defensa de D-03 y BR-11: la arista ya solo llega aqui con `aprobado`.
+        if estado.get("decision") != "aprobado":
+            raise RuntimeError("registrar solo corre con la decision 'aprobado'")
+        # M8a: el esquema valida ANTES de escribir (un ValidationError no deja nada a medias) y no admite
+        # `empresa_id`, `folio` ni `contacto_solicitante`: el primero lo pone el codigo (BR-16).
+        ticket = EntradaRegistrarTicket(
+            **_datos_del_ticket(estado),
+            modo_registro="aprobado",
+            aprobador=estado["aprobador_rol"],  # un rol, nunca una direccion (D-52)
+            aprobado_en=estado["decidido_en"],
         )
-        resultado = registro.registrar_ticket({
-            "empresa_id": estado["empresa_id"], "mesa": config.mesa,
-            "tipo": fila["tipo_default"] if fila else estado.get("ruta"),
-            "resumen": estado["resumen"], "descripcion": estado["descripcion"],
-            "categoria": estado["categoria"], "subcategoria": estado["subcategoria"],
-            "impacto": estado["impacto"], "urgencia": estado["urgencia"],
-            "prioridad": estado["prioridad"], "sla_horas": estado["sla_horas"],
-            "fecha_limite_sla": estado["fecha_limite"], "nota_sla": estado.get("nota_sla"),
-            "estado": "registrado", "canal": estado.get("canal"),
-            "id_hilo": estado["id_hilo"],
-            "id_mensaje": estado["id_mensaje"],  # el del mensaje de origen del hilo (DP-11)
-            "modo_registro": "aprobado", "politica_aplicada": "politica_autonomia_v1",
-            "aprobador": estado["aprobador_rol"],  # un rol, nunca una direccion (D-52)
-            "aprobado_en": estado["decidido_en"], "recibido_en": estado["recibido_en"],
-        })
+        resultado = registro.registrar_ticket(
+            {**ticket.model_dump(), "empresa_id": config.empresa_id}
+        )
         registro.cerrar_aprobacion(
             estado["empresa_id"], estado["id_hilo"], "aprobada", estado["decidido_en"],
             estado["aprobador_rol"],

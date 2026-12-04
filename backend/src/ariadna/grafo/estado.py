@@ -58,6 +58,7 @@ class Estado(TypedDict, total=False):
     intentos_formato: int
     problemas_formato: list[str]
     # Aprobacion y registro
+    vence_en: str | None  # ISO con zona; la unica fuente es `aprobaciones.vence_en` (spec 004 N-1)
     decision: str | None
     aprobador_rol: str | None
     decidido_en: str | None

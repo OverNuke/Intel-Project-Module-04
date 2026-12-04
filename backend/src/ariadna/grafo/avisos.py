@@ -1,6 +1,8 @@
 """Avisos por correo: destinatario siempre de la configuracion y un envio por hilo y tipo (P-8, P-1)."""
 
+from ariadna.dominio.recorte import recortar
 from ariadna.dominio.riesgo import TipoRiesgo
+from ariadna.grafo.herramientas import ASUNTO_MAXIMO, CUERPO_MAXIMO, EntradaAvisarPorCorreo
 from ariadna.grafo.puertos import Configuracion, Correo, ErrorDeEnvio, Notificador, Registro
 
 _A_TI = {"emergencia", "transferencia", "aprobacion"}
@@ -23,7 +25,16 @@ def _destinatario(config: Configuracion, tipo: str) -> str:
 def armar_correo(
     *, config: Configuracion, tipo: str, id_hilo: str, asunto: str, cuerpo: str
 ) -> Correo:
-    return Correo(tipo, config.empresa_id, id_hilo, _destinatario(config, tipo), asunto, cuerpo)
+    destinatario = _destinatario(config, tipo)  # primero: un tipo desconocido da el mismo ValueError de siempre
+    # N-3: un correo obligatorio (emergencia, escalamiento) no puede fallar por un texto enorme. Se recorta con
+    # una marca visible y despues se valida; el esquema no admite `destinatario` ni `empresa_id` (P-1, BR-16).
+    entrada = EntradaAvisarPorCorreo(
+        tipo=tipo, id_hilo=id_hilo,
+        asunto=recortar(asunto, ASUNTO_MAXIMO), cuerpo=recortar(cuerpo, CUERPO_MAXIMO),
+    )
+    return Correo(
+        entrada.tipo, config.empresa_id, entrada.id_hilo, destinatario, entrada.asunto, entrada.cuerpo
+    )
 
 
 def enviar_aviso_unico(*, registro: Registro, notificador: Notificador, correo: Correo) -> bool:

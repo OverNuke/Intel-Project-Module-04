@@ -62,7 +62,7 @@ Cada respuesta a una pregunta vuelve a pasar por el Guardian y por `evaluar_ries
 | transferir (escalamiento) | El correo lleva criterio, evidencia y fuente, sin contacto | P-7 |
 | transferir (avisos) | Un correo por hilo y tipo; la respuesta al usuario sale siempre | P-8 |
 | avisar_aprobador | El correo lo arma el código, sin modelo | D-53 |
-| esperar_aprobacion | Solo aprueba un `True` explícito; solo rechaza un `False`; lo demás expira | D-51 |
+| esperar_aprobacion | Solo aprueba un `True` explícito **dentro del plazo**; solo rechaza un `False`; lo demás expira. Toda decisión que llega con `ahora >= vence_en` se ignora y expira, sea cual sea su valor, y un estado sin `vence_en` nunca aprueba. **Implementado y probado:** `test_app_aprobacion_tardia.py` | D-51, spec 004 M4, N-2, N-4 |
 | registrar | El contacto entra aquí; el aprobador se guarda por rol, sin dirección | D-52 |
 
 En Python, D-51 se escribe con `is True` e `is False`, no con `if decision:`, porque un texto como `"no"` cuenta como verdadero:
@@ -88,6 +88,7 @@ else:
 | `faltantes` | completitud |
 | `prioridad`, `sla_horas`, `fecha_limite`, `nota_sla` | prioridad_sla |
 | `resumen`, `descripcion`, `intentos_formato` | redactar |
+| `vence_en` (texto ISO con zona) | avisar_aprobador, con el valor guardado en `aprobaciones.vence_en`; una sola fuente aunque el nodo corra dos veces. **Implementado y probado:** `test_grafo_vence_en.py` (spec 004 N-1) |
 | `modo`, `motivo`, `decision`, `folio` | nodos deterministas |
 
 No está en el estado: el texto original, el contacto ni las llaves.
@@ -105,10 +106,10 @@ Un valor fuera del catálogo se rechaza en código y se reintenta (FR-13).
 **Trabajo nuevo respecto a U3:** los prompts de U3 están en `banco-contexto/Ariadna.json`. El del Enrutador solo devuelve `{ruta, area}`; la señal de escalamiento hay que agregarla (H-4).
 
 ## Memoria
-- **Corta (una solicitud):** checkpointer SQLite persistente con `thread_id = id_hilo`.
+- **Corta (una solicitud):** checkpointer SQLite persistente con `thread_id = id_hilo`. **Implementado:** `abrir_aplicacion` (`aplicacion/ensamblar.py`) abre `estado.db` y `mesa.db` y arma el grafo con el checkpointer inyectado. **Probado** (modelos y correo simulados): la pausa y el plazo sobreviven a un proceso nuevo en `test_app_reinicio_plazo.py`, salida en `evidencia/spec-004-persistencia.txt`.
 - **Registro de negocio:** tickets, folios y medición en tablas propias. El checkpointer no es la base de tickets.
-- **Larga:** ninguna en esta entrega. No hay store de largo plazo; se difiere por tiempo.
-- **Limitaciones a declarar:** Ariadna no recuerda nada entre solicitudes distintas. El aviso a las 24 h no es proactivo.
+- **Larga:** ninguna en esta entrega. No hay store de largo plazo; se difiere por tiempo. **Idea, sin diseño detallado ni prueba (spec 004 M6):** guardar en un store de LangGraph situaciones como una aprobación expirada o un aviso no entregado, para volver a enviar el mensaje. **No implementada.**
+- **Limitaciones a declarar:** Ariadna no recuerda nada entre solicitudes distintas. El aviso a las 24 h no es proactivo: la expiración es perezosa (se detecta al llegar una decisión o al correr `expirar_pendientes`, que existe y está probada pero nada la invoca hasta el comando de la etapa 3; FR-25 queda parcial). Un rechazo que llega tarde no se guarda como rechazo (spec 004 N-4).
 
 ## Fallas y paradas
 - Reintentos en nodos con modelo: `RetryPolicy(initial_interval=10, backoff_factor=3, max_interval=60, max_attempts=4, jitter=False)` da esperas de 10, 30 y 60 s (FR-27).

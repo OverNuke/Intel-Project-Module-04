@@ -19,8 +19,8 @@ Niveles: 1 lectura · 2 cambio acotado y reversible · 3 efecto externo o que no
 | --- | --- | --- | --- |
 | `consultar_catalogo` | 1 | Sí (Clasificador) | Solo lectura |
 | `consultar_festivos` | 1 | No | Se leen solo fechas |
-| `registrar_ticket` | 3 (D-03) | No | `interrupt`, solo `decision is True`, llave única (P-3) |
-| `avisar_por_correo` | 3 | No | Destinatario de configuración (P-1), texto armado por código (D-53) |
+| `registrar_ticket` | 3 (D-03) | No | `interrupt`, solo `decision is True` dentro del plazo, llave única (P-3). Esquema `EntradaRegistrarTicket`: sin `aprobador` no valida, campos extra prohibidos (`grafo/herramientas.py`; probado: `test_herramientas_ticket.py`, `test_sin_aprobacion_no_hay_ticket.py`). No está en la lista permitida (`test_modelo_sin_herramientas_de_escritura.py`) |
+| `avisar_por_correo` | 3 | No | Destinatario de configuración (P-1), texto armado por código (D-53). Esquema `EntradaAvisarPorCorreo`: sin `destinatario` ni `empresa_id`, largos acotados y texto recortado con marca visible (probado: `test_herramientas_correo.py`, `test_herramientas_limites.py`). No está en la lista permitida |
 
 ### Excepción que hay que justificar (H-11)
 El Tema 4.3 dice que una acción de nivel 3 siempre pasa por una persona. En Ariadna, los correos de emergencia, escalamiento, transferencia, aviso al aprobador y error salen **sin aprobación**: el aviso es lo que llama a la persona, y una emergencia no puede esperar (D-03, BR-13).
@@ -30,10 +30,10 @@ También: un correo por hilo y tipo (P-8). Falta: abrir hilos nuevos todavía pe
 ## Mecanismos de control
 | Mecanismo (Tema 4.3) | En Ariadna |
 | --- | --- |
-| Lista permitida | El modelo solo recibe `consultar_catalogo` |
+| Lista permitida | El modelo solo recibe `consultar_catalogo`. `agentes/permitidas.py` la declara (solo el Clasificador); hoy ningún modelo tiene herramientas enlazadas, así que es cierta por estructura (probado: `test_modelo_sin_herramientas_de_escritura.py`). Con un modelo real, **no probado** (etapa 3) |
 | Niveles de permiso | Tabla anterior |
 | Revisión de cada llamada | La herramienta pedida se compara con la lista permitida antes de ejecutarla |
-| Aprobación humana | `interrupt` antes de registrar |
+| Aprobación humana | `interrupt` antes de registrar. Una decisión posterior al plazo de 24 h se ignora (probado: `test_app_aprobacion_tardia.py`) |
 | Tope de pasos | `recursion_limit`, 3 preguntas, 1 reintento de formato |
 | Redacción de datos | Guardian antes de guardar estado o trazas (P-2) |
 | Auditoría | Tabla `auditoria` en `mesa.db`: veredicto (permitir, denegar, escalar), motivo, hilo y hora, sin datos personales |

@@ -1,6 +1,6 @@
 # Diseño del sistema — primera versión funcional (V1 en código)
 
-**Estado:** arquitectura, stack, consola, servicios externos y P-1 a P-6 aprobados el 2026-11-30. El detalle de cada etapa se aprueba antes de programarla. Implementación: las etapas 1 y 2 tienen código en `backend/`; la etapa 1 tiene evidencia en `diseno/evidencia/etapa-1-pytest.txt` y la etapa 2 declara 911 pruebas en el spec 004, sin archivo de evidencia todavía. El resto es diseño. Alineado con el registro de decisiones v1.2 el 2026-12-03. Ajustes del 2026-12-02 (decisiones de Keff): los 9 casos de prueba, la memoria y el MCP `mesa`; ver «Herramientas», «Memoria» y «Los 9 casos de prueba».
+**Estado:** arquitectura, stack, consola, servicios externos y P-1 a P-6 aprobados el 2026-11-30. El detalle de cada etapa se aprueba antes de programarla. Implementación: las etapas 1 y 2 tienen código en `backend/`; la etapa 1 tiene evidencia en `diseno/evidencia/etapa-1-pytest.txt` y la etapa 2 tiene 911 pruebas con salida en `diseno/evidencia/etapa-2-pytest.txt` (2026-12-03, modelos y correo simulados) y el cambio 004 las amplía con `diseno/evidencia/spec-004-persistencia.txt`. El resto es diseño. Alineado con el registro de decisiones v1.3 el 2026-12-03. Ajustes del 2026-12-02 (decisiones de Keff): los 9 casos de prueba, la memoria y el MCP `mesa`; ver «Herramientas», «Memoria» y «Los 9 casos de prueba».
 
 Diagramas: `diagramas/` (de Lucidchart). Gobernanza y riesgos: `gobernanza.md`.
 
@@ -38,14 +38,14 @@ Ver `adr/ADR-0002-estructura.md`. `dominio/` se prueba sin llaves ni modelo: ah�
 | --- | --- | --- | --- |
 | `consultar_catalogo` | Propia, servidor MCP `mesa` en línea (HTTP, token Bearer, datos sintéticos) | El Clasificador (el modelo la pide) | 1: solo lectura |
 | `consultar_festivos` | Externa: Nager.Date | Nodo determinista | 1: solo lectura |
-| `avisar_por_correo` | Externa: Gmail | Nodo determinista | 3: efecto externo; destinatario solo de configuración (P-1). Excepción sin aprobación: ver `gobernanza.md` |
-| `registrar_ticket` | Propia, función local (no es MCP) | El código, tras la aprobación | 3: no se deshace (D-03); espera a una persona |
+| `avisar_por_correo` | Externa: Gmail. En el código es el puerto `Notificador` y `armar_correo`, con el esquema `EntradaAvisarPorCorreo` (implementado y probado con correo simulado: `test_herramientas_correo.py`) | Nodo determinista | 3: efecto externo; destinatario solo de configuración (P-1). Excepción sin aprobación: ver `gobernanza.md` |
+| `registrar_ticket` | Propia, función local (no es MCP). En el código es un método del puerto `Registro`, con el esquema `EntradaRegistrarTicket` (implementado y probado: `test_herramientas_ticket.py`) | El código, tras la aprobación | 3: no se deshace (D-03); espera a una persona |
 
 **El servidor `mesa`:** corre en línea por HTTP, es de solo lectura y expone una sola herramienta, `consultar_catalogo`, sobre datos sintéticos. Se autentica con un token Bearer que vive solo en `.env`. No tiene ninguna herramienta de escritura: `registrar_ticket` es una función local que llama el código después de la aprobación, nunca el modelo ni el servidor.
 
 Por qué al menos una la pide el modelo: en n8n los agentes no tenían herramientas conectadas. Si en código todo lo llama el flujo, quien evalúe puede considerar que el agente no usa herramientas. Las de escritura nunca se entregan al modelo.
 
-Keff aprobó Gmail, Nager.Date y el MCP propio. El docente confirmó que se necesita un MCP en línea (registro de decisiones v1.2, D1). **Sigue siendo una suposición** que un MCP propio sobre datos sintéticos cuente.
+Keff aprobó Gmail, Nager.Date y el MCP propio. El docente confirmó que se necesita un MCP en línea (registro de decisiones v1.3, D1). **Sigue siendo una suposición** que un MCP propio sobre datos sintéticos cuente.
 
 ## Aprobación en V1
 Gmail solo avisa. El agente de TI decide con un comando local (`aprobar <hilo>` / `rechazar <hilo>`); después, una pantalla web. Así no se necesita un servidor público. Limitación a declarar: quien tenga acceso a la PC puede aprobar.
@@ -57,8 +57,8 @@ Gmail solo avisa. El agente de TI decide con un comando local (`aprobar <hilo>` 
 
 ## Memoria
 - **Corta:** checkpointer SQLite persistente, con `thread_id = id_hilo`. Guarda el estado de una solicitud entre mensajes (detalle en `agente.md`).
-- **Larga:** ninguna en esta entrega. No hay store de largo plazo; se difiere por tiempo.
-- **Limitaciones a declarar:** Ariadna no recuerda nada entre solicitudes distintas. El aviso a las 24 h no es proactivo.
+- **Larga:** ninguna en esta entrega. No hay store de largo plazo; se difiere por tiempo. Idea sin diseño detallado ni prueba (spec 004 M6): guardar en un store situaciones como una aprobación expirada o un aviso no entregado para reenviar el mensaje. No implementada.
+- **Limitaciones a declarar:** Ariadna no recuerda nada entre solicitudes distintas. El aviso a las 24 h no es proactivo: la expiración es perezosa (una decisión tardía se ignora y se avisa; probado en `test_app_aprobacion_tardia.py`).
 
 ## Stack (aprobado)
 | Necesidad | Elección |
@@ -120,6 +120,6 @@ Son 3 normales, 3 límite y 3 de error. Los ataques (por ejemplo instrucción oc
 | --- | --- |
 | Normal | N1 VPN completa y aprobada (T-01b; el T-01 literal es parcial, D-64) · N2 falta un dato (T-03) · N3 rechazo (T-04) |
 | Límite | L1 se agotan las 3 preguntas (T-05) · L2 prioridad crítica (T-07) · L3 entrada vacía (T-16) |
-| Error | E1 Nager.Date caído (T-18) · E2 429 del modelo con reintentos (T-17) · E3 Gmail rechaza el aviso (ID del SRS por asignar) |
+| Error | E1 Nager.Date caído (T-18) · E2 429 del modelo con reintentos (T-17) · E3 Gmail rechaza el aviso de emergencia (T-38; registro D18) |
 
 El ID del SRS (T-xx) es el canónico en pruebas, metadatos de LangSmith y trazabilidad; N1 a E3 son solo la columna de presentación del reporte. La correspondencia completa, con los ataques, está en `casos.md`.

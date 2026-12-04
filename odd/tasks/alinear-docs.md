@@ -1,8 +1,8 @@
-# Alinear documentos con el registro de decisiones v1.2
-**Estado:** hecho, pendiente de revisión de Keff · **Fechas:** 2026-12-02 (primera pasada, v1.1) y 2026-12-03 (alineación a v1.2)
+# Alinear documentos con el registro de decisiones v1.3
+**Estado:** hecho, pendiente de revisión y commit de Keff · **Fechas:** 2026-12-02 (primera pasada, v1.1) y 2026-12-03 (alineación a v1.2 y luego a v1.3)
 
 ## Objetivo y límite
-Aplicar D1, D2, D3 y D11 a D13 del registro v1.2 (`banco-contexto/fuentes/Ariadna U4 · Registro de decisiones-v-1.2.md`) a `diseno/sistema.md`, `diseno/agente.md`, `diseno/gobernanza.md`, `diseno/casos.md` y `requisitos/SRS-logica-negocio.md` (solo la tabla de verificación de NFR, sección 6.1).
+Aplicar D1, D2, D3 y D11 a D20 del registro v1.3 (`banco-contexto/fuentes/Ariadna U4 · Registro de decisiones-v-1.3.md`) a `diseno/sistema.md`, `diseno/agente.md`, `diseno/gobernanza.md`, `diseno/casos.md` y `requisitos/SRS-logica-negocio.md` (solo la tabla de verificación de NFR, sección 6.1).
 Límite: solo documentos. No se toca código, ni el spec ni el plan 004 (aprobados), ni el README. No se cambian FR-25 ni A27 (son del SDD 004). No hay commit ni push.
 Regla de precedencia: si el registro y el SRS del repo difieren, manda el SRS y se avisa.
 
@@ -25,7 +25,14 @@ Rúbrica U4: secciones 2, 4 y 5.
   - `gobernanza.md`: se quita «Nada de lo descrito está implementado ni probado».
   - `criterios-tema-4.4.md`: se añade una nota (no se reescribe el resumen de la guía) sobre los 9 casos 3/3/3 de error.
   - `manifest.json`: entradas del v1.2 y del v1.1 obsoleto; sha256 de criterios actualizado.
-- [ ] 7. Keff revisa el diff y decide el commit.
+- [x] 7. Alineación a v1.3 (2026-12-03, tras responder Keff las dudas):
+  - Decididas: Q33 (D14), NFR-4 (D15), NFR-12 y NFR-36 (D16). Propuestas: NFR-13 (D17) y E3 = T-38 sobre el aviso de emergencia (D18).
+  - El v0.7 no se copia (D19): el manifest ya no lista el v0.7, el plan ni el reporte de plan.
+  - SRS: fila U4-3 actualizada (D20); Q33 pasa a «Confirmadas el 2026-12-03»; la sección 6.1 cita v1.3 y marca D15 y D16 como decididas y D17 como propuesta. FR-25, A13 y A27 no se tocaron.
+  - `casos.md` y `sistema.md`: L2 sin dependencia de Q33; E3 = aviso de emergencia (T-38, propuesto); referencias a v1.3.
+  - `banco-contexto/fuentes/`: se añade el registro v1.3; el v1.2 pasa a `obsoletos/` (con `mv`); `manifest.json` actualizado.
+- [x] 8. Respuestas de Keff (3-dic, 17:30): D17 y D18 aprobadas; `ATQ-n` confirmado; N1 = T-01b; docente y límite de Gemini registrados (M1, M2: 20 llamadas por día por modelo); fila del registro añadida a la tabla de `CLAUDE.md`. Los cuatro agentes con modelo usarán Gemini (D21, según `diseno/agente.md` y SRS D-73). El registro sigue siendo v1.3, con nota de revisión.
+- [ ] 9. Keff revisa el diff de las ediciones del 3-dic y decide el commit (la alineación a v1.2 ya está en un commit local, sin push).
 
 ## Cómo se comprueba
 - `git diff` de los archivos tocados: solo cambian las líneas descritas.
@@ -36,19 +43,14 @@ Rúbrica U4: secciones 2, 4 y 5.
 ## Decisiones y hallazgos mientras se hacía
 - El protocolo de la herramienta (gentle-ai) dice que el trabajo pequeño no crea archivo de seguimiento; `CLAUDE.md` del proyecto pide `odd/tasks/<nombre>.md`. Se sigue el proyecto.
 - La primera pasada (2026-12-02) se hizo con el registro v1.1: por eso `casos.md` y el SRS 6.1 citaban v1.1, T-01 para N1 y NFR-32. Corregido el 2026-12-03.
-- El SRS del repo no tiene tabla de casos T-xx: su sección 0 remite al v0.7, que sigue sin estar en `banco-contexto/fuentes/` (el manifest lo lista como «pendiente»). Los T-xx no se pueden verificar contra el SRS.
+- El SRS del repo no tiene tabla de casos T-xx: su sección 0 remite al v0.7, que no se copia al repo (registro D19). Los T-xx no se pueden verificar contra el SRS; se citan sus fuentes y lo que no conste se marca «propuesto».
 - Las pruebas de `backend/tests` llaman `T-01` a su caso de VPN completa; falta confirmar si usan el mensaje literal (parcial, D-64) o el de T-01b.
-- La fila U4-3 del SRS dice «El docente no lo ha confirmado» sobre el MCP propio, y el registro D1 dice que el docente confirmó que se necesita un MCP en línea. No se editó: manda el SRS hasta que Keff confirme de dónde sale esa confirmación.
+- La fila U4-3 del SRS decía «El docente no lo ha confirmado» y el registro D1 decía lo contrario. Keff indicó que la confirmación viene de las respuestas del chat donde se creó el registro: la fila se actualizó (registro D20).
 - Choques de IDs: C1 y C2 (ataques) con los criterios C1 a C16 del SDD 004 y los tramos C1 y C2 de D-36; R1 a R3 con R-1 a R-3 del v0.8. ATQ-n no choca con el SRS del repo.
 
 ## Pendiente de Keff
-- Q33 (FR-36 y FR-43 siguen «sin confirmar»; afecta a L2).
-- NFR-4: leer «cola de revisión manual» como transferencia con `falla_modelo`.
-- NFR-12 y NFR-36: basta medir lo que recibe el modelo falso, con 1 caso en la traza de LangSmith.
-- NFR-13: marcar «V2 ≥ V1» como «No aplica».
-- ID de E3 (T-38) y a qué aviso se refiere («Gmail rechaza el aviso»: aprobación, transferencia o emergencia).
-- Copiar el v0.7 (y, si quiere, el plan y el reporte de U3) a `banco-contexto/fuentes/` y completar `fecha_copia` y `sha256` en el manifest.
-- Fila U4-3 del SRS (confirmación del docente).
+- Generar `diseno/evidencia/etapa-2-pytest.txt` con `uv run pytest | tee ...` desde `backend/` (las 911 pruebas pasan según Keff, pero no hay archivo).
+- Hacer el commit de las ediciones del 3-dic (y el push, cuando quiera).
 
 ## Evidencia (prueba, traza o salida)
 - Ver la verificación final: CR = 0, sin caracteres Cf, sin correos reales y `git diff --stat` de los archivos tocados.

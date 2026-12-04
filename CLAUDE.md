@@ -14,6 +14,7 @@ Ariadna es el asistente de ingreso de solicitudes de TI del proyecto TicketGuía
 | `requisitos/SRS-logica-negocio.md` | Reglas, requisitos y decisiones del negocio. Manda sobre el diseño. |
 | `diseno/` | Diseño del sistema y del agente, ADR y evidencia reproducible |
 | `banco-contexto/` | Copias de documentos y artefactos, con su origen (`manifest.json`) |
+| `banco-contexto/fuentes/Ariadna U4 · Registro de decisiones-v-*.md` (el vigente; los anteriores están en `obsoletos/`) | Decisiones de Keff sobre el diseño y la entrega (D, M). Si choca con el SRS, manda el SRS: avísame. Léelo completo antes de cada tarea. |
 | `odd/` | Cambios sustanciales: un documento por funcionalidad |
 | `sdd/` | Cambios que tocan reglas, estado o acciones irreversibles |
 

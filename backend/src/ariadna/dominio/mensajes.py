@@ -7,7 +7,14 @@ parametros son valores ya calculados por el codigo, nunca salidas libres de un m
 
 from collections.abc import Mapping, Sequence
 
+from ariadna.dominio.recorte import recortar
 from ariadna.dominio.riesgo import EVIDENCIA_OMITIDA, Activacion
+
+# N-3: lo libre que entra a un correo obligatorio se acota ANTES de armarlo, para que el contacto, las lineas
+# de activacion y el pie sobrevivan. Con 31 activaciones el cuerpo cabe en el limite de 8000 del esquema.
+_MENSAJE_MAXIMO = 1500
+_EVIDENCIA_MAXIMA = 120
+_VALOR_DE_CAMPO_MAXIMO = 200
 
 # Q-2: cuando el aviso por correo fallo, el texto no puede decir "ya avise".
 _NO_PUDE_AVISAR = "No pude avisar a una persona del área; comunícate directamente con la mesa de TI."
@@ -205,7 +212,7 @@ def linea_evidencia_omitida(activaciones: Sequence[Activacion]) -> str | None:
 
 def _lineas_de_activaciones(activaciones: Sequence[Activacion]) -> list[str]:
     return [
-        f"- Criterio: {a.criterio_id or '(sin criterio)'} | Evidencia: {a.evidencia} "
+        f"- Criterio: {a.criterio_id or '(sin criterio)'} | Evidencia: {recortar(a.evidencia, _EVIDENCIA_MAXIMA)} "
         f"| Fuente: {a.fuente}"
         for a in activaciones
     ]
@@ -260,7 +267,9 @@ def correo_transferencia(
     """Aviso corto a TI (P-6): sin contacto, sin transcripcion, sin preguntas y respuestas."""
     if motivo not in _MOTIVOS_DE_TRANSFERENCIA:
         raise ValueError(f"motivo de transferencia desconocido: {motivo!r}")
-    datos = [f"- {nombre}: {valor}" for nombre, valor in campos.items()] or ["- ninguno"]
+    datos = [
+        f"- {nombre}: {recortar(valor, _VALOR_DE_CAMPO_MAXIMO)}" for nombre, valor in campos.items()
+    ] or ["- ninguno"]
     cuerpo = "\n".join([
         f"Motivo: {_MOTIVOS_DE_TRANSFERENCIA[motivo]}",
         f"Fecha: {fecha}",
@@ -287,7 +296,7 @@ def correo_emergencia(
     lineas = [
         f"Fecha: {fecha}",
         f"Contacto del solicitante: {contacto.strip() or 'no disponible'}",
-        f"Mensaje (enmascarado): {mensaje_enmascarado}",
+        f"Mensaje (enmascarado): {recortar(mensaje_enmascarado, _MENSAJE_MAXIMO)}",
         "Activaciones:",
         *_lineas_de_activaciones(activaciones),
     ]

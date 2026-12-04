@@ -25,30 +25,6 @@
       "sha256": "055637618b25a6b0d805e7957e1d775b653bc46b50f33e8b845a831baae4126e"
     },
     {
-      "ruta": "banco-contexto/fuentes/srs-ariadna-borrador-v0.7.md",
-      "titulo": "SRS v0.7: historias, pruebas y anexos",
-      "origen": "Project de Claude: claude/srs-ariadna-borrador-v0.7.md",
-      "fecha_copia": "pendiente",
-      "estado": "vigente en anexos",
-      "sha256": null
-    },
-    {
-      "ruta": "banco-contexto/fuentes/plan-ariadna-v1.md",
-      "titulo": "Plan de construcción v1",
-      "origen": "Project de Claude: claude/plan-ariadna-v1.md",
-      "fecha_copia": "pendiente",
-      "estado": "histórico",
-      "sha256": null
-    },
-    {
-      "ruta": "banco-contexto/fuentes/ariadna-reporte-plan-y-decisiones.md",
-      "titulo": "Plan del reporte y decisiones U3",
-      "origen": "Project de Claude: claude/ariadna-reporte-plan-y-decisiones.md",
-      "fecha_copia": "pendiente",
-      "estado": "vigente",
-      "sha256": null
-    },
-    {
       "ruta": "banco-contexto/fuentes/DECISIONES.md",
       "titulo": "Bitácora de decisiones de U3",
       "origen": "Tu PC: 3.4-PROJECT/docs/DECISIONES.md (compartido en el chat el 2026-11-30)",
@@ -129,11 +105,11 @@
       "sha256": "f7fccb108a7beb065ce168b5b1f6ca2393bec868a98ccbe2da8cfe8d361c2e4a"
     },
     {
-      "ruta": "banco-contexto/fuentes/Ariadna U4 · Registro de decisiones-v-1.2.md",
+      "ruta": "banco-contexto/fuentes/obsoletos/Ariadna U4 · Registro de decisiones-v-1.2.md",
       "titulo": "Registro de decisiones de U4 (v1.2)",
       "origen": "Project de Claude: claude/u4-registro-de-decisiones.md",
       "fecha_copia": "2026-12-03",
-      "estado": "vigente",
+      "estado": "obsoleto: reemplazado por v1.3",
       "sha256": "0a47bc7fd139821efe12a5a8d3edd9db6ac69e9390fa52c7fed1c733d7ec5307"
     },
     {
@@ -142,7 +118,15 @@
       "origen": "Project de Claude, versión anterior",
       "fecha_copia": "2026-12-02",
       "estado": "obsoleto: reemplazado por v1.2",
-      "sha256": "9c66a4447e0043e05a5b007e2c5a017985069b52af9eee796ad9a6546abec4f1"
+      "sha256": "a5877919f1994f618ca99ebf7e242e8d4a913bd34a30be3cfc5b1066a3299ea5"
+    },
+    {
+      "ruta": "banco-contexto/fuentes/Ariadna U4 · Registro de decisiones-v-1.3.md",
+      "titulo": "Registro de decisiones de U4 (v1.3)",
+      "origen": "Project de Claude: claude/u4-registro-de-decisiones.md",
+      "fecha_copia": "2026-12-03",
+      "estado": "vigente",
+      "sha256": "cfecedf2553edb0aa2cd3a83e7b1752280cfe06a7c1a5ee3b50ce046da07d363"
     }
   ]
 }

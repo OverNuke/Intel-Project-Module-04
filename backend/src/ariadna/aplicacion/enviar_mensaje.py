@@ -23,7 +23,8 @@ RECURSION_LIMIT = 40
 _REINICIO = {
     "resultado": None, "respuesta": None, "motivo": None, "num_preguntas": 0, "intentos_formato": 0,
     "preguntas": Overwrite([]),
-    "avisos": [], "decision": None, "aprobador_rol": None, "decidido_en": None, "folio": None,
+    "avisos": [], "vence_en": None, "decision": None, "aprobador_rol": None, "decidido_en": None,
+    "folio": None,
     "ruta": None, "area": None, "senal": None,
 }
 
@@ -89,6 +90,12 @@ def enviar_mensaje(
     texto: str | None,
     contacto: str | None,
 ) -> Respuesta:
+    # FR-39 y BR-16: la empresa la fija la configuracion, no quien llama. Se comprueba ANTES de tocar el grafo,
+    # las tablas o el Guardian (spec 004 Q4). El mensaje no incluye el texto del usuario.
+    if empresa_id != ctx.config.empresa_id:
+        raise ValueError(
+            f"empresa_id {empresa_id!r} no coincide con la configuracion ({ctx.config.empresa_id!r})"
+        )
     registro = ctx.registro
     previo = registro.buscar_mensaje(empresa_id, id_mensaje)
     if previo is not None and previo["respuesta"] is not None:

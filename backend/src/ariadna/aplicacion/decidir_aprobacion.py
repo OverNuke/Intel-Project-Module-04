@@ -20,7 +20,8 @@ from ariadna.aplicacion.enviar_mensaje import (
 class ResultadoDecision:
     aplicada: bool
     respuesta: Respuesta | None
-    motivo: str | None = None  # por que NO se aplico: "ya_decidida" o "no_espera_aprobacion"
+    # por que NO se aplico: "expirada" (llego despues del plazo), "ya_decidida" o "no_espera_aprobacion"
+    motivo: str | None = None
 
 
 def esta_esperando_aprobacion(estado: object) -> bool:
@@ -41,4 +42,10 @@ def decidir_aprobacion(
     # Se normaliza aqui porque un objeto cualquiera no se puede guardar en el checkpoint.
     normalizada = decision if decision is True or decision is False else None
     ctx.grafo.invoke(Command(resume={"decision": normalizada}), config)
-    return ResultadoDecision(True, leer_respuesta(ctx.grafo.get_state(config)))
+    estado = ctx.grafo.get_state(config)
+    respuesta = leer_respuesta(estado)
+    # M8d: el nodo `esperar_aprobacion` es quien compara el plazo (no se compara aqui). Si la mesa mando un
+    # si o un no y el resultado fue `expirado`, su decision llego tarde y se ignoro: la mesa debe saberlo.
+    if normalizada is not None and estado.values.get("decision") == "expirado":
+        return ResultadoDecision(False, respuesta, "expirada")
+    return ResultadoDecision(True, respuesta)

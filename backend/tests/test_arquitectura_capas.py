@@ -26,7 +26,7 @@ REGLAS = {
     ),
     "grafo": (
         {"__future__", "collections", "dataclasses", "datetime", "enum", "operator", "time", "typing"},
-        {"langgraph"},
+        {"langgraph", "pydantic"},
         ("ariadna.dominio", "ariadna.grafo", "ariadna.agentes.contratos"),
     ),
 }
