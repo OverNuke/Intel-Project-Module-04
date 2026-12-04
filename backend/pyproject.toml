@@ -5,6 +5,7 @@ description = "Ariadna: reglas de dominio del asistente de ingreso de solicitude
 requires-python = ">=3.13,<3.14"
 # Windows no trae base de zonas horarias; 2022.6 incluye el fin del horario de verano en Mexico.
 dependencies = [
+    "fastmcp==4.2.6",
     "langgraph==1.2.24",
     "langgraph-checkpoint-sqlite==3.1.3",
     "pydantic>=2.14.4",
@@ -20,3 +21,5 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# `mcp_mesa/` vive en backend/ (ADR-0002), fuera de src/: las pruebas lo importan desde aqui.
+pythonpath = ["."]
