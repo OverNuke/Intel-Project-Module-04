@@ -1,5 +1,7 @@
 """Preguntas de seguimiento (T-03 y T-05; criterios 2 y 4; FR-10, FR-11, BR-14b, P-12, P-15)."""
 
+import dataclasses
+
 import pytest
 from ayudas import CAMPOS_VPN, armar_contexto, enviar, guion_vpn
 from langgraph.graph import END, START, StateGraph
@@ -16,6 +18,8 @@ from ariadna.infraestructura.semillas import cargar_configuracion
 TEXTO_VPN = "No puedo conectarme a la VPN desde casa"
 PREGUNTA = "¿Desde cuándo no puedes conectarte a la VPN?"
 SIN_FECHA = {**CAMPOS_VPN, "desde_cuando": None}
+# Spec 005 Q3: T-05 prueba el tope de 3 de U3; ALFA ahora trae 7, asi que estas tres pruebas lo fijan.
+CONFIG_T05 = dataclasses.replace(cargar_configuracion("ALFA"), max_preguntas=3)
 
 
 def validador(campos, faltantes=(), pregunta=None):
@@ -109,7 +113,7 @@ def _guion_que_nunca_completa():
 
 
 def test_tres_preguntas_sin_respuesta_util_transfieren_sin_cuarta_pregunta(abrir):
-    banco = abrir(guiones=_guion_que_nunca_completa())
+    banco = abrir(guiones=_guion_que_nunca_completa(), config=CONFIG_T05)
     primera = enviar(banco, TEXTO_VPN)
     assert primera == Respuesta(PREGUNTA, "pregunta")
     for i, respuesta in enumerate(["no sé", "ni idea", "no tengo ese dato"], start=2):
@@ -122,7 +126,7 @@ def test_tres_preguntas_sin_respuesta_util_transfieren_sin_cuarta_pregunta(abrir
 
 
 def test_las_preguntas_agotadas_avisan_a_ti_con_el_motivo(abrir):
-    banco = abrir(guiones=_guion_que_nunca_completa())
+    banco = abrir(guiones=_guion_que_nunca_completa(), config=CONFIG_T05)
     for i, texto in enumerate([TEXTO_VPN, "no sé", "ni idea", "tampoco"], start=1):
         enviar(banco, texto, id_mensaje=f"m{i}")
     (correo,) = banco.correos()
@@ -135,7 +139,7 @@ def test_las_preguntas_agotadas_avisan_a_ti_con_el_motivo(abrir):
 
 def test_un_validador_que_nunca_completa_no_provoca_graph_recursion_error(abrir):
     # Si el limite no estuviera acotado por las 3 preguntas, esto lanzaria GraphRecursionError.
-    banco = abrir(guiones=_guion_que_nunca_completa())
+    banco = abrir(guiones=_guion_que_nunca_completa(), config=CONFIG_T05)
     for i, texto in enumerate([TEXTO_VPN, "a", "b", "c"], start=1):
         enviar(banco, texto, id_mensaje=f"m{i}")
 

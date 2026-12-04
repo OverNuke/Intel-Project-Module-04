@@ -213,6 +213,7 @@ def crear_nodos(
                 estado["categoria"], estado["subcategoria"], estado["impacto"], estado["urgencia"]
             ),
             estado.get("num_preguntas", 0),
+            max_preguntas=config.max_preguntas,  # BR-14(b): el tope es de la empresa (spec 005)
         )
         return {
             "estado_completitud": resultado.estado.value,

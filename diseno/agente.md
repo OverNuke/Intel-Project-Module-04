@@ -20,7 +20,7 @@ flowchart TD
   K -->|categoría inválida o sensible| T
   K -->|falta y quedan preguntas| P[[preguntar: interrupt]]
   P -->|respuesta ya enmascarada| R
-  K -->|falta y ya hubo 3| T
+  K -->|falta y se agotó el tope| T
   K -->|completo| SLA[prioridad_sla]
   SLA --> M{regla_modo}
   M -->|crítica| T
@@ -115,7 +115,7 @@ Un valor fuera del catálogo se rechaza en código y se reintenta (FR-13).
 - Reintentos en nodos con modelo: `RetryPolicy(initial_interval=10, backoff_factor=3, max_interval=60, max_attempts=4, jitter=False)` da esperas de 10, 30 y 60 s (FR-27).
 - **Cuidado:** el filtro por defecto de `RetryPolicy` no reintenta un 429 que llegue como `httpx.HTTPStatusError` (solo 5xx). Hay que escribir `retry_on` según la excepción real de la librería de Gemini `[por comprobar]`.
 - Modelo de respaldo; si todo falla, `transferir` con motivo `falla_modelo`, sin cola manual (FR-28 queda sin cola; ver NFR-4 en `requisitos/SRS-logica-negocio.md`, sección 6.1).
-- Límites: 3 preguntas, 1 reintento de formato y un `recursion_limit` explícito.
+- Límites: un tope de preguntas por empresa (`max_preguntas`, de 1 a 15, 7 en ALFA y BETA; implementado y probado: `test_grafo_max_preguntas.py`, `test_config_max_preguntas.py`), 1 reintento de formato y un `recursion_limit` explícito (40; con 15 preguntas no hay `GraphRecursionError`, probado en `test_grafo_max_preguntas.py`). El tope de 3 era de U3 (spec 005).
 
 ## Registro sin duplicados (H-1)
 `avisar_aprobador` y `registrar` son nodos separados de los `interrupt`. `registrar` abre una transacción, comprueba la llave única (`empresa_id`, `id_mensaje`), toma el folio e inserta el ticket. Si algo falla, no se consume el folio.

@@ -4,6 +4,7 @@ import csv
 from pathlib import Path
 
 from ariadna.agentes.contratos import Area
+from ariadna.dominio.completitud import MAX_PREGUNTAS_MINIMO, MAX_PREGUNTAS_TECHO
 from ariadna.dominio.riesgo import TipoRiesgo, criterio_desde_fila, validar_criterios
 from ariadna.dominio.sla import calendario_desde_fila
 from ariadna.grafo.puertos import Configuracion
@@ -20,6 +21,20 @@ def _leer(datos: Path, nombre: str) -> list[dict[str, str]]:
 
 def _de_la_empresa(filas: list[dict[str, str]], empresa_id: str) -> list[dict[str, str]]:
     return [f for f in filas if f["empresa_id"] == empresa_id]
+
+
+def _max_preguntas(empresa_id: str, texto: str | None) -> int:
+    """BR-14(b): siempre hay un tope. Un valor ausente, no entero o fuera del rango es un error de datos."""
+    try:
+        valor = int(texto)  # type: ignore[arg-type]  # None y "" caen en el except
+    except (TypeError, ValueError):
+        valor = None
+    if valor is None or not MAX_PREGUNTAS_MINIMO <= valor <= MAX_PREGUNTAS_TECHO:
+        raise ValueError(
+            f"max_preguntas de la empresa {empresa_id!r} debe ser un entero de "
+            f"{MAX_PREGUNTAS_MINIMO} a {MAX_PREGUNTAS_TECHO}, no {texto!r}"
+        )
+    return valor
 
 
 def cargar_configuracion(empresa_id: str, *, datos: Path = DATOS) -> Configuracion:
@@ -58,6 +73,7 @@ def cargar_configuracion(empresa_id: str, *, datos: Path = DATOS) -> Configuraci
         numero_emergencias=empresa["numero_emergencias"],
         numero_interno=empresa["numero_interno"],
         aprobador_rol=f"agente_mesa_{_MESA.lower()}",
+        max_preguntas=_max_preguntas(empresa_id, empresa.get("max_preguntas")),
         areas=tuple(
             Area(
                 codigo=m["mesa_codigo"],

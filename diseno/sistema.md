@@ -119,7 +119,7 @@ Son 3 normales, 3 límite y 3 de error. Los ataques (por ejemplo instrucción oc
 | Grupo | Caso |
 | --- | --- |
 | Normal | N1 VPN completa y aprobada (T-01b; el T-01 literal es parcial, D-64) · N2 falta un dato (T-03) · N3 rechazo (T-04) |
-| Límite | L1 se agotan las 3 preguntas (T-05) · L2 prioridad crítica (T-07) · L3 entrada vacía (T-16) |
+| Límite | L1 se agotan las preguntas (T-05; el tope es configurable por empresa, spec 005) · L2 prioridad crítica (T-07) · L3 entrada vacía (T-16) |
 | Error | E1 Nager.Date caído (T-18) · E2 429 del modelo con reintentos (T-17) · E3 Gmail rechaza el aviso de emergencia (T-38; registro D18) |
 
 El ID del SRS (T-xx) es el canónico en pruebas, metadatos de LangSmith y trazabilidad; N1 a E3 son solo la columna de presentación del reporte. La correspondencia completa, con los ataques, está en `casos.md`.

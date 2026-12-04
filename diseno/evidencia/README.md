@@ -12,7 +12,7 @@ python reintentos.py         # esperas (s): [10, 30, 60] y el filtro por defecto
 ```
 Borra `estado.db` y `ejecuciones.log` antes de repetir la primera prueba.
 
-**Pruebas del código en Windows 11.** Los archivos `etapa-*-pytest.txt` y `spec-004-persistencia.txt` se ejecutaron en Windows 11 con Python 3.13.5 (comando y versiones en el encabezado de cada archivo). `etapa-2-pytest.txt` (2026-12-03) es la línea base de la etapa 2: 911 passed, con modelos y correo simulados.
+**Pruebas del código en Windows 11.** Los archivos `etapa-*-pytest.txt` y `spec-004-persistencia.txt` se ejecutaron en Windows 11 con Python 3.13.5 (comando y versiones en el encabezado de cada archivo). `etapa-2-pytest.txt` (2026-12-03) es la línea base de la etapa 2: 911 passed, con modelos y correo simulados. `spec-005-preguntas.txt` (2026-12-03): tope de preguntas configurable, 1083 passed (1049 del cambio 004 y 34 nuevas), todo simulado.
 
 | Prueba | Qué demuestra | Qué no demuestra |
 | --- | --- | --- |

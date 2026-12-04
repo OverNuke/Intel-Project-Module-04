@@ -34,7 +34,7 @@ También: un correo por hilo y tipo (P-8). Falta: abrir hilos nuevos todavía pe
 | Niveles de permiso | Tabla anterior |
 | Revisión de cada llamada | La herramienta pedida se compara con la lista permitida antes de ejecutarla |
 | Aprobación humana | `interrupt` antes de registrar. Una decisión posterior al plazo de 24 h se ignora (probado: `test_app_aprobacion_tardia.py`) |
-| Tope de pasos | `recursion_limit`, 3 preguntas, 1 reintento de formato |
+| Tope de pasos | `recursion_limit`, tope de preguntas por empresa (1 a 15; 7 hoy; probado: `test_grafo_max_preguntas.py`), 1 reintento de formato |
 | Redacción de datos | Guardian antes de guardar estado o trazas (P-2) |
 | Auditoría | Tabla `auditoria` en `mesa.db`: veredicto (permitir, denegar, escalar), motivo, hilo y hora, sin datos personales |
 

@@ -11,7 +11,10 @@ from enum import StrEnum
 
 from ariadna.dominio.texto import a_bool
 
-MAX_PREGUNTAS = 3
+MAX_PREGUNTAS = 3  # valor por defecto: el tope de U3 (SRS D-02). Cada empresa fija el suyo (spec 005).
+# Rango que acepta quien carga la configuracion (BR-14(b): siempre hay un tope; no existe "sin limite").
+MAX_PREGUNTAS_MINIMO = 1
+MAX_PREGUNTAS_TECHO = 15
 MAX_PALABRAS = 80
 
 _IMPACTOS = ("Alto", "Medio", "Bajo")
@@ -101,8 +104,9 @@ def evaluar_completitud(
     extraccion: Extraccion,
     clasificacion: Clasificacion,
     preguntas_hechas: int,
+    max_preguntas: int = MAX_PREGUNTAS,
 ) -> ResultadoCompletitud:
-    """`catalogo` son las filas de la mesa de UNA empresa (BR-16)."""
+    """`catalogo` son las filas de la mesa de UNA empresa (BR-16). `max_preguntas` ya viene validado."""
     # El modelo devuelve texto: lo que no esta en la escala cuenta como nulo (D-06).
     impacto = clasificacion.impacto if clasificacion.impacto in _IMPACTOS else None
     urgencia = clasificacion.urgencia if clasificacion.urgencia in _URGENCIAS else None
@@ -144,7 +148,7 @@ def evaluar_completitud(
 
     if not faltantes:
         return resultado(Estado.COMPLETO)
-    if preguntas_hechas >= MAX_PREGUNTAS:
+    if preguntas_hechas >= max_preguntas:
         return resultado(
             Estado.TRANSFERIR, motivo="preguntas_agotadas", faltantes=faltantes
         )

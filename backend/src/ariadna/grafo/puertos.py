@@ -70,6 +70,7 @@ class Configuracion:
     numero_interno: str
     aprobador_rol: str  # D-52: un rol, nunca una direccion
     areas: tuple[Area, ...]
+    max_preguntas: int  # BR-14(b): tope de preguntas de seguimiento de esta empresa (1 a 15; spec 005)
 
 
 class Notificador(Protocol):

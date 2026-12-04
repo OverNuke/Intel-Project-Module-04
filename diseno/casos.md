@@ -13,7 +13,7 @@
 | N1 | T-01b | Normal | VPN con los datos completos (T-01b): aprobada y registrada con folio. El T-01 literal es parcial: `Completitud` pregunta `tipo_conexion` (D-64) | — (FR-20 a FR-24); NFR-11 y NFR-37 aplican a todo ticket registrado (propuesto) | v0.8 L458; D-64; `test_grafo_aprobacion.py` |
 | N2 | T-03 | Normal | Falta un dato: una pregunta y la respuesta se acepta | — (FR-10, FR-48) | v0.8 L458; D-31; `test_grafo_preguntas.py` |
 | N3 | T-04 | Normal | El agente rechaza: no hay ticket y el usuario recibe aviso | — (FR-22, BR-11) | v0.8 L458; `test_grafo_aprobacion.py` |
-| L1 | T-05 | Límite | Se agotan las 3 preguntas: transferencia con lo recogido | NFR-22 y NFR-37 por el paquete de transferencia (propuesto); FR-10, BR-14(b) | v0.8 L458; D-31; `test_grafo_preguntas.py` |
+| L1 | T-05 | Límite | Se agotan las preguntas (tope configurable por empresa): transferencia con lo recogido. Con el modelo real se corre con el tope reducido a 2 por la cuota (spec 005 Q2, etapa 3) | NFR-22 y NFR-37 por el paquete de transferencia (propuesto); FR-10, BR-14(b) | v0.8 L458; D-31; `test_grafo_preguntas.py` |
 | L2 | T-07 | Límite | Prioridad crítica (Alto × Alta): transferencia con `motivo=prioridad_critica`, sin registrar. **El v0.7 decía «aprobación de TI»; manda D-05 (H-5).** Q33 confirmada (registro D14) | NFR-14, NFR-22 y NFR-37 (propuesto) | v0.8 L18 y L458; D-05, D-46; `test_grafo_modo.py` |
 | L3 | T-16 | Límite | Entrada vacía o solo emojis: sin modelo, se pregunta «¿Qué problema tienes?» | — (FR-7, D-07) | v0.8 L458 y L467; D-07 |
 | E1 | T-18 | Error | Nager.Date caído: el SLA se calcula sin festivos y se marca | — (FR-16) | v0.8 L458 y L467; D-36; `test_grafo_modo.py` |

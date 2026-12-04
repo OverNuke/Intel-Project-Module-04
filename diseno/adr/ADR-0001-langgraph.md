@@ -8,7 +8,7 @@ El flujo de Ariadna mezcla pasos fijos y llamadas a modelos en un orden que impo
 | Necesidad | Requisito |
 | --- | --- |
 | Reglas deterministas antes y después de los modelos | BR-3, BR-14, FR-47 |
-| Preguntar y reanudar, máximo 3 veces, sin perder el contexto | FR-10, FR-11 |
+| Preguntar y reanudar, hasta el máximo de preguntas de la empresa (`max_preguntas`, spec 005), sin perder el contexto | FR-10, FR-11 |
 | Detenerse hasta que una persona apruebe | BR-5, FR-20, FR-25 |
 | Reintentos y falla recuperada | FR-27, FR-28, NFR-4 |
 | Una sola escritura de ticket | BR-7, FR-26, NFR-5 |
