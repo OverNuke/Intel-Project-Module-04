@@ -1,7 +1,8 @@
-"""Esquemas de entrada de las herramientas de escritura (spec 004 M8a a M8c; SRS BR-16, D-03, P-1).
+"""Esquemas de entrada de las herramientas (spec 004 M8a a M8c; registro M8; SRS BR-16, D-03, P-1).
 
 `registrar_ticket` y `avisar_por_correo` las llama el codigo, nunca el modelo. Estos esquemas acotan lo que
-se escribe: campos extra prohibidos, largos maximos y, en el ticket, una aprobacion obligatoria. Importa solo
+se escribe: campos extra prohibidos, largos maximos y, en el ticket, una aprobacion obligatoria. Al final van
+los de LECTURA (`consultar_catalogo`, `consultar_festivos`), con las mismas reglas. Importa solo
 `pydantic`, la biblioteca estandar y `ariadna.dominio` (Q3): ni `infraestructura/` ni `aplicacion/`.
 
 Lo que NO es un campo, a proposito:
@@ -64,3 +65,28 @@ class EntradaAvisarPorCorreo(_Esquema):
     id_hilo: str = Field(max_length=128)
     asunto: str = Field(max_length=ASUNTO_MAXIMO)
     cuerpo: str = Field(max_length=CUERPO_MAXIMO)
+
+
+# --- Herramientas de lectura (registro M8). Ninguna lleva `empresa_id`: lo fija el codigo (BR-16, NFR-30).
+
+MESA_MAXIMA = 16
+ANIO_MINIMO, ANIO_MAXIMO = 2000, 2100
+
+
+class EntradaConsultarCatalogo(_Esquema):
+    """Lo unico que el modelo decide al consultar el catalogo: de que mesa. La empresa la fija el servidor."""
+
+    mesa: str = Field(
+        default="TI",
+        min_length=1,
+        max_length=MESA_MAXIMA,
+        description="Codigo de la mesa de servicio cuyo catalogo se consulta, por ejemplo TI.",
+    )
+
+
+class EntradaConsultarFestivos(_Esquema):
+    """Festivos de un anio. La llama solo el codigo (nodo de SLA), nunca el modelo. Los nombres de campo son una
+    propuesta: ni el registro ni el SRS los fijan."""
+
+    anio: int = Field(ge=ANIO_MINIMO, le=ANIO_MAXIMO)
+    pais: str = Field(default="MX", min_length=2, max_length=2)  # ISO 3166-1 alfa-2, como pide Nager.Date
