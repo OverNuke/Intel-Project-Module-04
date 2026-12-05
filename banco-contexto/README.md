@@ -2,7 +2,7 @@
 
 Copias locales de lo que el agente de código necesita leer. El hook no puede abrir enlaces de claude.ai con sesión iniciada, por eso aquí viven copias.
 
-- `fuentes/` documentos · `artefactos/` exports de artefactos · `curso/` lo que pide el curso
+- `fuentes/` documentos · `artefactos/` exports de artefactos · `curso/` lo que pide el curso · `diseno-ui/` copias del sistema de diseño y del prototipo (índice y huellas en su README)
 - `manifest.json` registra origen, fecha de copia, estado y huella de cada archivo.
 
 Para agregar o actualizar: copia el archivo, edita su entrada y ejecuta

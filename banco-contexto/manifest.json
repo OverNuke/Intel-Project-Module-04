@@ -127,6 +127,22 @@
       "fecha_copia": "2026-12-03",
       "estado": "vigente",
       "sha256": "cfecedf2553edb0aa2cd3a83e7b1752280cfe06a7c1a5ee3b50ce046da07d363"
+    },
+    {
+      "ruta": "banco-contexto/diseno-ui/README.md",
+      "titulo": "Diseño de interfaz: índice de las copias del sistema de diseño y del prototipo (huellas y cambios)",
+      "origen": "https://claude.ai/artifact/SA9hCv1E51WPDJHJxJ72cQ",
+      "fecha_copia": "2026-12-05",
+      "estado": "vigente",
+      "sha256": "f6809c8e55d115a98624c57ab5000cfa230b71ce436264b48c034ae2042b8ae8"
+    },
+    {
+      "ruta": "banco-contexto/diseno-ui/ticketguia/README.md",
+      "titulo": "Sistema de diseño TicketGuía AI v1.5.2 (DESIGN.md)",
+      "origen": "https://claude.ai/artifact/7TTkvhFJPQ2mg7nMwDPZP5",
+      "fecha_copia": "2026-12-05",
+      "estado": "vigente",
+      "sha256": "4df4e95a73813ae6f7f1cb755fd99531a53c0d669353ab00879b4c0c22090938"
     }
   ]
 }

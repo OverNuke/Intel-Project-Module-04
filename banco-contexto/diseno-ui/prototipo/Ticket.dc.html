@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Ariadna · Ticket con Ariadna</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/ticketguia/handoff/ticketguia-tokens.css">
+<link rel="stylesheet" href="ds/ticketguia/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Figtree";src:url("/_blob/a42122dc64ebe51994adb1c8b5a647b6") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url("/_blob/b30163d05a4645bec61247b3bf0293b1") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url("/_blob/7d1f536df60831fb886c7f3bf1cf3e25") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url("/_blob/bf6f6d402d11a55b7959135f62308bfc") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("/_blob/2d38456ff45dec6d0813069bb3ef778d") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("/_blob/aa8bd1935fa2d1151e6099ac07943643") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"LT Remark";src:url("/_blob/9267fbe9a3c100e4a7657372cfe4b14d") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"LT Remark";src:url("/_blob/39f27c7836dfe7c610e674c94b1bf563") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+body{margin:0}
+:root{--text-metric-family:var(--font-ui)}
+a{color:var(--color-accent-text)}
+a:hover{color:var(--color-ink)}
+.ar-root{min-height:var(--size-viewport);background:var(--color-canvas);color:var(--color-ink);font-family:var(--text-body-family);font-size:var(--text-body-size);line-height:var(--text-body-line)}
+.ar-sprite{position:absolute;width:0;height:0;overflow:hidden}
+a.menu-item,a.menu-item:hover{color:var(--color-ink);text-decoration:none}
+.menu-meta{padding:var(--space-2) var(--space-3)}
+.ar-brand{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);min-width:0}
+.ar-alert{background:var(--tint);color:var(--ink);align-items:center}
+.ar-equipo{max-width:calc(var(--size-card-min) * 2.5)}
+h2.folder-tab{font-size:var(--text-body-size);line-height:var(--text-body-line)}
+.rcard .rcard-title{margin:0;display:flex;align-items:center}
+.thread .msg--user{align-self:flex-end}
+.thread .summary-card{align-self:flex-start}
+.ar-who{display:inline-flex;align-items:center;gap:var(--space-1)}
+.ar-who .icon{color:var(--color-accent-text)}
+.ar-check{display:flex;align-items:flex-start;gap:var(--space-2)}
+.ar-check .icon{margin-top:var(--space-1);color:var(--color-muted)}
+.ar-check.tone-success .icon,.ar-check.tone-warning .icon{color:var(--ink)}
+.ar-check.tone-warning{color:var(--ink)}
+.ar-checks{display:grid;gap:var(--space-2)}
+.summary-card dl > div{display:grid;gap:0}
+.summary-card dd{margin:0}
+.ar-sum-title{display:flex;align-items:center;gap:var(--space-2)}
+.ar-push{margin-left:auto}
+.ar-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5)}
+.ar-span{grid-column:1 / -1}
+.ar-form-grid .opt-group{grid-template-columns:minmax(0,1fr)}
+.ar-sendrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);padding-top:var(--space-4);border-top:var(--border-hairline) solid var(--color-hairline)}
+.ar-sendgroup{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--space-3);margin-left:auto}
+.step.is-skipped::before{background:var(--color-accent)}
+.step.is-skipped .step-label{color:var(--color-muted)}
+.ar-file{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2)}
+.ar-sent-id{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.ar-const{display:grid;gap:var(--space-4)}
+.ar-const-part{display:grid;gap:var(--space-2);padding:var(--space-4);border-radius:var(--radius-md);background:var(--color-surface)}
+.ar-pre{white-space:pre-line}
+.ar-enter{animation:tg-fade var(--duration-chat) var(--easing-out)}
+.ar-back{animation:tg-fade var(--duration-chat-out) var(--easing-in)}
+.ar-isl-main{display:grid;gap:0;min-width:0}
+.ar-end{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-3)}
+.ar-rcard-h{margin:0}
+.ar-start{justify-self:start}
+.ar-alert-top{align-items:flex-start}
+.ar-alert-top > .icon{margin-top:var(--space-1)}
+.ar-alert-body{display:grid;gap:var(--space-1)}
+.ar-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-5);align-items:end;padding:var(--space-5)}
+.ar-filter-group{display:grid;gap:var(--space-2)}
+.ar-tlist > li{padding-top:var(--space-1);padding-bottom:var(--space-1)}
+.ar-trow-title{justify-content:flex-start;text-align:left;font-size:var(--text-body-size);line-height:var(--text-body-line);color:var(--color-ink)}
+.ar-svc-page{align-content:start}
+.ar-svc-page h2{margin:0}
+.ar-svc-body{grid-column:1 / -1;display:grid;gap:var(--space-2);align-content:start}
+.ar-bullets{list-style:disc;padding-left:var(--space-5);display:grid;gap:var(--space-1)}
+.ar-svc-go{grid-column:1 / -1;justify-self:start}
+.ar-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5);align-items:start}
+.ar-asset-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4)}
+.ar-asset-head .ar-svc-text{flex:1 1 0;min-width:0}
+.ar-asset-head h2{margin:0}
+.ar-related{display:grid}
+.ar-related > li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-3);border-top:var(--border-hairline) solid var(--color-hairline)}
+.ar-related > li:first-child{border-top:0}
+.step-note.tone-muted{padding:0}
+@media (max-width: 1100px){.ar-filters,.ar-grid-2{grid-template-columns:minmax(0,1fr)}}
+@media (min-width: 768px){.ar-small-only{display:none !important}.ar-res-panel[hidden]{display:grid !important}}
+@media (max-width: 767px){.ar-wide-only{display:none !important}}
+.ar-root .app{grid-template-columns:calc(var(--size-rail) * 3) minmax(0,1fr)}
+.ar-root .app.is-chat{grid-template-columns:0 minmax(0,1fr)}
+.ar-root .ar-rail{overflow:visible;align-items:stretch;padding:var(--space-4) var(--space-3)}
+.ar-root .ar-rail-btn{display:flex;align-items:center;justify-content:flex-start;gap:var(--space-3);width:100%;padding:0 var(--space-3);font-family:var(--text-body-strong-family);font-size:var(--text-body-size);font-weight:var(--text-body-strong-weight);text-align:left}
+.ar-rail-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width: 1101px){.ar-root .ar-rail .rail-btn[data-tooltip]::after{display:none}}
+.ar-svc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-4);align-content:start;align-items:start;width:100%;padding:var(--space-5);text-align:left;color:var(--color-ink);background:var(--color-surface);border:var(--border-hairline) solid var(--color-border-control);border-radius:var(--radius-md);transition:background-color var(--duration-fast) var(--easing-out),border-color var(--duration-fast) var(--easing-out),box-shadow var(--duration-fast) var(--easing-out)}
+.ar-svc--static{border-color:var(--color-hairline)}
+.ar-svc-icon{display:grid;place-items:center;width:var(--size-control);height:var(--size-control);border-radius:var(--radius-md);background:var(--color-accent-tint);color:var(--color-accent-text);transition:background-color var(--duration-fast) var(--easing-out)}
+.ar-svc-text{display:grid;gap:var(--space-1);min-width:0}
+.ar-svc-cue{grid-column:1 / -1;display:flex;align-items:center;gap:var(--space-2);padding-top:var(--space-3);border-top:var(--border-hairline) solid var(--color-hairline);color:var(--color-accent-text);font-family:var(--text-label-family);font-size:var(--text-label-size);line-height:var(--text-label-line);font-weight:var(--text-label-weight)}
+.ar-svc-cue .icon{transition:transform var(--duration-fast) var(--easing-out)}
+.ar-svc-foot{grid-column:1 / -1;display:flex;align-items:center}
+button.ar-svc:hover{background:var(--color-accent-tint);border-color:var(--color-accent);box-shadow:inset 0 0 0 var(--border-hairline) var(--color-accent)}
+button.ar-svc:hover .ar-svc-icon{background:var(--color-surface)}
+button.ar-svc:hover .ar-svc-cue .icon{transform:translateX(var(--space-1))}
+@media (prefers-reduced-motion: reduce){button.ar-svc:hover .ar-svc-cue .icon{transform:none}}
+@media (max-width: 1100px){.ar-form-grid{grid-template-columns:minmax(0,1fr)}.ar-form-grid .opt-group{grid-template-columns:repeat(3,minmax(0,1fr))}.ar-root .app{grid-template-columns:var(--size-rail) minmax(0,1fr)}.ar-root .ar-rail{align-items:center;padding:var(--space-4) 0}.ar-root .ar-rail-btn{width:var(--size-control);justify-content:center;padding:0}.ar-rail-label{position:absolute;width:var(--border-hairline);height:var(--border-hairline);overflow:hidden;clip-path:inset(50%)}}
+@media (max-width: 767px){.ar-form-grid .opt-group{grid-template-columns:minmax(0,1fr)}.ar-push{margin-left:0}.ar-root .app,.ar-root .app.is-chat{grid-template-columns:minmax(0,1fr)}.ar-root .ar-rail{flex-direction:row;justify-content:flex-start;padding:var(--space-1) var(--gutter)}.ar-root .ar-rail .rail-btn[data-tooltip]::after{left:50%;top:calc(100% + var(--size-tooltip-gap));bottom:auto;transform:translateX(-50%)}}
+</style>
+</helmet>
+<div class="ar-root" data-theme="{{theme}}">
+<svg class="ar-sprite" aria-hidden="true" focusable="false">
+<symbol id="ar-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"></path><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle></symbol>
+<symbol id="ar-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></symbol>
+<symbol id="ar-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></symbol>
+<symbol id="ar-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></symbol>
+<symbol id="ar-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path><path d="M13 5v2"></path><path d="M13 17v2"></path><path d="M13 11v2"></path></symbol>
+<symbol id="ar-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></symbol>
+<symbol id="ar-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+<symbol id="ar-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></symbol>
+<symbol id="ar-plus" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol>
+<symbol id="ar-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></symbol>
+<symbol id="ar-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></symbol>
+<symbol id="ar-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol>
+<symbol id="ar-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></symbol>
+<symbol id="ar-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+<symbol id="ar-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+<symbol id="ar-x" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></symbol>
+<symbol id="ar-send-horizontal" viewBox="0 0 24 24"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"></path><path d="M6 12h16"></path></symbol>
+<symbol id="ar-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></symbol>
+<symbol id="ar-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="12" r="10"></circle></symbol>
+<symbol id="ar-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></symbol>
+<symbol id="ar-circle-dashed" viewBox="0 0 24 24"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"></path><path d="M13.9 21.818a10 10 0 0 1-3.8 0"></path><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"></path><path d="M2.182 13.9a10 10 0 0 1 0-3.8"></path><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"></path><path d="M21.818 10.1a10 10 0 0 1 0 3.8"></path><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"></path><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"></path></symbol>
+<symbol id="ar-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></symbol>
+<symbol id="ar-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></symbol>
+<symbol id="ar-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></symbol>
+<symbol id="ar-user-check" viewBox="0 0 24 24"><path d="m16 11 2 2 4-4"></path><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></symbol>
+<symbol id="ar-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></symbol>
+<symbol id="ar-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></symbol>
+<symbol id="ar-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></symbol>
+<symbol id="ar-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></symbol>
+<symbol id="ar-app-window" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M10 4v4"></path><path d="M2 8h20"></path><path d="M6 4v4"></path></symbol>
+<symbol id="ar-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></symbol>
+<symbol id="ar-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></symbol>
+<symbol id="ar-circle-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M17 12h.01"></path><path d="M12 12h.01"></path><path d="M7 12h.01"></path></symbol>
+<symbol id="ar-laptop" viewBox="0 0 24 24"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"></path><path d="M20.054 15.987H3.946"></path></symbol>
+<symbol id="ar-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></symbol>
+<symbol id="ar-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></symbol>
+<symbol id="ar-building-2" viewBox="0 0 24 24"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></symbol>
+<symbol id="ar-signal-low" viewBox="0 0 24 24"><path d="M2 20h.01"></path><path d="M7 20v-4"></path></symbol>
+<symbol id="ar-signal-medium" viewBox="0 0 24 24"><path d="M2 20h.01"></path><path d="M7 20v-4"></path><path d="M12 20v-8"></path></symbol>
+<symbol id="ar-signal-high" viewBox="0 0 24 24"><path d="M2 20h.01"></path><path d="M7 20v-4"></path><path d="M12 20v-8"></path><path d="M17 20V8"></path></symbol>
+<symbol id="ar-upload" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></symbol>
+<symbol id="ar-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></symbol>
+<symbol id="ar-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
+<symbol id="ar-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></symbol>
+<symbol id="ar-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></symbol>
+<symbol id="ar-headset" viewBox="0 0 24 24"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"></path><path d="M21 16v2a4 4 0 0 1-4 4h-5"></path></symbol>
+<symbol id="ar-signpost" viewBox="0 0 24 24"><path d="M12 13v8"></path><path d="M12 3v3"></path><path d="M18 6a2 2 0 0 1 1.387.56l2.307 2.22a1 1 0 0 1 0 1.44l-2.307 2.22A2 2 0 0 1 18 13H6a2 2 0 0 1-1.387-.56l-2.306-2.22a1 1 0 0 1 0-1.44l2.306-2.22A2 2 0 0 1 6 6z"></path></symbol>
+<symbol id="ar-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></symbol>
+<symbol id="ar-paperclip" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"></path></symbol>
+<symbol id="ar-file-check" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m9 15 2 2 4-4"></path></symbol>
+<symbol id="ar-message-square-text" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path><path d="M7 11h10"></path><path d="M7 15h6"></path><path d="M7 7h8"></path></symbol>
+</svg>
+
+<div class="proto" role="region" aria-label="Barra de prototipo">
+<button type="button" class="btn btn-ghost" aria-expanded="{{protoExpanded}}" aria-controls="proto-panel" onClick="{{toggleProto}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-palette"></use></svg>Barra de prototipo</button>
+<div class="proto-group" id="proto-panel" hidden="{{protoHidden}}">
+<span class="t-label" id="theme-label">Tema</span>
+<div class="segmented" role="radiogroup" aria-labelledby="theme-label">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="3"><button type="button" role="radio" class="seg-btn" id="{{t.id}}" aria-checked="{{t.checked}}" tabIndex="{{t.tab}}" onClick="{{t.pick}}" onKeyDown="{{t.key}}">{{t.name}}</button></sc-for>
+</div>
+</div>
+</div>
+
+<div class="{{appCls}}">
+<nav class="rail ar-rail" aria-label="Secciones">
+<sc-for list="{{rail}}" as="r" hint-placeholder-count="4"><button type="button" class="rail-btn ar-rail-btn" data-tooltip="{{r.label}}" data-tip="right" aria-current="{{r.current}}" onClick="{{r.go}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{r.icon}}"></use></svg><span class="ar-rail-label">{{r.label}}</span></button></sc-for>
+</nav>
+
+<header class="topbar">
+<div class="ar-brand"><span class="wordmark">Ariadna</span><span class="chip">Finanzas · Centro Administrativo Regional Sur</span></div>
+<div class="menu-wrap" onKeyDown="{{profileKey}}" onBlur="{{profileBlur}}">
+<button type="button" class="profile" id="profile-btn" aria-haspopup="menu" aria-expanded="{{profileExpanded}}" aria-controls="profile-menu" onClick="{{toggleProfile}}"><span class="avatar" aria-hidden="true">AR</span><span class="t-strong">Ana Ruiz</span><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-chevron-down"></use></svg></button>
+<div class="menu" role="menu" id="profile-menu" aria-labelledby="profile-btn" hidden="{{profileHidden}}">
+<p class="t-meta menu-meta">ana.ruiz@alfa.example</p>
+<a role="menuitem" class="menu-item" id="mi-logout" href="SesionCerrada.dc.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-log-out"></use></svg>Cerrar sesión</a>
+</div>
+</div>
+</header>
+
+<main class="main">
+<sc-if value="{{isShell}}" hint-placeholder-val="{{true}}">
+<div class="shell ar-back">
+<sc-if value="{{shellNote}}" hint-placeholder-val="{{false}}">
+<div class="alert tone-info ar-alert" role="status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-info"></use></svg><p>Prototipo: el borrador no se guarda.</p></div>
+</sc-if>
+
+<sc-if value="{{isInicio}}" hint-placeholder-val="{{true}}">
+<div class="greet">
+<div class="greet-text">
+<h1 class="t-greeting" id="view-title" tabIndex="-1">Hola, Ana</h1>
+<p class="t-meta">Estos son tus tickets y lo que puedes pedir hoy.</p>
+</div>
+<button type="button" class="btn btn-primary" id="btn-new" data-chat-trigger="new" onClick="{{openNew}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-plus"></use></svg>Nuevo ticket</button>
+</div>
+
+<section class="section" aria-label="Resumen de hoy">
+<div class="grid-4">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4"><div class="card tile"><span class="tile-label">{{t.label}}</span><svg class="icon" aria-hidden="true" focusable="false"><use href="{{t.icon}}"></use></svg><span class="t-metric">{{t.value}}</span></div></sc-for>
+</div>
+</section>
+
+<section class="section" aria-labelledby="h-tickets">
+<div class="sec-head">
+<div class="sec-head-l"><h2 class="t-section" id="h-tickets" tabIndex="-1">Mis tickets</h2><span class="chip">Datos de ejemplo</span></div>
+<button type="button" class="link" onClick="{{goTickets}}">Ver todos ({{totalTickets}})</button>
+</div>
+<div class="tabs" role="tablist" aria-label="Mis tickets">
+<sc-for list="{{tabs}}" as="tb" hint-placeholder-count="2"><button type="button" role="tab" class="tab" id="{{tb.id}}" aria-selected="{{tb.selected}}" aria-controls="tickets-panel" tabIndex="{{tb.tab}}" onClick="{{tb.pick}}" onKeyDown="{{tb.key}}">{{tb.label}}</button></sc-for>
+</div>
+<div role="tabpanel" id="tickets-panel" aria-labelledby="{{tabLabelledBy}}">
+<div class="grid-3">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<article class="card rcard" id="{{c.cardId}}" tabIndex="{{c.tab}}" aria-labelledby="{{c.titleId}}">
+<div class="rcard-top">
+<span class="t-id">{{c.id}}</span>
+<button type="button" class="icon-btn" id="{{c.helpId}}" data-chat-trigger="ticket" aria-label="Ayuda de Ariadna con {{c.id}}" data-tooltip="Ayuda de Ariadna" onClick="{{c.help}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-circle-help"></use></svg></button>
+<span class="menu-wrap" onKeyDown="{{c.menuKey}}" onBlur="{{c.menuBlur}}">
+<button type="button" class="icon-btn" id="{{c.moreId}}" aria-label="Más acciones de {{c.id}}" data-tooltip="Más acciones" data-tip="end" aria-haspopup="menu" aria-expanded="{{c.menuExpanded}}" aria-controls="{{c.menuId}}" onClick="{{c.toggleMenu}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-ellipsis"></use></svg></button>
+<span class="menu" role="menu" id="{{c.menuId}}" aria-labelledby="{{c.moreId}}" hidden="{{c.menuHidden}}"><button type="button" role="menuitem" class="menu-item" id="{{c.itemId}}" onClick="{{c.open}}"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-ticket"></use></svg>Ver detalle</button></span>
+</span>
+</div>
+<h3 class="ar-rcard-h"><button type="button" class="rcard-title" id="{{c.titleId}}" onClick="{{c.open}}">{{c.title}}</button></h3>
+<ol class="stepper stepper--compact" aria-label="Etapa de {{c.id}}">
+<sc-for list="{{c.steps}}" as="s" hint-placeholder-count="5"><li class="{{s.cls}}" aria-current="{{s.cur}}"><span class="step-node"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{s.icon}}"></use></svg><sc-if value="{{s.flag}}" hint-placeholder-val="{{false}}"><span class="step-flag"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-triangle-alert"></use></svg></span></sc-if></span><span class="sr">{{s.sr}}</span></li></sc-for>
+</ol>
+<div class="rcard-foot"><span class="{{c.pillCls}}"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{c.pillIcon}}"></use></svg>{{c.pillText}}</span><span class="t-meta">{{c.meta}}</span></div>
+</article>
+</sc-for>
+</div>
+</div>
+</section>
+
+<hr class="divider">
+
+<section class="section" aria-labelledby="h-catalogo">
+<div class="sec-head"><div class="sec-head-l"><h2 class="t-section" id="h-catalogo" tabIndex="-1">¿Qué necesitas?</h2></div><button type="button" class="link" onClick="{{goCatalog}}">Ver todos (6)</button></div>
+<div class="grid-3">
+<sc-for list="{{catalog}}" as="f" hint-placeholder-count="6"><button type="button" class="ar-svc" id="{{f.btnId}}" data-chat-trigger="catalog" onClick="{{f.open}}"><span class="ar-svc-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{f.icon}}"></use></svg></span><span class="ar-svc-text"><span class="t-strong">{{f.name}}</span><span class="t-meta">{{f.desc}}</span></span><span class="ar-svc-cue">Empezar con Ariadna<svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-arrow-right"></use></svg></span></button></sc-for>
+</div>
+</section>
+
+<hr class="divider">
+
+<section class="section" aria-labelledby="h-equipo">
+<div class="sec-head"><div class="sec-head-l"><h2 class="t-section" id="h-equipo" tabIndex="-1">Mi equipo</h2><span class="chip">Datos de ejemplo</span></div><button type="button" class="link" onClick="{{goEquipo}}">Ver todos (2)</button></div>
+<ul class="grid-3">
+<sc-for list="{{assets}}" as="a" hint-placeholder-count="2"><li class="ar-svc ar-svc--static"><span class="ar-svc-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{a.icon}}"></use></svg></span><span class="ar-svc-text"><span class="t-strong">{{a.n}}</span><span class="t-id muted">{{a.id}}</span></span><span class="ar-svc-foot"><span class="pill tone-neutral"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-circle-check"></use></svg>{{a.s}}</span></span></li></sc-for>
+</ul>
+</section>
+</sc-if>
+
+<sc-if value="{{isTickets}}" hint-placeholder-val="{{false}}">
+<div class="greet">
+<div class="greet-text">
+<h1 class="t-title" id="view-title" tabIndex="-1">Mis tickets</h1>
+<p class="t-meta">Todos tus tickets en un solo lugar. Elige uno para ver su detalle.</p>
+</div>
+<button type="button" class="btn btn-primary" id="btn-new-tv" data-chat-trigger="new" onClick="{{openNewTv}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-plus"></use></svg>Nuevo ticket</button>
+</div>
+<section class="section" aria-labelledby="view-title">
+<div class="card ar-filters">
+<div class="field">
+<label class="field-label" for="tv-search">Buscar por número o título</label>
+<div class="input-wrap"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-search"></use></svg><input class="input" id="tv-search" type="search" autoComplete="off" placeholder="Por ejemplo, INC0001042 o impresora" value="{{tvQuery}}" onChange="{{onTvQuery}}"></div>
+</div>
+<div class="ar-filter-group">
+<span class="field-label" id="tv-estado-lbl">Estado</span>
+<div class="row" role="group" aria-labelledby="tv-estado-lbl">
+<sc-for list="{{tvChips}}" as="fc" hint-placeholder-count="4"><button type="button" class="fchip" aria-pressed="{{fc.pressed}}" onClick="{{fc.toggle}}"><span class="dot"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-check"></use></svg></span>{{fc.label}}</button></sc-for>
+<sc-if value="{{tvAnyFilter}}" hint-placeholder-val="{{false}}"><button type="button" class="btn btn-ghost" onClick="{{tvClear}}">Limpiar filtros</button></sc-if>
+</div>
+</div>
+</div>
+<div class="sec-head">
+<div class="tabs" role="tablist" aria-label="Qué tickets mostrar">
+<sc-for list="{{tvTabs}}" as="tb" hint-placeholder-count="3"><button type="button" role="tab" class="tab" id="{{tb.id}}" aria-selected="{{tb.selected}}" aria-controls="tv-panel" tabIndex="{{tb.tab}}" onClick="{{tb.pick}}" onKeyDown="{{tb.key}}">{{tb.label}}</button></sc-for>
+</div>
+<p class="t-meta" role="status">{{tvCount}}</p>
+</div>
+<div role="tabpanel" id="tv-panel" aria-labelledby="{{tvTabLabelledBy}}">
+<sc-if value="{{tvHas}}" hint-placeholder-val="{{true}}">
+<ul class="card list-rows ar-tlist">
+<sc-for list="{{tvRows}}" as="r" hint-placeholder-count="5"><li id="{{r.rowId}}" tabIndex="{{r.tab}}"><span class="t-id muted">{{r.id}}</span><button type="button" class="link grow ar-trow-title" onClick="{{r.open}}">{{r.title}}</button><span class="{{r.pillCls}}"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{r.pillIcon}}"></use></svg>{{r.pillText}}</span><span class="t-meta">{{r.meta}}</span><button type="button" class="icon-btn" id="{{r.helpId}}" data-chat-trigger="ticket" aria-label="Ayuda de Ariadna con {{r.id}}" data-tooltip="Ayuda de Ariadna" data-tip="end" onClick="{{r.help}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-circle-help"></use></svg></button></li></sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{tvEmpty}}" hint-placeholder-val="{{false}}">
+<div class="card empty"><svg class="icon icon-24" aria-hidden="true" focusable="false"><use href="#ar-search"></use></svg><p>Ningún ticket coincide con tu búsqueda.</p><button type="button" class="btn btn-secondary" onClick="{{tvClear}}">Limpiar filtros</button></div>
+</sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{false}}">
+<div class="crumb"><button type="button" class="btn btn-ghost" onClick="{{d.back}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-arrow-left"></use></svg>{{d.backLabel}}</button><span class="t-meta">/</span><span class="t-id">{{d.id}}</span></div>
+<section class="section" aria-labelledby="view-title">
+<div class="card rec-head">
+<div class="stack">
+<div class="rec-title-row"><div><span class="t-id muted">{{d.id}}</span><h1 class="t-title" id="view-title" tabIndex="-1">{{d.title}}</h1></div><button type="button" class="icon-btn icon-btn--outline" id="{{d.helpId}}" data-chat-trigger="ticket" aria-label="Ayuda de Ariadna con {{d.id}}" data-tooltip="Ayuda de Ariadna" data-tip="end" onClick="{{d.help}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-circle-help"></use></svg></button></div>
+<span class="chip ar-start">Datos de ejemplo</span>
+</div>
+<div><span class="t-meta">Estado</span><span class="{{d.pillCls}}"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{d.pillIcon}}"></use></svg>{{d.pillText}}</span></div>
+<div><span class="t-meta">Última actualización</span><span class="t-strong">{{d.updated}}</span><span class="t-meta">Creado: {{d.created}}</span></div>
+</div>
+<sc-if value="{{d.pend}}" hint-placeholder-val="{{false}}">
+<div class="alert tone-warning ar-alert ar-alert-top" role="status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-circle-alert"></use></svg><div class="ar-alert-body"><p class="t-strong">Necesitamos un dato de tu parte</p><p>{{d.need}}</p><p>Para responder, usa el botón de ayuda (?) junto al título.</p></div></div>
+</sc-if>
+<sc-for list="{{d.notes}}" as="n" hint-placeholder-count="0"><div class="{{n.cls}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{n.icon}}"></use></svg><p>{{n.text}}</p></div></sc-for>
+<div class="band ar-wide-only">
+<ol class="stepper stepper--full" aria-label="Etapas de {{d.id}}">
+<sc-for list="{{d.steps}}" as="s" hint-placeholder-count="5"><li class="{{s.cls}}" aria-current="{{s.cur}}"><span class="step-node"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{s.icon}}"></use></svg><sc-if value="{{s.pend}}" hint-placeholder-val="{{false}}"><span class="step-flag"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-triangle-alert"></use></svg></span></sc-if></span><span class="step-text"><span class="step-label"><span class="step-num">{{s.num}}</span> {{s.label}}</span><span class="step-state">{{s.word}}</span><sc-if value="{{s.pend}}" hint-placeholder-val="{{false}}"><span class="step-note tone-warning"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-triangle-alert"></use></svg>Necesitamos un dato de tu parte</span></sc-if></span></li></sc-for>
+</ol>
+</div>
+<div class="rec-body">
+<div class="card spec">
+<div class="segmented ar-small-only" role="tablist" aria-label="Vista del ticket">
+<sc-for list="{{d.tabs}}" as="tb" hint-placeholder-count="2"><button type="button" role="tab" class="seg-btn" id="{{tb.id}}" aria-selected="{{tb.selected}}" aria-controls="{{tb.panel}}" tabIndex="{{tb.tab}}" onClick="{{tb.pick}}" onKeyDown="{{tb.key}}">{{tb.label}}</button></sc-for>
+</div>
+<div role="tabpanel" id="dp-res" aria-labelledby="dt-res" class="stack ar-res-panel" hidden="{{d.resHidden}}">
+<h2 class="t-section">Descripción</h2>
+<p class="ar-pre">{{d.desc}}</p>
+<sc-if value="{{d.hasResolution}}" hint-placeholder-val="{{false}}"><h2 class="t-section">Cómo se resolvió</h2><p>{{d.resolution}}</p></sc-if>
+</div>
+<div role="tabpanel" id="dp-time" aria-labelledby="dt-time" class="stack ar-small-only" hidden="{{d.timeHidden}}">
+<h2 class="t-section">Línea de tiempo</h2>
+<ol class="stepper stepper--vertical" aria-label="Línea de tiempo de {{d.id}}">
+<sc-for list="{{d.timeline}}" as="s" hint-placeholder-count="5"><li class="{{s.cls}}" aria-current="{{s.cur}}"><span class="step-node"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{s.icon}}"></use></svg></span><span class="step-text"><span class="step-label">{{s.label}}</span><span class="step-state">{{s.word}}</span><sc-if value="{{s.hasNote}}" hint-placeholder-val="{{false}}"><span class="step-note tone-muted">{{s.note}}</span></sc-if></span></li></sc-for>
+</ol>
+</div>
+</div>
+<aside class="card spec" aria-label="Datos del ticket">
+<dl class="rail-rows">
+<sc-for list="{{d.rows}}" as="r" hint-placeholder-count="8"><div class="rail-row"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{r.icon}}"></use></svg><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for>
+</dl>
+</aside>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{isCatalog}}" hint-placeholder-val="{{false}}">
+<div class="greet">
+<div class="greet-text">
+<h1 class="t-title" id="view-title" tabIndex="-1">¿Qué necesitas?</h1>
+<p class="t-meta">Elige un servicio y Ariadna te guía paso a paso. Si no sabes cuál es, elige «Otra cosa».</p>
+</div>
+<span class="chip">Datos de ejemplo</span>
+</div>
+<ul class="grid-3">
+<sc-for list="{{catalogPage}}" as="f" hint-placeholder-count="6"><li class="ar-svc ar-svc--static ar-svc-page" aria-labelledby="{{f.titleId}}">
+<span class="ar-svc-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{f.icon}}"></use></svg></span>
+<span class="ar-svc-text"><h2 class="t-strong" id="{{f.titleId}}">{{f.name}}</h2><span class="t-meta">{{f.desc}}</span></span>
+<div class="ar-svc-body">
+<p class="t-label">Por ejemplo</p>
+<ul class="ar-bullets"><sc-for list="{{f.examples}}" as="ex" hint-placeholder-count="3"><li>{{ex.text}}</li></sc-for></ul>
+<p class="t-label">Ten a la mano</p>
+<p>{{f.have}}</p>
+<p class="ar-check"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-signpost"></use></svg><span>Lo atiende: {{f.group}}</span></p>
+<sc-if value="{{f.perm}}" hint-placeholder-val="{{false}}"><p class="ar-check tone-warning"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-triangle-alert"></use></svg><span>Instalar programas necesita la autorización de tu jefe o encargado.</span></p></sc-if>
+</div>
+<button type="button" class="btn btn-secondary ar-svc-go" id="{{f.btnId}}" data-chat-trigger="catalog" aria-describedby="{{f.titleId}}" onClick="{{f.open}}">Empezar con Ariadna<svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-arrow-right"></use></svg></button>
+</li></sc-for>
+</ul>
+</sc-if>
+
+<sc-if value="{{isEquipo}}" hint-placeholder-val="{{false}}">
+<div class="greet">
+<div class="greet-text">
+<h1 class="t-title" id="view-title" tabIndex="-1">Mi equipo</h1>
+<p class="t-meta">Los equipos que tienes asignados. Si algo falla, crea un ticket.</p>
+</div>
+<button type="button" class="btn btn-primary" id="btn-new-eq" data-chat-trigger="new" onClick="{{openNewEq}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-plus"></use></svg>Nuevo ticket</button>
+</div>
+<div class="ar-grid-2">
+<sc-for list="{{equipoPage}}" as="a" hint-placeholder-count="2"><article class="card spec" aria-labelledby="{{a.titleId}}">
+<div class="ar-asset-head"><span class="ar-svc-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{a.icon}}"></use></svg></span><div class="ar-svc-text"><h2 class="t-section" id="{{a.titleId}}">{{a.n}}</h2><span class="t-id muted">{{a.id}}</span></div><span class="pill tone-neutral"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-circle-check"></use></svg>{{a.s}}</span></div>
+<dl class="rail-rows"><sc-for list="{{a.rows}}" as="r" hint-placeholder-count="5"><div class="rail-row"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{r.icon}}"></use></svg><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl>
+<h3 class="t-label">Tickets relacionados</h3>
+<sc-if value="{{a.hasTickets}}" hint-placeholder-val="{{true}}"><ul class="ar-related"><sc-for list="{{a.tickets}}" as="t" hint-placeholder-count="2"><li><span class="t-id muted">{{t.id}}</span><button type="button" class="link" onClick="{{t.open}}">{{t.title}}</button><span class="{{t.pillCls}}"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{t.pillIcon}}"></use></svg>{{t.pillText}}</span></li></sc-for></ul></sc-if>
+<sc-if value="{{a.noTickets}}" hint-placeholder-val="{{false}}"><p class="t-meta">Sin tickets relacionados.</p></sc-if>
+<p class="t-meta">Datos de ejemplo</p>
+</article></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isChat}}" hint-placeholder-val="{{false}}">
+<div class="chat ar-enter">
+<div class="islands" role="group" aria-label="Secciones plegadas">
+<sc-for list="{{islands}}" as="i" hint-placeholder-count="5">
+<div class="{{i.cls}}" onMouseEnter="{{i.enter}}" onMouseLeave="{{i.leave}}" onKeyDown="{{i.key}}" onBlur="{{i.blur}}">
+<button type="button" class="island-btn" id="{{i.btnId}}" aria-label="{{i.label}}" aria-expanded="{{i.expanded}}" aria-controls="{{i.panelId}}" onClick="{{i.click}}" onFocus="{{i.focus}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{i.icon}}"></use></svg></button>
+<div class="island-panel" role="region" id="{{i.panelId}}" aria-label="{{i.label}}">
+<h3 class="t-section">{{i.label}}</h3>
+<ul class="island-list">
+<sc-for list="{{i.rows}}" as="r" hint-placeholder-count="3"><li><span class="ar-isl-main"><sc-if value="{{r.hasId}}" hint-placeholder-val="{{false}}"><span class="t-id muted">{{r.id}}</span></sc-if><span>{{r.text}}</span></span><sc-if value="{{r.hasPill}}" hint-placeholder-val="{{false}}"><span class="{{r.pillCls}}"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{r.pillIcon}}"></use></svg>{{r.pillText}}</span></sc-if><sc-if value="{{r.hasValue}}" hint-placeholder-val="{{false}}"><strong>{{r.value}}</strong></sc-if><sc-if value="{{r.hasChip}}" hint-placeholder-val="{{false}}"><span class="chip">{{r.chip}}</span></sc-if></li></sc-for>
+</ul>
+<p class="t-meta">Datos de ejemplo</p>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div class="{{chatMainCls}}">
+<div class="chat-head">
+<button type="button" class="btn btn-ghost" onClick="{{volver}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-arrow-left"></use></svg>Volver</button>
+<h1 class="t-title" id="chat-title" tabIndex="-1">Conversación con Ariadna</h1>
+<span class="chip">Datos de ejemplo</span>
+<button type="button" class="btn btn-secondary ar-push" aria-disabled="{{handoffDisabled}}" data-tooltip="{{handoffTip}}" data-tip="end" onClick="{{handoff}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-headset"></use></svg>Hablar con TI</button>
+</div>
+
+<div class="chat-body">
+<section class="conversation" aria-labelledby="chat-title">
+<div class="thread" id="thread" aria-live="polite">
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
+<sc-if value="{{m.isText}}" hint-placeholder-val="{{true}}">
+<div class="{{m.cls}}">
+<sc-if value="{{m.isAgent}}" hint-placeholder-val="{{true}}"><span class="msg-who ar-who"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-sparkles"></use></svg>Ariadna</span></sc-if>
+<sc-if value="{{m.isUser}}" hint-placeholder-val="{{false}}"><span class="msg-who">Tú</span></sc-if>
+<p class="msg-text">{{m.text}}</p>
+<sc-if value="{{m.hasOpts}}" hint-placeholder-val="{{false}}"><div class="options"><sc-for list="{{m.opts}}" as="o" hint-placeholder-count="3"><button type="button" class="btn btn-secondary" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{m.isSummary}}" hint-placeholder-val="{{false}}">
+<div class="summary-card" role="group" aria-labelledby="{{m.titleId}}">
+<span class="msg-who ar-who"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-sparkles"></use></svg>Ariadna</span>
+<h3 class="t-strong" id="{{m.titleId}}">Esto es lo que entendí</h3>
+<dl>
+<div><dt>Lo enviaríamos a</dt><dd>«{{sum.grupo}}» (Finanzas · Centro Administrativo Regional Sur)</dd></div>
+<div><dt>Te falta</dt><dd>{{sum.falta}}</dd></div>
+</dl>
+<sc-if value="{{sum.perm}}" hint-placeholder-val="{{false}}"><p class="ar-check tone-warning"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-triangle-alert"></use></svg><span>Ojo: instalar programas necesita la autorización de tu jefe o encargado. Yo no puedo darla ni saltarla. Puedes enviar la solicitud y quedará anotado que falta esa autorización.</span></p></sc-if>
+<p class="t-meta">Todavía no se ha enviado nada.</p>
+<sc-if value="{{sum.actions}}" hint-placeholder-val="{{true}}">
+<button type="button" class="link" aria-disabled="{{handoffDisabled}}" onClick="{{handoff}}">No es correcto, pasar con TI</button>
+<div class="summary-actions">
+<button type="button" class="btn btn-secondary" onClick="{{later}}">Seguir después</button>
+<button type="button" class="btn btn-secondary" onClick="{{review}}">Revisar y enviar</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{m.isReview}}" hint-placeholder-val="{{false}}">
+<div class="summary-card" role="group" aria-labelledby="{{m.titleId}}">
+<span class="msg-who ar-who"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-sparkles"></use></svg>Ariadna</span>
+<h3 class="t-strong" id="{{m.titleId}}">Lo que revisé</h3>
+<ul class="ar-checks">
+<sc-for list="{{m.rows}}" as="r" hint-placeholder-count="4"><li class="{{r.cls}}"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{r.icon}}"></use></svg><span>{{r.text}}</span></li></sc-for>
+</ul>
+</div>
+</sc-if>
+</sc-for>
+</div>
+<sc-if value="{{showComposer}}" hint-placeholder-val="{{true}}">
+<form class="composer" onSubmit="{{compose}}">
+<label class="sr" for="chat-input">Tu respuesta para Ariadna</label>
+<input class="input" id="chat-input" autoComplete="off" placeholder="{{placeholder}}" value="{{input}}" onChange="{{onInput}}">
+<button type="submit" class="icon-btn icon-btn--outline" aria-label="Enviar respuesta a Ariadna" data-tooltip="Enviar respuesta" data-tip="end"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-send-horizontal"></use></svg></button>
+</form>
+</sc-if>
+</section>
+
+<sc-if value="{{notSent}}" hint-placeholder-val="{{true}}">
+<form class="form-panel" aria-labelledby="form-title" onSubmit="{{noSubmit}}">
+<div class="row-between"><h2 class="t-section" id="form-title">Tu solicitud</h2><span class="t-meta">Todavía no se ha enviado nada.</span></div>
+<div class="band">
+<ol class="stepper stepper--full" aria-label="Pasos de tu solicitud">
+<sc-for list="{{formSteps}}" as="s" hint-placeholder-count="5"><li class="{{s.cls}}" aria-current="{{s.cur}}"><span class="step-node"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{s.icon}}"></use></svg></span><span class="step-text"><span class="step-label"><span class="step-num">{{s.num}}</span> {{s.label}}</span><span class="step-state">{{s.word}}</span></span></li></sc-for>
+</ol>
+</div>
+
+<div class="ar-form-grid">
+<div class="field ar-span">
+<div class="field-head"><label class="field-label" for="f-sol">Solicitante</label><span class="t-meta row"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-lock"></use></svg>Solo lectura</span></div>
+<input class="input" id="f-sol" value="Ana Ruiz" readOnly="{{yes}}">
+</div>
+
+<div class="{{fieldCls.resumen}}">
+<div class="field-head"><label class="field-label" for="f-resumen">Resumen</label><span id="tag-resumen"><sc-if value="{{tags.resumen.a}}" hint-placeholder-val="{{false}}"><span class="assist-tag"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-sparkles"></use></svg>Lo llenó el asistente</span></sc-if><sc-if value="{{tags.resumen.t}}" hint-placeholder-val="{{true}}"><span class="todo-tag">Por completar</span></sc-if></span></div>
+<div class="input-wrap"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-ticket"></use></svg><input class="input" id="f-resumen" aria-describedby="tag-resumen" placeholder="En una línea, ¿qué pasa?" value="{{form.resumen}}" onChange="{{onResumen}}"></div>
+</div>
+
+<div class="{{fieldCls.descripcion}}">
+<div class="field-head"><label class="field-label" for="f-desc">Descripción</label><span id="tag-desc"><sc-if value="{{tags.descripcion.a}}" hint-placeholder-val="{{false}}"><span class="assist-tag"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-sparkles"></use></svg>Lo llenó el asistente</span></sc-if><sc-if value="{{tags.descripcion.t}}" hint-placeholder-val="{{true}}"><span class="todo-tag">Por completar</span></sc-if></span></div>
+<textarea class="input" id="f-desc" aria-describedby="tag-desc" placeholder="Cuéntalo con tus palabras" value="{{form.descripcion}}" onChange="{{onDesc}}"></textarea>
+</div>
+
+<div class="field">
+<div class="field-head"><span class="field-label" id="lbl-impacto">Impacto</span><span id="tag-impacto"><sc-if value="{{tags.impacto.t}}" hint-placeholder-val="{{true}}"><span class="todo-tag">Por completar</span></sc-if></span></div>
+<p class="t-meta" id="hint-impacto">¿A quién afecta?</p>
+<div class="opt-group" role="radiogroup" aria-labelledby="lbl-impacto" aria-describedby="hint-impacto">
+<sc-for list="{{impacto}}" as="o" hint-placeholder-count="3"><button type="button" role="radio" class="opt-tile" id="{{o.id}}" aria-checked="{{o.checked}}" tabIndex="{{o.tab}}" onClick="{{o.pick}}" onKeyDown="{{o.key}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{o.icon}}"></use></svg><span class="opt-name">{{o.u}} <svg class="icon icon-16 opt-check" aria-hidden="true" focusable="false"><use href="#ar-circle-check"></use></svg></span><span class="opt-desc">{{o.desc}}</span></button></sc-for>
+</div>
+</div>
+
+<div class="field">
+<div class="field-head"><span class="field-label" id="lbl-urgencia">Urgencia</span><span id="tag-urgencia"><sc-if value="{{tags.urgencia.t}}" hint-placeholder-val="{{true}}"><span class="todo-tag">Por completar</span></sc-if></span></div>
+<p class="t-meta" id="hint-urgencia">¿Qué tan urgente es?</p>
+<div class="opt-group" role="radiogroup" aria-labelledby="lbl-urgencia" aria-describedby="hint-urgencia">
+<sc-for list="{{urgencia}}" as="o" hint-placeholder-count="3"><button type="button" role="radio" class="opt-tile" id="{{o.id}}" aria-checked="{{o.checked}}" tabIndex="{{o.tab}}" onClick="{{o.pick}}" onKeyDown="{{o.key}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{o.icon}}"></use></svg><span class="opt-name">{{o.u}} <svg class="icon icon-16 opt-check" aria-hidden="true" focusable="false"><use href="#ar-circle-check"></use></svg></span><span class="opt-desc">{{o.desc}}</span></button></sc-for>
+</div>
+</div>
+
+<div class="field ar-span">
+<div class="field-head"><span class="field-label" id="lbl-activo">Activo relacionado <span class="t-meta">(opcional)</span></span><span><sc-if value="{{tags.activo.t}}" hint-placeholder-val="{{true}}"><span class="todo-tag">Por completar</span></sc-if></span></div>
+<div class="row" role="group" aria-labelledby="lbl-activo">
+<sc-for list="{{chips}}" as="ch" hint-placeholder-count="2"><button type="button" role="checkbox" class="check-chip" aria-checked="{{ch.checked}}" onClick="{{ch.toggle}}"><svg class="icon icon-16 chk-off" aria-hidden="true" focusable="false"><use href="#ar-circle"></use></svg><svg class="icon icon-16 chk-on" aria-hidden="true" focusable="false"><use href="#ar-circle-check"></use></svg><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{ch.icon}}"></use></svg><span>{{ch.n}}</span><span class="t-id muted">{{ch.id}}</span></button></sc-for>
+</div>
+</div>
+
+<div class="field ar-span">
+<div class="field-head"><span class="field-label" id="lbl-adj">Adjuntos <span class="t-meta">(opcional)</span></span><span><sc-if value="{{tags.adjuntos.t}}" hint-placeholder-val="{{true}}"><span class="todo-tag">Por completar</span></sc-if></span></div>
+<div class="{{uploadCls}}" role="group" aria-labelledby="lbl-adj" onDragOver="{{dragOver}}" onDragLeave="{{dragLeave}}" onDrop="{{drop}}">
+<svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-upload"></use></svg>
+<p>Arrastra una captura aquí o</p>
+<button type="button" class="btn btn-secondary" id="btn-pick" aria-describedby="upload-hint" onClick="{{pickFile}}">Elegir archivo</button>
+<input type="file" id="f-file" class="sr" accept="image/png,image/jpeg" tabIndex="-1" aria-hidden="true" onChange="{{onFile}}">
+<p class="t-meta" id="upload-hint">PNG o JPG · hasta 5 MB</p>
+<sc-if value="{{hasFileError}}" hint-placeholder-val="{{false}}"><p class="field-msg is-error" role="alert"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-circle-alert"></use></svg>{{fileError}}</p></sc-if>
+<sc-if value="{{hasFile}}" hint-placeholder-val="{{false}}"><div class="ar-file"><span class="chip"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-image"></use></svg>{{fileName}}</span><button type="button" class="btn btn-ghost" aria-label="Quitar {{fileName}}" onClick="{{removeFile}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-x"></use></svg>Quitar</button></div></sc-if>
+</div>
+</div>
+
+<div class="{{fieldCls.grupo}}">
+<div class="field-head"><label class="field-label" for="f-grupo">Grupo asignado <span class="t-meta">(sugerido)</span></label><span id="tag-grupo"><sc-if value="{{tags.grupo.a}}" hint-placeholder-val="{{false}}"><span class="assist-tag"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#ar-sparkles"></use></svg>Lo llenó el asistente</span></sc-if><sc-if value="{{tags.grupo.t}}" hint-placeholder-val="{{true}}"><span class="todo-tag">Por completar</span></sc-if></span></div>
+<div class="input-wrap"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-user-check"></use></svg><input class="input" id="f-grupo" aria-describedby="tag-grupo" placeholder="Lo sugiere Ariadna" value="{{form.grupo}}" onChange="{{onGrupo}}"></div>
+</div>
+</div>
+
+<div class="ar-sendrow">
+<button type="button" class="btn btn-ghost" aria-label="Atrás: volver a la conversación" onClick="{{atras}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-arrow-left"></use></svg>Atrás</button>
+<div class="ar-sendgroup">
+<sc-if value="{{sendBlocked}}" hint-placeholder-val="{{true}}"><p class="t-meta" id="send-reason">Completa Resumen, Descripción, Impacto y Urgencia</p></sc-if>
+<button type="button" class="btn btn-primary" id="btn-send" aria-disabled="{{sendDisabled}}" aria-describedby="{{sendDesc}}" onClick="{{send}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-send-horizontal"></use></svg>Enviar solicitud</button>
+</div>
+</div>
+</form>
+</sc-if>
+
+<sc-if value="{{sent}}" hint-placeholder-val="{{false}}">
+<section class="form-panel" aria-labelledby="sent-title">
+<div class="row-between"><h2 class="t-section" id="sent-title" tabIndex="-1">Tu solicitud</h2><span class="ar-sent-id"><span class="t-meta">Número</span><span class="t-id">INC0001061</span></span></div>
+<div class="band">
+<ol class="stepper stepper--full" aria-label="Pasos de tu solicitud">
+<sc-for list="{{formSteps}}" as="s" hint-placeholder-count="5"><li class="{{s.cls}}" aria-current="{{s.cur}}"><span class="step-node"><svg class="icon" aria-hidden="true" focusable="false"><use href="{{s.icon}}"></use></svg></span><span class="step-text"><span class="step-label"><span class="step-num">{{s.num}}</span> {{s.label}}</span><span class="step-state">{{s.word}}</span></span></li></sc-for>
+</ol>
+</div>
+<div class="alert tone-success ar-alert" role="status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-circle-check"></use></svg><p>Enviamos tu solicitud. Te avisaremos cuando la tome un especialista.</p></div>
+<div class="alert tone-info ar-alert"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-info"></use></svg><p>Simulación: no se envió a ningún sistema real</p></div>
+<dl class="rail-rows">
+<sc-for list="{{sentRows}}" as="r" hint-placeholder-count="8"><div class="rail-row"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{r.icon}}"></use></svg><dt>{{r.k}}</dt><dd class="ar-pre">{{r.v}}</dd></div></sc-for>
+</dl>
+<section class="container ar-const" aria-labelledby="const-title">
+<h3 class="t-section" id="const-title">Constancia de Ariadna</h3>
+<div class="ar-const-part">
+<h4 class="t-label">Solicitud atendida</h4>
+<p><span class="t-id">INC0001061</span> · {{recordResumen}}</p>
+</div>
+<div class="ar-const-part">
+<h4 class="t-label">Validaciones realizadas</h4>
+<ul class="ar-checks"><sc-for list="{{recordChecks}}" as="r" hint-placeholder-count="4"><li class="{{r.cls}}"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{r.icon}}"></use></svg><span>{{r.text}}</span></li></sc-for></ul>
+</div>
+<div class="ar-const-part">
+<h4 class="t-label">Dónde participó una persona</h4>
+<ul class="ar-checks"><sc-for list="{{recordPeople}}" as="r" hint-placeholder-count="2"><li class="{{r.cls}}"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="{{r.icon}}"></use></svg><span>{{r.text}}</span></li></sc-for></ul>
+</div>
+<p class="t-meta">Datos de ejemplo</p>
+</section>
+<div class="ar-end"><button type="button" class="btn btn-primary" onClick="{{toTickets}}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-ticket"></use></svg>Ver mis tickets</button></div>
+</section>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["grayscale","azul","verde"],"default":"azul","section":"Barra de prototipo"},"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.D = {
+      open: [
+        { id: 'INC0001042', t: 'Impresora del piso 2', estado: 'En curso', when: 'Hoy 09:40' },
+        { id: 'INC0001038', t: 'Acceso a carpeta compartida', estado: 'Pendiente', when: 'Ayer' },
+        { id: 'INC0001056', t: 'No puedo conectarme por VPN', estado: 'Nuevo', when: 'Hoy 10:20' }
+      ],
+      closed: [
+        { id: 'INC0001027', t: 'Correo no sincroniza', estado: 'Resuelto', when: 'Hace 3 días' },
+        { id: 'INC0001019', t: 'Cambio de monitor', estado: 'Resuelto', when: 'Hace 2 semanas' }
+      ],
+      catalog: [
+        { name: 'Cuenta y acceso', desc: 'Contraseñas, usuarios y permisos', icon: 'key-round', group: 'Soporte de cuentas y accesos',
+          examples: ['Olvidé mi contraseña', 'Necesito acceso a una carpeta', 'Mi cuenta está bloqueada'], have: 'Tu usuario y el nombre de la carpeta o del sistema.' },
+        { name: 'Equipo de cómputo', desc: 'Laptop, monitor y periféricos', icon: 'monitor', group: 'Soporte a equipos de cómputo',
+          examples: ['La laptop no enciende', 'El monitor parpadea', 'Necesito un mouse o un teclado'], have: 'El número de inventario del equipo (empieza con AT-).' },
+        { name: 'Software', desc: 'Instalar o actualizar programas', icon: 'app-window', group: 'Soporte de software', perm: true,
+          examples: ['Instalar un programa', 'Actualizar a una versión nueva', 'Un programa se cierra solo'], have: 'El nombre del programa y para qué lo necesitas.' },
+        { name: 'Red e internet', desc: 'Wi-Fi, VPN y conexión', icon: 'wifi', group: 'Soporte de redes',
+          examples: ['No conecta la VPN', 'El Wi-Fi está lento', 'No tengo internet'], have: 'Dónde estás: en la oficina o en casa.' },
+        { name: 'Impresión', desc: 'Impresoras y escáneres', icon: 'printer', group: 'Soporte de impresión',
+          examples: ['La impresora no imprime', 'Se atora el papel', 'El escáner no envía'], have: 'El piso o el nombre de la impresora.' },
+        { name: 'Otra cosa', desc: 'Cuéntanos y te guiamos', icon: 'circle-ellipsis', group: 'Mesa de ayuda general',
+          examples: ['Algo que no está en la lista', 'No sé qué área lo atiende'], have: 'Lo que pasa, con tus palabras.' }
+      ],
+      details: {
+        INC0001042: {
+          desc: 'La impresora del piso 2 no imprime. Los documentos se quedan en la cola.\nDesde: hoy\nMensaje en pantalla: «Atasco de papel», aunque no hay papel atorado.',
+          impacto: 'Medio', urgencia: 'Medio', grupo: 'Soporte de impresión', asignado: 'Luis Herrera', activoIds: [],
+          created: 'Hoy 09:40', updated: 'Hoy 11:15', history: ['Hoy 09:40', 'Hoy 10:05', 'Hoy 11:15']
+        },
+        INC0001038: {
+          desc: 'No puedo abrir la carpeta compartida de Finanzas.\nDesde: ayer\nMensaje en pantalla: «Acceso denegado».',
+          impacto: 'Bajo', urgencia: 'Medio', grupo: 'Soporte de cuentas y accesos', asignado: 'Luis Herrera', activoIds: ['AT-20871'],
+          created: 'Ayer 16:30', updated: 'Hoy 08:50', history: ['Ayer 16:30', 'Ayer 17:10', 'Hoy 08:30'],
+          need: 'Confirma el nombre exacto de la carpeta y quién autorizó tu acceso.'
+        },
+        INC0001056: {
+          desc: 'La VPN no conecta cuando trabajo desde casa.\nDesde: hoy\nMensaje en pantalla: «No se pudo establecer la conexión».',
+          impacto: 'Bajo', urgencia: 'Alto', grupo: 'Soporte de redes', asignado: 'Sin asignar', activoIds: ['AT-20871'],
+          created: 'Hoy 10:20', updated: 'Hoy 10:20', history: ['Hoy 10:20']
+        },
+        INC0001027: {
+          desc: 'El correo no sincroniza en el celular.\nDesde: hace varios días\nSin mensaje en pantalla',
+          impacto: 'Bajo', urgencia: 'Medio', grupo: 'Soporte de cuentas y accesos', asignado: 'Luis Herrera', activoIds: [],
+          created: 'Hace 5 días', updated: 'Hace 3 días', history: ['Hace 5 días', 'Hace 5 días', 'Hace 4 días', 'Hace 3 días'],
+          resolution: 'Se volvió a configurar la cuenta de correo en el celular.'
+        },
+        INC0001019: {
+          desc: 'El monitor parpadea y se apaga solo.\nDesde: hace varios días\nSin mensaje en pantalla',
+          impacto: 'Bajo', urgencia: 'Medio', grupo: 'Soporte a equipos de cómputo', asignado: 'Paola Nieto', activoIds: ['AT-20912'],
+          created: 'Hace 3 semanas', updated: 'Hace 2 semanas', history: ['Hace 3 semanas', 'Hace 3 semanas', 'Hace 2 semanas', 'Hace 2 semanas'],
+          resolution: 'Se cambió el monitor por uno nuevo (AT-20912).'
+        }
+      },
+      assetInfo: {
+        'AT-20871': [['laptop', 'Tipo', 'Laptop'], ['file-check', 'Modelo', 'Dell Latitude 5440'], ['ticket', 'Número de serie', '5440-MX-0871'], ['clock', 'Asignado desde', 'Enero de 2025'], ['building-2', 'Ubicación', 'Finanzas · Centro Administrativo Regional Sur']],
+        'AT-20912': [['monitor', 'Tipo', 'Monitor'], ['file-check', 'Modelo', 'Dell 24 pulgadas'], ['ticket', 'Número de serie', 'P24-MX-0912'], ['clock', 'Asignado desde', 'Hace 2 semanas'], ['building-2', 'Ubicación', 'Finanzas · Centro Administrativo Regional Sur']]
+      },
+      assets: [
+        { n: 'Laptop Dell Latitude 5440', id: 'AT-20871', s: 'En uso', icon: 'laptop' },
+        { n: 'Monitor Dell 24 pulgadas', id: 'AT-20912', s: 'En uso', icon: 'monitor' }
+      ],
+      estado: {
+        'Nuevo': { tone: 'info', icon: 'inbox', u: 'Recibido', step: 1 },
+        'Asignado': { tone: 'neutral', icon: 'user-check', u: 'Ya lo tiene un especialista', step: 2 },
+        'En curso': { tone: 'info', icon: 'wrench', u: 'En revisión por TI', step: 3 },
+        'Pendiente': { tone: 'warning', icon: 'circle-alert', u: 'Necesitamos un dato de tu parte', step: 3, pend: true },
+        'Resuelto': { tone: 'success', icon: 'circle-check', u: 'Resuelto', step: 4 },
+        'Cerrado': { tone: 'neutral', icon: 'archive', u: 'Cerrado', step: 5 }
+      },
+      life: ['Recibido', 'Ya lo tiene un especialista', 'En revisión por TI', 'Resuelto', 'Cerrado'],
+      steps: ['Qué pasa', 'Detalles', 'Adjuntos', 'Revisión', 'Enviado'],
+      impacto: [
+        { v: 'Bajo', u: 'Solo me afecta a mí', icon: 'user', desc: 'Impacto bajo' },
+        { v: 'Medio', u: 'Afecta a varias personas', icon: 'users', desc: 'Impacto medio' },
+        { v: 'Alto', u: 'Afecta a toda mi área', icon: 'building-2', desc: 'Impacto alto' }
+      ],
+      urgencia: [
+        { v: 'Bajo', u: 'Puede esperar', icon: 'signal-low', desc: 'Urgencia baja' },
+        { v: 'Medio', u: 'Puedo trabajar con dificultad', icon: 'signal-medium', desc: 'Urgencia media' },
+        { v: 'Alto', u: 'No puedo trabajar', icon: 'signal-high', desc: 'Urgencia alta' }
+      ]
+    };
+    this.islandTimer = null;
+    this.islandClicked = null;
+    this.state = Object.assign({
+      theme: null, protoOpen: false, mode: 'shell', tab: 'open', newTicket: null,
+      profileOpen: false, cardMenu: null, shellNote: false, island: null,
+      view: 'inicio', detailId: null, detailFrom: 'tickets', detailTab: 'res',
+      tvTab: 'open', tvFilters: [], tvQuery: ''
+    }, this.freshChat());
+  }
+
+  freshChat() {
+    return {
+      trigger: null, msgs: [], turn: 0, describing: false, input: '', userText: '',
+      form: { resumen: '', descripcion: '', impacto: '', urgencia: '', activos: [], file: null, grupo: '' },
+      by: { resumen: '', descripcion: '', grupo: '' },
+      fileError: '', dragging: false, perm: false, handoff: false, sent: false, sentAt: '', record: null
+    };
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState && prevState.msgs !== this.state.msgs) {
+      const t = document.getElementById('thread');
+      if (t) t.scrollTop = t.scrollHeight;
+    }
+  }
+  componentWillUnmount() { clearTimeout(this.islandTimer); clearTimeout(this.focusTimer); }
+
+  focusId(id) {
+    clearTimeout(this.focusTimer);
+    this.focusTimer = setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.focus();
+    }, 0);
+  }
+
+  currentTheme() { return this.state.theme || this.props.theme || 'azul'; }
+  setTheme(id, moveFocus) {
+    this.setState({ theme: id }, () => { if (moveFocus) this.focusId('theme-' + id); });
+  }
+
+  /* ---------- helpers ---------- */
+  ic(name) { return '#ar-' + name; }
+  addLine(text, line) { return text ? text + '\n' + line : line; }
+  joinEs(list) {
+    if (list.length <= 1) return list.join('');
+    return list.slice(0, -1).join(', ') + ' y ' + list[list.length - 1];
+  }
+  words(text) {
+    return String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+  }
+  route(text) {
+    const w = this.words(text);
+    const has = (keys) => keys.some((k) => w.some((x) => x === k || x === k + 's' || x === k + 'es'));
+    const wifi = /wi-?fi/i.test(text || '');
+    if (wifi || has(['vpn', 'wifi', 'red', 'internet'])) return 'Red e internet';
+    if (has(['impresora', 'imprimir', 'escaner'])) return 'Impresión';
+    if (has(['laptop', 'monitor', 'pantalla', 'equipo'])) return 'Equipo de cómputo';
+    if (has(['instalar', 'programa', 'software'])) return 'Software';
+    if (has(['contrasena', 'acceso', 'cuenta', 'carpeta', 'correo'])) return 'Cuenta y acceso';
+    return 'Otra cosa';
+  }
+  missing() {
+    const f = this.state.form;
+    const m = [];
+    if (!f.resumen.trim()) m.push('resumen');
+    if (!f.descripcion.trim()) m.push('descripcion');
+    if (!f.impacto) m.push('impacto');
+    if (!f.urgencia) m.push('urgencia');
+    return m;
+  }
+  radioId(name) {
+    const list = this.D[name];
+    const i = Math.max(0, list.findIndex((o) => o.v === this.state.form[name]));
+    return (name === 'impacto' ? 'imp-' : 'urg-') + i;
+  }
+  focusField(key) {
+    const ids = { resumen: 'f-resumen', descripcion: 'f-desc', impacto: this.radioId('impacto'), urgencia: this.radioId('urgencia') };
+    this.focusId(ids[key]);
+  }
+  destino() {
+    const g = this.state.form.grupo.trim();
+    if (this.state.handoff || !g || g.toLowerCase() === 'por confirmar con ti') return 'por confirmar con TI';
+    return g;
+  }
+  checks() {
+    const s = this.state;
+    const f = s.form;
+    return [
+      { icon: 'circle-check', tone: 'tone-success', text: 'Datos obligatorios completos' },
+      { icon: 'signpost', tone: '', text: 'Destino sugerido: ' + this.destino() },
+      s.perm
+        ? { icon: 'triangle-alert', tone: 'tone-warning', text: 'Permisos: falta la autorización de tu jefe o encargado, anotado' }
+        : { icon: 'shield-check', tone: 'tone-success', text: 'Permisos: tu perfil puede pedir esto' },
+      { icon: 'paperclip', tone: '', text: f.file ? 'Adjuntos: ' + f.file.name : 'Adjuntos: ninguno (opcional)' }
+    ];
+  }
+  rowsOf(list) { return list.map((r) => ({ cls: 'ar-check ' + r.tone, icon: this.ic(r.icon), text: r.text })); }
+
+  /* ---------- chat flow ---------- */
+  openChat(kind, info, returnId) {
+    const f = this.freshChat();
+    let first = 'Hola, Ana. Cuéntame qué está pasando y te ayudo a preparar tu solicitud.';
+    if (kind === 'ticket') { first = 'Veo el ticket ' + info.id + '. ¿Qué necesitas saber o agregar?'; f.form.resumen = info.t; }
+    if (kind === 'catalog') { first = 'Elegiste «' + info.name + '». ¿Qué está pasando?'; f.form.resumen = info.name; }
+    f.by.resumen = f.form.resumen ? 'assistant' : '';
+    f.trigger = { kind, service: kind === 'catalog' ? info.name : '', returnId };
+    f.msgs = [{ who: 'agent', kind: 'text', text: first }];
+    this.setState(Object.assign({ mode: 'chat', shellNote: false, island: null, profileOpen: false, cardMenu: null }, f), () => {
+      try { window.scrollTo(0, 0); } catch (e) { /* noop */ }
+      this.focusId('chat-title');
+    });
+  }
+  closeChat(note) {
+    if (this.state.sent) { this.toTickets(); return; }
+    const ret = (this.state.trigger && this.state.trigger.returnId) || 'btn-new';
+    clearTimeout(this.islandTimer);
+    this.setState(Object.assign({ mode: 'shell', shellNote: !!note, island: null }, this.freshChat()), () => this.focusId(ret));
+  }
+  toTickets() {
+    const s = this.state;
+    const nt = s.newTicket || (s.record ? { id: 'INC0001061', t: s.record.resumen, estado: 'Nuevo', when: 'Hoy ' + s.record.at, detail: s.record.detail } : null);
+    clearTimeout(this.islandTimer);
+    this.setState(Object.assign({ mode: 'shell', view: 'tickets', tab: 'open', tvTab: 'open', tvFilters: [], tvQuery: '', newTicket: nt, shellNote: false, island: null }, this.freshChat()), () => {
+      try { window.scrollTo(0, 0); } catch (e) { /* noop */ }
+      this.focusId(nt ? 'row-' + nt.id : 'view-title');
+    });
+  }
+  goView(view) {
+    clearTimeout(this.islandTimer);
+    this.setState({ view, cardMenu: null, profileOpen: false, shellNote: false }, () => {
+      try { window.scrollTo(0, 0); } catch (e) { /* noop */ }
+      this.focusId('view-title');
+    });
+  }
+  openDetail(id, from) {
+    this.setState({ view: 'detail', detailId: id, detailFrom: from, detailTab: 'res', cardMenu: null, shellNote: false }, () => {
+      try { window.scrollTo(0, 0); } catch (e) { /* noop */ }
+      this.focusId('view-title');
+    });
+  }
+  allTickets() {
+    const s = this.state;
+    return (s.newTicket ? [s.newTicket] : []).concat(this.D.open, this.D.closed);
+  }
+  infoOf(t) { return t.detail || this.D.details[t.id] || {}; }
+  pillOf(t) {
+    const e = this.D.estado[t.estado];
+    return { pillCls: 'pill tone-' + e.tone, pillIcon: this.ic(e.icon), pillText: e.u };
+  }
+  assetNames(ids) {
+    return this.D.assets.filter((a) => (ids || []).indexOf(a.id) >= 0).map((a) => a.n + ' (' + a.id + ')').join(', ');
+  }
+  detailVals(t) {
+    const s = this.state;
+    const D = this.D;
+    const e = D.estado[t.estado];
+    const x = this.infoOf(t);
+    const hist = x.history || [];
+    const st = (i) => (i < e.step ? 'done' : i === e.step ? 'current' : 'upcoming');
+    const iconOf = { done: 'circle-check', current: 'circle-dot', upcoming: 'circle' };
+    const wordOf = { done: 'Completado', current: 'Paso actual', upcoming: 'Por venir' };
+    const steps = D.life.map((label, k) => {
+      const i = k + 1;
+      return {
+        num: i, label, word: wordOf[st(i)], icon: this.ic(iconOf[st(i)]),
+        cls: 'step is-' + st(i) + (i === e.step - 1 ? ' is-before-current' : ''),
+        cur: i === e.step ? 'step' : undefined,
+        pend: !!(e.pend && i === e.step)
+      };
+    });
+    const timeline = D.life.map((label, k) => {
+      const i = k + 1;
+      const when = hist[k] || '';
+      const pend = !!(e.pend && i === e.step);
+      return {
+        label, icon: this.ic(iconOf[st(i)]),
+        cls: 'step is-' + st(i) + (i === e.step - 1 ? ' is-before-current' : ''),
+        cur: i === e.step ? 'step' : undefined,
+        word: i <= e.step ? (when || 'Sin fecha de ejemplo') : 'Por venir',
+        hasNote: pend || (i === 2 && i <= e.step && !!x.asignado && x.asignado !== 'Sin asignar'),
+        note: pend ? 'Necesitamos un dato de tu parte desde ' + (x.updated || '').toLowerCase() : 'Lo tomó ' + (x.asignado || '')
+      };
+    });
+    const imp = D.impacto.find((o) => o.v === x.impacto);
+    const urg = D.urgencia.find((o) => o.v === x.urgencia);
+    const rows = [
+      ['user', 'Solicitante', 'Ana Ruiz'],
+      ['users', 'Impacto', imp ? imp.u : 'Sin datos de ejemplo'],
+      ['signal-medium', 'Urgencia', urg ? urg.u : 'Sin datos de ejemplo'],
+      ['signpost', 'Grupo asignado', x.grupo || 'Por confirmar con TI'],
+      ['user-check', 'Lo atiende', x.asignado || 'Sin asignar'],
+      ['laptop', 'Activo relacionado', this.assetNames(x.activoIds) || 'Ninguno'],
+      ['paperclip', 'Adjuntos', x.adjunto || 'Ninguno'],
+      ['clock', 'Creado', x.created || t.when]
+    ].map(([icon, k, v]) => ({ icon: this.ic(icon), k, v }));
+    const notes = (x.notes || []).map((n) => ({ cls: 'alert ar-alert tone-' + n.tone, icon: this.ic(n.icon), text: n.text }));
+    const tabKeys = [['res', 'Resumen', 'dp-res'], ['time', 'Línea de tiempo', 'dp-time']];
+    const tabs = tabKeys.map(([k, label, panel], i) => ({
+      id: 'dt-' + k, label, panel,
+      selected: s.detailTab === k ? 'true' : 'false', tab: s.detailTab === k ? 0 : -1,
+      pick: () => this.setState({ detailTab: k }),
+      key: (ev) => {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        ev.preventDefault();
+        const nk = tabKeys[(i + 1) % 2][0];
+        this.setState({ detailTab: nk }, () => this.focusId('dt-' + nk));
+      }
+    }));
+    const from = s.detailFrom;
+    const backLabel = from === 'inicio' ? 'Inicio' : from === 'equipo' ? 'Mi equipo' : 'Mis tickets';
+    return Object.assign({
+      id: t.id, title: t.t, helpId: 'dhelp-' + t.id,
+      help: () => this.openChat('ticket', t, 'dhelp-' + t.id),
+      back: () => this.goView(from === 'inicio' || from === 'equipo' ? from : 'tickets'),
+      backLabel,
+      updated: x.updated || t.when, created: x.created || t.when,
+      pend: !!e.pend, need: x.need || 'Sin datos de ejemplo',
+      notes, steps, timeline, rows, tabs,
+      resHidden: s.detailTab !== 'res', timeHidden: s.detailTab !== 'time',
+      desc: x.desc || 'Sin datos de ejemplo',
+      hasResolution: !!x.resolution, resolution: x.resolution || ''
+    }, this.pillOf(t));
+  }
+  firstMessage(text) {
+    const s = this.state;
+    const form = Object.assign({}, s.form);
+    const by = Object.assign({}, s.by);
+    if (s.trigger.kind === 'new' && !form.resumen.trim()) { form.resumen = text; by.resumen = 'assistant'; }
+    form.descripcion = this.addLine(form.descripcion, text);
+    by.descripcion = 'assistant';
+    const msgs = s.msgs.concat([
+      { who: 'user', kind: 'text', text },
+      { who: 'agent', kind: 'text', text: 'Gracias por contármelo. Para ayudarte más rápido, ¿desde cuándo te pasa?', opts: [['Desde hoy', 'hoy'], ['Desde ayer', 'ayer'], ['Hace varios días', 'hace varios días']], optsKind: 'desde' }
+    ]);
+    this.setState({ msgs, form, by, turn: 1, input: '', userText: s.userText + ' ' + text });
+  }
+  answerDesde(label, value, typed) {
+    const s = this.state;
+    const form = Object.assign({}, s.form, { descripcion: this.addLine(s.form.descripcion, 'Desde: ' + value) });
+    const by = Object.assign({}, s.by, { descripcion: 'assistant' });
+    const msgs = s.msgs.concat([
+      { who: 'user', kind: 'text', text: label },
+      { who: 'agent', kind: 'text', text: '¿Te aparece algún mensaje en pantalla?', opts: [['Sí, te lo describo', 'si'], ['No aparece nada', 'no']], optsKind: 'mensaje' }
+    ]);
+    this.setState({ msgs, form, by, turn: 2, input: '', userText: typed ? s.userText + ' ' + label : s.userText });
+  }
+  describe() {
+    const msgs = this.state.msgs.concat([{ who: 'user', kind: 'text', text: 'Sí, te lo describo' }]);
+    this.setState({ msgs, describing: true }, () => this.focusId('chat-input'));
+  }
+  answerMensaje(label, text, typed) {
+    const s = this.state;
+    const line = text == null ? 'Sin mensaje en pantalla' : 'Mensaje en pantalla: ' + text;
+    const form = Object.assign({}, s.form, { descripcion: this.addLine(s.form.descripcion, line) });
+    const by = Object.assign({}, s.by, { descripcion: 'assistant' });
+    const userText = typed ? s.userText + ' ' + text : s.userText;
+    let cat;
+    if (s.trigger.kind === 'catalog') cat = this.D.catalog.find((c) => c.name === s.trigger.service);
+    if (!cat) cat = this.D.catalog.find((c) => c.name === this.route(userText));
+    const w = this.words(userText);
+    const perm = cat.group === 'Soporte de software' || w.some((x) => x.indexOf('instalar') === 0 || x.indexOf('permiso') === 0);
+    if (!form.grupo.trim()) { form.grupo = s.handoff ? 'Por confirmar con TI' : cat.group; by.grupo = 'assistant'; }
+    const msgs = s.msgs.concat([{ who: 'user', kind: 'text', text: label }, { who: 'agent', kind: 'summary' }]);
+    this.setState({ msgs, form, by, perm, turn: 3, describing: false, input: '', userText });
+  }
+  extraMessage(text) {
+    const s = this.state;
+    const form = Object.assign({}, s.form, { descripcion: this.addLine(s.form.descripcion, text) });
+    const by = Object.assign({}, s.by, { descripcion: 'assistant' });
+    const msgs = s.msgs.concat([{ who: 'user', kind: 'text', text }, { who: 'agent', kind: 'text', text: 'Lo agregué a la descripción.' }]);
+    this.setState({ msgs, form, by, input: '', userText: s.userText + ' ' + text });
+  }
+  compose(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state;
+    const text = s.input.trim();
+    if (!text || s.sent) return;
+    if (s.turn === 0) this.firstMessage(text);
+    else if (s.turn === 1) this.answerDesde(text, text, true);
+    else if (s.turn === 2) this.answerMensaje(text, text, true);
+    else this.extraMessage(text);
+  }
+  review() {
+    const s = this.state;
+    if (s.sent) return;
+    const miss = this.missing();
+    if (miss.length) { this.focusField(miss[0]); return; }
+    const last = s.msgs[s.msgs.length - 1];
+    let msgs = s.msgs;
+    if (!(last && last.reviewNote)) {
+      msgs = msgs.concat([
+        { who: 'agent', kind: 'review', rows: this.checks() },
+        { who: 'agent', kind: 'text', reviewNote: true, text: 'Revisé tu solicitud. Si todo está bien, tú decides: presiona «Enviar solicitud». Yo no envío nada.' }
+      ]);
+    }
+    this.setState({ msgs }, () => this.focusId('btn-send'));
+  }
+  handoff() {
+    const s = this.state;
+    if (s.handoff || s.sent) return;
+    const msgs = s.msgs.concat([{ who: 'agent', kind: 'text', text: 'Listo. Una persona de TI verá tu caso. No tienes que repetir nada.' }]);
+    const form = Object.assign({}, s.form, { grupo: 'Por confirmar con TI' });
+    const by = Object.assign({}, s.by, { grupo: 'assistant' });
+    this.setState({ msgs, form, by, handoff: true });
+  }
+  sendRequest() {
+    const s = this.state;
+    if (s.sent) return;
+    const miss = this.missing();
+    if (miss.length) { this.focusField(miss[0]); return; }
+    const now = new Date();
+    const at = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const f = s.form;
+    const notes = [];
+    if (s.handoff) notes.push({ tone: 'info', icon: 'headset', text: 'Pediste pasar con TI. Una persona de TI verá tu caso.' });
+    if (s.perm) notes.push({ tone: 'warning', icon: 'triangle-alert', text: 'Falta la autorización de tu jefe o encargado. Quedó anotado.' });
+    const detail = {
+      desc: f.descripcion.trim(), impacto: f.impacto, urgencia: f.urgencia,
+      grupo: s.handoff ? 'Por confirmar con TI' : (f.grupo.trim() || 'Por confirmar con TI'),
+      asignado: 'Sin asignar', activoIds: f.activos.slice(), adjunto: f.file ? f.file.name : '',
+      created: 'Hoy ' + at, updated: 'Hoy ' + at, history: ['Hoy ' + at], notes
+    };
+    const record = { checks: this.checks(), handoff: s.handoff, perm: s.perm, resumen: f.resumen.trim(), at, detail };
+    clearTimeout(this.islandTimer);
+    this.setState({ sent: true, sentAt: at, record, island: null }, () => this.focusId('sent-title'));
+  }
+  setField(key, value) {
+    const form = Object.assign({}, this.state.form, { [key]: value });
+    const by = Object.assign({}, this.state.by, { [key]: value ? 'user' : '' });
+    this.setState({ form, by });
+  }
+  pickOpt(name, v, focus) {
+    this.setState({ form: Object.assign({}, this.state.form, { [name]: v }) }, () => { if (focus) this.focusId(focus); });
+  }
+  handleFile(file) {
+    if (!file) return;
+    const okType = file.type === 'image/png' || file.type === 'image/jpeg' || (!file.type && /\.(png|jpe?g)$/i.test(file.name));
+    if (!okType) { this.setState({ fileError: 'Ese archivo no es PNG ni JPG. Elige una captura en PNG o JPG.' }); return; }
+    if (file.size > 5 * 1024 * 1024) { this.setState({ fileError: 'El archivo pesa más de 5 MB. Elige una captura más ligera o recórtala.' }); return; }
+    this.setState({ fileError: '', form: Object.assign({}, this.state.form, { file: { name: file.name } }) });
+  }
+
+  /* ---------- islands ---------- */
+  islandHandlers(key) {
+    const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return {
+      enter: () => {
+        clearTimeout(this.islandTimer);
+        this.islandTimer = setTimeout(() => { if (this.state.island !== key) { this.islandClicked = null; this.setState({ island: key }); } }, reduced ? 0 : 150);
+      },
+      leave: () => {
+        clearTimeout(this.islandTimer);
+        if (this.state.island === key) { this.islandClicked = null; this.setState({ island: null }); }
+      },
+      focus: () => { if (this.state.island !== key) { this.islandClicked = null; this.setState({ island: key }); } },
+      blur: (e) => {
+        if (e.currentTarget.contains(e.relatedTarget)) return;
+        if (this.state.island === key) { this.islandClicked = null; this.setState({ island: null }); }
+      },
+      click: () => {
+        clearTimeout(this.islandTimer);
+        if (this.state.island === key && this.islandClicked === key) { this.islandClicked = null; this.setState({ island: null }); }
+        else { this.islandClicked = key; this.setState({ island: key }); }
+      },
+      key: (e) => {
+        if (e.key === 'Escape' && this.state.island === key) { e.stopPropagation(); this.islandClicked = null; this.setState({ island: null }); }
+      }
+    };
+  }
+
+  /* ---------- view data ---------- */
+  card(t, isNew) {
+    const e = this.D.estado[t.estado];
+    const s = this.state;
+    const words = (i) => (i < e.step ? 'Completado' : i === e.step ? 'Paso actual' : 'Por venir');
+    const steps = this.D.life.map((label, k) => {
+      const i = k + 1;
+      const st = i < e.step ? 'is-done' : i === e.step ? 'is-current' : 'is-upcoming';
+      return {
+        cls: 'step ' + st + (i === e.step - 1 ? ' is-before-current' : ''),
+        cur: i === e.step ? 'step' : undefined,
+        icon: this.ic(i < e.step ? 'circle-check' : i === e.step ? 'circle-dot' : 'circle'),
+        flag: !!(e.pend && i === e.step),
+        sr: i + '. ' + label + ': ' + words(i) + (e.pend && i === e.step ? ', Necesitamos un dato de tu parte' : '')
+      };
+    });
+    const open = s.cardMenu === t.id;
+    return {
+      id: t.id, title: t.t, steps,
+      cardId: 'card-' + t.id, titleId: 'rc-' + t.id, tab: isNew ? -1 : undefined,
+      helpId: 'help-' + t.id, moreId: 'more-' + t.id, menuId: 'menu-' + t.id, itemId: 'mi-' + t.id,
+      menuExpanded: open ? 'true' : 'false', menuHidden: !open,
+      pillCls: 'pill tone-' + e.tone, pillIcon: this.ic(e.icon), pillText: e.u,
+      meta: 'Paso ' + e.step + ' de 5 · ' + t.when,
+      help: () => this.openChat('ticket', t, 'help-' + t.id),
+      open: () => this.openDetail(t.id, 'inicio'),
+      toggleMenu: () => {
+        const next = this.state.cardMenu === t.id ? null : t.id;
+        this.setState({ cardMenu: next }, () => { if (next) this.focusId('mi-' + t.id); });
+      },
+      menuKey: (ev) => {
+        if (ev.key === 'Escape' && this.state.cardMenu === t.id) { ev.preventDefault(); this.setState({ cardMenu: null }, () => this.focusId('more-' + t.id)); }
+      },
+      menuBlur: (ev) => { if (!ev.currentTarget.contains(ev.relatedTarget) && this.state.cardMenu === t.id) this.setState({ cardMenu: null }); }
+    };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const D = this.D;
+    const f = s.form;
+
+    const ids = ['grayscale', 'azul', 'verde'];
+    const names = { grayscale: 'Grayscale', azul: 'Azul', verde: 'Verde' };
+    const cur = this.currentTheme();
+    const themes = ids.map((id, i) => ({
+      id: 'theme-' + id, name: names[id],
+      checked: cur === id ? 'true' : 'false', tab: cur === id ? 0 : -1,
+      pick: () => this.setTheme(id, false),
+      key: (e) => {
+        const fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+        const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+        if (!fwd && !back) return;
+        e.preventDefault();
+        this.setTheme(ids[(i + (fwd ? 1 : -1) + ids.length) % ids.length], true);
+      }
+    }));
+
+    const openList = (s.newTicket ? [s.newTicket] : []).concat(D.open);
+    const isChat = s.mode === 'chat';
+
+    const rail = [
+      ['Inicio', 'house', 'inicio'], ['Mis tickets', 'ticket', 'tickets'],
+      ['¿Qué necesitas?', 'layout-grid', 'catalogo'], ['Mi equipo', 'laptop', 'equipo']
+    ].map(([label, icon, key]) => ({
+      label, icon: this.ic(icon),
+      current: (s.view === key || (s.view === 'detail' && key === 'tickets')) ? 'page' : undefined,
+      go: () => this.goView(key)
+    }));
+
+    /* ---------- Mis tickets view ---------- */
+    const norm = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const tvBase = s.tvTab === 'open' ? openList : s.tvTab === 'closed' ? D.closed : openList.concat(D.closed);
+    const q = norm(s.tvQuery.trim());
+    const tvRowsRaw = tvBase.filter((t) => (s.tvFilters.length === 0 || s.tvFilters.indexOf(t.estado) >= 0) && (!q || norm(t.id).indexOf(q) >= 0 || norm(t.t).indexOf(q) >= 0));
+    const tvRows = tvRowsRaw.map((t) => Object.assign({
+      id: t.id, title: t.t, rowId: 'row-' + t.id, helpId: 'rhelp-' + t.id,
+      tab: s.newTicket && t.id === s.newTicket.id ? -1 : undefined,
+      meta: 'Paso ' + D.estado[t.estado].step + ' de 5 · ' + t.when,
+      open: () => this.openDetail(t.id, 'tickets'),
+      help: () => this.openChat('ticket', t, 'rhelp-' + t.id)
+    }, this.pillOf(t)));
+    const tvChips = ['Nuevo', 'En curso', 'Pendiente', 'Resuelto'].map((k) => ({
+      label: D.estado[k].u,
+      pressed: s.tvFilters.indexOf(k) >= 0 ? 'true' : 'false',
+      toggle: () => {
+        const cur3 = this.state.tvFilters;
+        this.setState({ tvFilters: cur3.indexOf(k) >= 0 ? cur3.filter((x) => x !== k) : cur3.concat([k]) });
+      }
+    }));
+    const tvKeys = [['open', 'Abiertos (' + openList.length + ')'], ['closed', 'Cerrados (' + D.closed.length + ')'], ['all', 'Todos (' + (openList.length + D.closed.length) + ')']];
+    const tvTabs = tvKeys.map(([k, label], i) => ({
+      id: 'tvt-' + k, label,
+      selected: s.tvTab === k ? 'true' : 'false', tab: s.tvTab === k ? 0 : -1,
+      pick: () => this.setState({ tvTab: k }),
+      key: (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const nk = tvKeys[(i + (e.key === 'ArrowRight' ? 1 : -1) + tvKeys.length) % tvKeys.length][0];
+        this.setState({ tvTab: nk }, () => this.focusId('tvt-' + nk));
+      }
+    }));
+
+    /* ---------- detail, catalog and equipo views ---------- */
+    const detailT = s.view === 'detail' ? this.allTickets().find((t) => t.id === s.detailId) : null;
+    const d = detailT ? this.detailVals(detailT) : {
+      id: '', title: '', helpId: 'dhelp-none', help: null, back: null, backLabel: '', updated: '', created: '',
+      pend: false, need: '', notes: [], steps: [], timeline: [], rows: [], tabs: [], resHidden: false, timeHidden: true,
+      desc: '', hasResolution: false, resolution: '', pillCls: 'pill', pillIcon: '', pillText: ''
+    };
+    const catalogPage = D.catalog.map((c, i) => ({
+      name: c.name, desc: c.desc, icon: this.ic(c.icon), group: c.group, perm: !!c.perm, have: c.have,
+      examples: c.examples.map((text) => ({ text })),
+      titleId: 'svc-' + i, btnId: 'catp-' + i,
+      open: () => this.openChat('catalog', c, 'catp-' + i)
+    }));
+    const everyTicket = this.allTickets();
+    const equipoPage = D.assets.map((a) => {
+      const related = everyTicket.filter((t) => (this.infoOf(t).activoIds || []).indexOf(a.id) >= 0).map((t) => Object.assign({
+        id: t.id, title: t.t, open: () => this.openDetail(t.id, 'equipo')
+      }, this.pillOf(t)));
+      return {
+        n: a.n, id: a.id, s: a.s, icon: this.ic(a.icon), titleId: 'eq-' + a.id,
+        rows: (D.assetInfo[a.id] || []).map(([icon, k, v]) => ({ icon: this.ic(icon), k, v })),
+        tickets: related, hasTickets: related.length > 0, noTickets: related.length === 0
+      };
+    });
+
+    const tiles = [
+      ['Tickets abiertos', openList.length, 'ticket'],
+      ['Necesitamos un dato de tu parte', 1, 'circle-alert'],
+      ['Resueltos esta semana', 1, 'circle-check'],
+      ['Mi equipo', 2, 'laptop']
+    ].map(([label, value, icon]) => ({ label, value, icon: this.ic(icon) }));
+
+    const tabKeys = ['open', 'closed'];
+    const tabs = tabKeys.map((k, i) => ({
+      id: 'tab-' + k,
+      label: k === 'open' ? 'Abiertos (' + openList.length + ')' : 'Cerrados (' + D.closed.length + ')',
+      selected: s.tab === k ? 'true' : 'false', tab: s.tab === k ? 0 : -1,
+      pick: () => this.setState({ tab: k, cardMenu: null }),
+      key: (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const nk = tabKeys[(i + 1) % 2];
+        this.setState({ tab: nk, cardMenu: null }, () => this.focusId('tab-' + nk));
+      }
+    }));
+    const list = s.tab === 'open' ? openList : D.closed;
+    const cards = list.map((t) => this.card(t, !!(s.newTicket && t.id === s.newTicket.id)));
+
+    const catalog = D.catalog.map((c, i) => ({
+      name: c.name, desc: c.desc, icon: this.ic(c.icon), btnId: 'cat-' + i,
+      open: () => this.openChat('catalog', c, 'cat-' + i)
+    }));
+    const assets = D.assets.map((a) => ({ n: a.n, id: a.id, s: a.s, icon: this.ic(a.icon) }));
+
+    const isl = (key, label, icon, rows) => {
+      const h = this.islandHandlers(key);
+      const open = s.island === key;
+      return Object.assign({ key, label, icon: this.ic(icon), rows, cls: 'island' + (open ? ' is-open' : ''), btnId: 'isl-' + key, panelId: 'islp-' + key, expanded: open ? 'true' : 'false' }, h);
+    };
+    const row = (o) => Object.assign({ hasId: false, id: '', text: '', hasPill: false, pillCls: '', pillIcon: '', pillText: '', hasValue: false, value: '', hasChip: false, chip: '' }, o);
+    const islands = isChat ? [
+      isl('nav', 'Secciones', 'panel-left', rail.map((r) => row({ text: r.label }))),
+      isl('tiles', 'Resumen de hoy', 'gauge', tiles.map((t) => row({ text: t.label, hasValue: true, value: String(t.value) }))),
+      isl('tickets', 'Mis tickets', 'ticket', openList.map((t) => { const e = D.estado[t.estado]; return row({ hasId: true, id: t.id, text: t.t, hasPill: true, pillCls: 'pill tone-' + e.tone, pillIcon: this.ic(e.icon), pillText: e.u }); })),
+      isl('catalog', '¿Qué necesitas?', 'layout-grid', D.catalog.map((c) => row({ text: c.name }))),
+      isl('equipo', 'Mi equipo', 'laptop', D.assets.map((a) => row({ hasId: true, id: a.id, text: a.n, hasChip: true, chip: a.s })))
+    ] : [];
+
+    const miss = this.missing();
+    const req = miss.length === 0;
+    const s1 = s.turn >= 2 || req || s.sent;
+    const s2 = !!(f.impacto && f.urgencia);
+    const states = [
+      s1 ? 'done' : 'current',
+      s2 ? 'done' : s1 ? 'current' : 'upcoming',
+      f.file ? 'done' : (req || s.sent) ? 'skipped' : (s1 && s2) ? 'current' : 'upcoming',
+      s.sent ? 'done' : req ? 'current' : 'upcoming',
+      s.sent ? 'done' : 'upcoming'
+    ];
+    const iconOf = { done: 'circle-check', current: 'circle-dot', upcoming: 'circle', skipped: 'circle-dashed' };
+    const wordOf = { done: 'Completado', current: 'Paso actual', upcoming: 'Por venir', skipped: 'Omitido (opcional)' };
+    const formSteps = D.steps.map((label, k) => ({
+      num: k + 1, label,
+      cls: 'step is-' + states[k] + (states[k + 1] === 'current' ? ' is-before-current' : ''),
+      cur: states[k] === 'current' ? 'step' : undefined,
+      icon: this.ic(iconOf[states[k]]), word: wordOf[states[k]]
+    }));
+
+    const tag = (by, value) => ({ a: by === 'assistant' && !!String(value).trim(), t: !String(value || '').trim() });
+    const tags = {
+      resumen: tag(s.by.resumen, f.resumen),
+      descripcion: tag(s.by.descripcion, f.descripcion),
+      grupo: tag(s.by.grupo, f.grupo),
+      impacto: { a: false, t: !f.impacto },
+      urgencia: { a: false, t: !f.urgencia },
+      activo: { a: false, t: f.activos.length === 0 },
+      adjuntos: { a: false, t: !f.file }
+    };
+    const fieldCls = {
+      resumen: 'field ar-span' + (tags.resumen.a ? ' is-filling' : ''),
+      descripcion: 'field ar-span' + (tags.descripcion.a ? ' is-filling' : ''),
+      grupo: 'field ar-span' + (tags.grupo.a ? ' is-filling' : '')
+    };
+
+    const opts = (name, prefix) => {
+      const lst = D[name];
+      const fi = Math.max(0, lst.findIndex((o) => o.v === f[name]));
+      return lst.map((o, i) => ({
+        id: prefix + i, u: o.u, desc: o.desc, icon: this.ic(o.icon),
+        checked: f[name] === o.v ? 'true' : 'false', tab: i === fi ? 0 : -1,
+        pick: () => this.pickOpt(name, o.v),
+        key: (e) => {
+          const fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+          const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+          if (!fwd && !back) return;
+          e.preventDefault();
+          const j = (i + (fwd ? 1 : -1) + lst.length) % lst.length;
+          this.pickOpt(name, lst[j].v, prefix + j);
+        }
+      }));
+    };
+
+    const chips = D.assets.map((a) => ({
+      n: a.n, id: a.id, icon: this.ic(a.icon),
+      checked: f.activos.indexOf(a.id) >= 0 ? 'true' : 'false',
+      toggle: () => {
+        const cur2 = this.state.form.activos;
+        const next = cur2.indexOf(a.id) >= 0 ? cur2.filter((x) => x !== a.id) : cur2.concat([a.id]);
+        this.setState({ form: Object.assign({}, this.state.form, { activos: next }) });
+      }
+    }));
+
+    const names2 = { resumen: 'Resumen', descripcion: 'Descripción', impacto: 'Impacto', urgencia: 'Urgencia' };
+    const faltaParts = miss.map((k) => names2[k]);
+    if (!f.file) faltaParts.push('una captura (opcional)');
+    const sum = {
+      grupo: this.destino(),
+      falta: faltaParts.length ? this.joinEs(faltaParts) : 'Nada. Ya está lo necesario.',
+      perm: s.perm,
+      actions: !s.sent
+    };
+
+    const lastIdx = s.msgs.length - 1;
+    const msgs = s.msgs.map((m, idx) => {
+      const isAgent = m.who === 'agent';
+      return {
+        isText: m.kind === 'text', isSummary: m.kind === 'summary', isReview: m.kind === 'review',
+        isAgent, isUser: !isAgent,
+        cls: 'msg is-new' + (isAgent ? '' : ' msg--user'),
+        text: m.text || '',
+        titleId: 'msg-title-' + idx,
+        hasOpts: !!(m.opts && idx === lastIdx && !s.sent && !s.describing),
+        opts: (m.opts || []).map(([label, value]) => ({
+          label,
+          pick: () => {
+            if (m.optsKind === 'desde') this.answerDesde(label, value, false);
+            else if (value === 'si') this.describe();
+            else this.answerMensaje('No aparece nada', null, false);
+          }
+        })),
+        rows: this.rowsOf(m.rows || [])
+      };
+    });
+
+    const imp = D.impacto.find((o) => o.v === f.impacto);
+    const urg = D.urgencia.find((o) => o.v === f.urgencia);
+    const activosTxt = D.assets.filter((a) => f.activos.indexOf(a.id) >= 0).map((a) => a.n + ' (' + a.id + ')').join(', ');
+    const sentRows = [
+      ['user', 'Solicitante', 'Ana Ruiz'],
+      ['ticket', 'Resumen', f.resumen.trim()],
+      ['message-square-text', 'Descripción', f.descripcion.trim()],
+      ['users', 'Impacto', imp ? imp.u : ''],
+      ['signal-medium', 'Urgencia', urg ? urg.u : ''],
+      ['laptop', 'Activo relacionado', activosTxt || 'Ninguno (opcional)'],
+      ['paperclip', 'Adjuntos', f.file ? f.file.name : 'Ninguno (opcional)'],
+      ['user-check', 'Grupo asignado', s.handoff ? 'Por confirmar con TI' : (f.grupo.trim() || 'Por confirmar con TI')]
+    ].map(([icon, k, v]) => ({ icon: this.ic(icon), k, v }));
+    const rec = s.record;
+    const people = [];
+    if (rec) {
+      people.push({ icon: 'user-check', tone: '', text: 'Tú revisaste y enviaste la solicitud (Hoy ' + rec.at + ').' });
+      if (rec.handoff) people.push({ icon: 'headset', tone: '', text: 'Pediste pasar con TI. Una persona de TI verá tu caso.' });
+      if (rec.perm) people.push({ icon: 'triangle-alert', tone: 'tone-warning', text: 'Falta la autorización de tu jefe o encargado. Quedó anotado.' });
+    }
+
+    return {
+      yes: true,
+      theme: cur, themes,
+      protoExpanded: s.protoOpen ? 'true' : 'false',
+      protoHidden: !s.protoOpen,
+      toggleProto: () => this.setState({ protoOpen: !this.state.protoOpen }),
+
+      appCls: 'app' + (isChat ? ' is-chat' : ''),
+      isShell: !isChat, isChat,
+      rail,
+      profileExpanded: s.profileOpen ? 'true' : 'false',
+      profileHidden: !s.profileOpen,
+      toggleProfile: () => {
+        const next = !this.state.profileOpen;
+        this.setState({ profileOpen: next }, () => { if (next) this.focusId('mi-logout'); });
+      },
+      profileKey: (e) => { if (e.key === 'Escape' && this.state.profileOpen) { e.preventDefault(); this.setState({ profileOpen: false }, () => this.focusId('profile-btn')); } },
+      profileBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget) && this.state.profileOpen) this.setState({ profileOpen: false }); },
+
+      openNew: () => this.openChat('new', null, 'btn-new'),
+      openNewTv: () => this.openChat('new', null, 'btn-new-tv'),
+      openNewEq: () => this.openChat('new', null, 'btn-new-eq'),
+      isInicio: !isChat && s.view === 'inicio',
+      isTickets: !isChat && s.view === 'tickets',
+      isDetail: !isChat && s.view === 'detail' && !!detailT,
+      isCatalog: !isChat && s.view === 'catalogo',
+      isEquipo: !isChat && s.view === 'equipo',
+      goTickets: () => this.goView('tickets'),
+      goCatalog: () => this.goView('catalogo'),
+      goEquipo: () => this.goView('equipo'),
+      tvQuery: s.tvQuery,
+      onTvQuery: (e) => this.setState({ tvQuery: e.target.value }),
+      tvChips, tvTabs, tvRows,
+      tvAnyFilter: s.tvFilters.length > 0 || !!s.tvQuery.trim(),
+      tvClear: () => this.setState({ tvFilters: [], tvQuery: '' }, () => this.focusId('tv-search')),
+      tvHas: tvRows.length > 0, tvEmpty: tvRows.length === 0,
+      tvCount: 'Mostrando ' + tvRows.length + ' de ' + tvBase.length + ' · Datos de ejemplo',
+      tvTabLabelledBy: 'tvt-' + s.tvTab,
+      d, catalogPage, equipoPage,
+      shellNote: s.shellNote,
+      tiles, tabs, cards, catalog, assets,
+      totalTickets: openList.length + D.closed.length,
+      tabLabelledBy: 'tab-' + s.tab,
+
+      islands,
+      chatMainCls: 'chat-main obscurable' + (s.island ? ' is-obscured' : ''),
+      volver: () => this.closeChat(false),
+      handoff: () => this.handoff(),
+      handoffDisabled: (s.handoff || s.sent) ? 'true' : 'false',
+      handoffTip: s.sent ? 'Ya enviaste tu solicitud' : s.handoff ? 'Ya pediste pasar con TI' : undefined,
+      msgs, sum,
+      later: () => this.closeChat(true),
+      review: () => this.review(),
+      showComposer: !s.sent,
+      compose: (e) => this.compose(e),
+      input: s.input,
+      onInput: (e) => this.setState({ input: e.target.value }),
+      placeholder: s.describing ? 'Escríbelo como lo ves' : 'Escribe tu respuesta',
+
+      notSent: !s.sent, sent: s.sent,
+      noSubmit: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+      formSteps, tags, fieldCls, form: f,
+      onResumen: (e) => this.setField('resumen', e.target.value),
+      onDesc: (e) => this.setField('descripcion', e.target.value),
+      onGrupo: (e) => this.setField('grupo', e.target.value),
+      impacto: opts('impacto', 'imp-'),
+      urgencia: opts('urgencia', 'urg-'),
+      chips,
+      uploadCls: 'upload' + (s.dragging ? ' is-over' : ''),
+      dragOver: (e) => { e.preventDefault(); if (!this.state.dragging) this.setState({ dragging: true }); },
+      dragLeave: () => { if (this.state.dragging) this.setState({ dragging: false }); },
+      drop: (e) => { e.preventDefault(); this.setState({ dragging: false }); const fl = e.dataTransfer && e.dataTransfer.files; this.handleFile(fl && fl[0]); },
+      pickFile: () => { const el = document.getElementById('f-file'); if (el) el.click(); },
+      onFile: (e) => { const fl = e.target.files; this.handleFile(fl && fl[0]); e.target.value = ''; },
+      hasFileError: !!s.fileError, fileError: s.fileError,
+      hasFile: !!f.file, fileName: f.file ? f.file.name : '',
+      removeFile: () => this.setState({ form: Object.assign({}, this.state.form, { file: null }) }, () => this.focusId('btn-pick')),
+      atras: () => this.focusId('chat-input'),
+      sendBlocked: !req,
+      sendDisabled: req ? 'false' : 'true',
+      sendDesc: req ? undefined : 'send-reason',
+      send: () => this.sendRequest(),
+
+      sentRows,
+      recordResumen: rec ? rec.resumen : '',
+      recordChecks: rec ? this.rowsOf(rec.checks) : [],
+      recordPeople: this.rowsOf(people),
+      toTickets: () => this.toTickets()
+    };
+  }
+}
+</script>
+</body>
+</html>

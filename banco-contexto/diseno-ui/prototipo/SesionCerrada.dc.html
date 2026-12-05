@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Ariadna · Sesión cerrada</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/ticketguia/handoff/ticketguia-tokens.css">
+<link rel="stylesheet" href="ds/ticketguia/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Figtree";src:url("/_blob/a42122dc64ebe51994adb1c8b5a647b6") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url("/_blob/7d1f536df60831fb886c7f3bf1cf3e25") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"LT Remark";src:url("/_blob/39f27c7836dfe7c610e674c94b1bf563") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+body{margin:0}
+.ar-root{min-height:var(--size-viewport);background:var(--color-canvas);color:var(--color-ink);font-family:var(--text-body-family);font-size:var(--text-body-size);line-height:var(--text-body-line)}
+.ar-sprite{position:absolute;width:0;height:0;overflow:hidden}
+a.btn{text-decoration:none}
+a.btn-primary,a.btn-primary:hover{color:var(--color-on-accent)}
+.ar-state-icon{color:var(--status-success-text)}
+.ar-brand{display:flex;align-items:center;gap:var(--space-2)}
+</style>
+</helmet>
+<div class="ar-root" data-theme="{{theme}}">
+<svg class="ar-sprite" aria-hidden="true" focusable="false">
+<symbol id="ar-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></symbol>
+<symbol id="ar-log-in" viewBox="0 0 24 24"><path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path></symbol>
+</svg>
+<div class="state-page">
+<main class="state-card" aria-labelledby="view-title">
+<span class="wordmark">Ariadna</span>
+<svg class="icon icon-24 ar-state-icon" aria-hidden="true" focusable="false"><use href="#ar-circle-check"></use></svg>
+<h1 class="t-title" id="view-title">Cerraste sesión</h1>
+<p>Para volver, inicia sesión de nuevo. Si usas una computadora compartida, cierra también el navegador.</p>
+<a class="btn btn-primary" href="Acceso.dc.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#ar-log-in"></use></svg>Volver a entrar</a>
+<p class="t-meta">Prototipo académico. Datos de ejemplo.</p>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["grayscale","azul","verde"],"default":"azul"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { theme: this.props.theme || 'azul' }; }
+}
+</script>
+</body>
+</html>
