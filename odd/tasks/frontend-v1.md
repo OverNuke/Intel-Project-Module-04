@@ -1,0 +1,153 @@
+# frontend-v1
+**Estado:** en curso (etapa 1 de 9 cerrada; falta el OK de Keff para seguir) · **Fecha:** 2026-12-06
+Objetivo: construir el frontend web de Ariadna (aprobación de la mesa y estados del chat) a partir de los tableros del canvas, con datos simulados. Rama: `odd/frontend-v1` (parte de `main`, sin commits ajenos) · Marco: ODD · Entrega: `ask-on-risk`, sin push · Ejecutor de pruebas: ninguno todavía; el encargo pide Playwright y axe-core (se instalan en T2).
+Relacionado: `odd/tasks/frontend-prototipo.md` (especificación previa; ver L3). Los documentos del frontend viven en `frontend/docs/` (ver L2).
+
+## Specs
+Las citas son literales del encargo (L1). El número entre paréntesis es la sección del encargo. Lo que no tiene cita va marcado «supuesto».
+
+- **S1 Alcance (§1).** «Construye el frontend web de Ariadna ("Tu guía para solicitudes de TI"), el compañero de mesa de ayuda de TI sobre BMC Remedy, a partir de las pantallas diseñadas en el canvas.» · «No inventes pantallas, textos ni colores. Si algo no está en el canvas, déjalo anotado en docs/preguntas-abiertas.md y sigue con lo demás.»
+- **S2 Inventario primero (§2).** «Primer paso obligatorio: lee todos los tableros y el índice, y escribe docs/inventario.md con una fila por pantalla (archivo, ruta propuesta, estados, componentes que usa). No programes antes de terminar el inventario.»
+- **S3 Stack (§3).** «Vite + TypeScript, sin librería de UI. CSS plano con los tokens del sistema, sin Tailwind.» · «Pruebas: Playwright para flujos y axe-core para accesibilidad.» · «Iconos: Lucide en contorno, como sprite SVG en línea (<use href="#i-nombre">).» · «Capa de datos con interfaces TypeScript y un cliente simulado (fixtures/) detrás de una interfaz Api. Cuando exista Spring Boot, solo cambia la implementación.»
+- **S4 Pantallas y rutas (§4).** `/mesa/solicitudes` (A1), `/mesa/solicitudes/:id` (A2, ventana modal sobre la lista, con la confirmación de rechazo dentro de la misma ventana), `/mesa/solicitudes/:id/resultado` (A3, cuatro estados: «Aprobada, Rechazada, Llegó tarde, Ya decidida»), `/chat/:hilo` («17 situaciones» más «dos compactas»), A2-Usuario («el usuario pulsa el texto "Abrir borrador" y ve la misma ventana del borrador, solo lectura, con "Esperando a la mesa de TI" y un único botón "Cerrar"»), B-Composer («6 estados», claro y oscuro) y B-ProcesandoOscuro.
+- **S5 Componentes (§5).** «Cada componente: un módulo, sus estados documentados y una prueba de accesibilidad. Usa las clases de bundle.css tal cual; no dupliques estilos del sistema.»
+- **S6 Sistema de diseño (§6).** «Solo tokens: --space-*, --radius-*, --color-*, --status-*, --size-*. Cero colores, tamaños o sombras escritos a mano.» · «Diseño plano: --shadow-e1 solo en superposiciones (modal, tooltip, menú). El campo de mensaje no lleva sombra.» · «Todo objetivo interactivo mide al menos 44 px (--size-control). Texto mínimo 14 px.» · «Un solo botón primario por vista. Una sola tarjeta invertida por vista.» · «El estado nunca va solo en color: siempre icono + texto.» · «Un control deshabilitado usa aria-disabled="true" y muestra el motivo en un tooltip visible.» · «Evita ventanas modales anidadas: la confirmación de rechazo va dentro de la misma ventana.» · «Tema claro por defecto (data-theme="azul"). El oscuro se implementa con oscuro.css, pero déjalo detrás de un interruptor y márcalo como pendiente de aprobación.»
+- **S7 Reglas de la mesa (§7).** «La lista se ordena por quién vence antes.» · «Regla de color del SLA: error si queda menos de 1 h o ya venció; advertencia si queda menos de 4 h; neutro en el resto.» · «Aprobar y Rechazar son las únicas decisiones. No hay campo de motivo de rechazo. Cerrar la ventana no decide nada.» · «¿Rechazar esta solicitud?» con «Volver al borrador» y «Rechazar solicitud». · «Tu decisión llegó tarde» · «Esta solicitud ya tiene una decisión» · «Nadie decide dos veces.» · «No muestres indicador de "otra persona está viendo esto".» · «El folio nace solo al aprobar (formato ALFA-TI-2026-000123). Mientras está en revisión se muestra "Referencia provisional" (PROV-0039).»
+- **S8 Reglas del chat (§7).** «Copia los textos de cada situación literalmente desde los tableros. No los reescribas.» · «Emergencia y escalamiento usan un aviso fijo (sticky), role="alert", que el usuario no puede ocultar. La emergencia muestra siempre el 911 y la extensión 5100.» · «Los mensajes de Ariadna tienen un máximo de 80 palabras y una sola pregunta.» · «Una pastilla de opción, al pulsarla, se envía igual que un mensaje escrito.» · «No existe el estado "Reasignada a otra área".» · «Cuando el hilo está cerrado, el campo queda deshabilitado y dice "Esta solicitud está cerrada."»
+- **S9 Campo de mensaje (§7).** «Enter envía; Mayús + Enter agrega una línea. No se muestra pista de teclado.» · «El botón de enviar está deshabilitado (con motivo) si el campo está vacío. Mientras Ariadna trabaja pasa a "Detener" (Esc).» · «"Adjuntar captura": PNG o JPG, hasta 5 MB.» · «"Ocultar chat" / "Mostrar chat": pliega el hilo para ver solo el formulario. Este comportamiento es una suposición: confírmalo antes de implementarlo a fondo.» · «A ≤767 px las pastillas pasan a solo icono con tooltip.»
+- **S10 Accesibilidad (§8).** «WCAG 2.2 AA como mínimo.» · «La ventana modal atrapa el foco, cierra con Esc sin decidir, devuelve el foco al elemento que la abrió y marca el fondo como inerte.» · «Debe funcionar con zoom del navegador hasta 400 % y a 1920 px con zoom de 175 %: sin scroll horizontal, sin texto cortado, con el layout responsivo del sistema.» · «Contraste: texto 4.5:1, bordes de control y foco 3:1, en claro y en oscuro.»
+- **S11 Datos y contrato (§9).** «Define en src/domain/ los tipos: Solicitud, Borrador (con marcas), Decisión, Hilo, Mensaje, EstadoDeHilo, Resultado.» · «Escribe docs/api-contract.md con los endpoints que el frontend necesita (...). El backend probable es Spring Boot; no lo implementes ni asumas su forma, solo documenta lo que el frontend espera.» · «El chip "Datos de ejemplo" es solo del diseño: no va en producción.»
+- **S12 Aceptación (§11).** «Cada pantalla y estado del canvas existe y coincide con su tablero en 1440, 1100, 1024 y 390 px.» · «No queda ningún valor de estilo fuera de los tokens (verifícalo con una búsqueda automática).» · «axe-core sin violaciones graves; el recorrido completo de A y de B se puede hacer solo con teclado.» · «Los textos del chat coinciden carácter por carácter con los tableros.»
+- **S13 Prohibido (§12).** «No agregues campos, estados, pantallas ni textos que no estén en el canvas.» · «No añadas campo de motivo de rechazo, indicador de presencia ni estado "Reasignada".» · «No edites ds/ticketguia/. Si falta algo, anótalo.» · «No ocultes el aviso de emergencia ni el de escalamiento.»
+- **S14 Reglas del repo (CLAUDE.md, no del encargo).** El modelo propone, nunca asigna prioridad ni modo de registro (BR-3, BR-5); sin aprobación no hay folio (BR-11, D-03); solo datos sintéticos (BR-12); el texto del usuario no va a `localStorage` ni a trazas (frontend-prototipo S9). Prueba que falla primero. Sin dependencias fuera de las que autoriza la tarea.
+
+## Tareas
+Ruta de todas: inline (cadena dependiente, sin razón de escritor delegado). Tamaño: grande (no se reanuda desde `git diff` y depende de tableros que faltan). Regla del repo: una etapa a la vez; al cerrar cada una se detiene y se espera el OK de Keff.
+
+- [x] T1 · S1, S2 · Etapa 1: inventario (`frontend/docs/inventario.md`) y primeras preguntas abiertas (`frontend/docs/preguntas-abiertas.md`). Evidencia: commit `docs(frontend): inventario de tableros y preguntas abiertas` en esta rama. **Parcial por falta de entrada:** los 21 tableros del bundle son todos de la página B; faltan los de la Mesa (A) y `canvas.json`.
+- [ ] T2 · S3, S6, S10 · Etapa 2: proyecto base (`frontend/`), tokens, fuentes, sprite de iconos (reconstruido, ver Q-07), utilidades de accesibilidad. Pide autorización explícita de dependencias.
+- [ ] T3 · S5 · Etapa 3: componentes del punto 5, cada uno con su prueba.
+- [ ] T4 · S4, S7 · Etapa 4: A1, A2 (con rechazo) y A3. **Bloqueada:** no hay tableros A.
+- [ ] T5 · S8, S9 · Etapa 5: chat, 17 situaciones como máquina de estados del hilo. **Bloqueada para la fixture de aprobada:** Q-02 (folio con prioridad Crítica).
+- [ ] T6 · S4 · Etapa 6: vista del usuario del borrador («Abrir borrador»). **Bloqueada:** ningún tablero trae ese disparador.
+- [ ] T7 · S6 · Etapa 7: tema oscuro tras el interruptor.
+- [ ] T8 · S12 · Etapa 8: Playwright, axe-core, capturas comparadas.
+- [ ] T9 · S1 · Etapa 9: `preguntas-abiertas.md` completo.
+
+## Log
+- **L1 (2026-12-06, Keff, encargo original, literal; el pegado venía con la referencia `@banco-contexto/artefactos/frontend-v1.html`):**
+
+````text
+Pega este documento completo como primer mensaje en Claude Code, con el repo abierto y los archivos del canvas exportados dentro de design/canvas/.
+1. Rol y objetivo
+Actúa como ingeniero frontend sénior, especializado en sistemas escalables y accesibles. Construye el frontend web de Ariadna ("Tu guía para solicitudes de TI"), el compañero de mesa de ayuda de TI sobre BMC Remedy, a partir de las pantallas diseñadas en el canvas. El resultado debe verse y comportarse como el diseño, usar solo los tokens del sistema de diseño TicketGuía AI v1.5.2 y funcionar con datos simulados hasta que exista el backend.
+No inventes pantallas, textos ni colores. Si algo no está en el canvas, déjalo anotado en docs/preguntas-abiertas.md y sigue con lo demás.
+2. Entradas
+• design/canvas/*.dc.html: un archivo por pantalla (artboard). Cada uno envuelve su contenido en <x-dc>, <helmet> y un script data-props: ignora ese envoltorio y extrae el marcado interno y los estilos de <helmet>.
+• design/canvas/canvas.json: lista de pantallas, páginas y notas. Úsalo como índice.
+• design/canvas/ds/ticketguia/: tokens.css, components/bundle.css y las fuentes (Figtree, IBM Plex Mono, LT Remark). Es la fuente de verdad del estilo. No lo edites.
+• design/canvas/ds/ticketguia-ext/oscuro.css: extensión propuesta de tema oscuro, aún sin aprobar. Se activa con data-mode="oscuro" junto a data-theme="azul".
+• Repo del sistema de diseño: OverNuke/Intel-GenAI, rama Design-system-M02-project (DESIGN.md, tokens, tablero vivo). Si lo tienes disponible, léelo antes de empezar.
+Primer paso obligatorio: lee todos los tableros y el índice, y escribe docs/inventario.md con una fila por pantalla (archivo, ruta propuesta, estados, componentes que usa). No programes antes de terminar el inventario.
+3. Stack (cámbialo aquí si prefieres otro)
+• Vite + TypeScript, sin librería de UI. CSS plano con los tokens del sistema, sin Tailwind.
+• Componentes como módulos pequeños que devuelven HTML (o Web Components), con el marcado de los tableros como punto de partida.
+• Enrutado en el cliente, un módulo por pantalla.
+• Capa de datos con interfaces TypeScript y un cliente simulado (fixtures/) detrás de una interfaz Api. Cuando exista Spring Boot, solo cambia la implementación.
+• Pruebas: Playwright para flujos y axe-core para accesibilidad.
+• Iconos: Lucide en contorno, como sprite SVG en línea (<use href="#i-nombre">). Los iconos que no estaban en el sprite del sistema (arrow-up, paperclip, eye, eye-off, square, circle-x, check, chevron-right, rotate-cw, info, file-text, tag, calendar-clock) necesitan aprobación del equipo del sistema: márcalos en el inventario.
+4. Pantallas y rutas
+Mesa de TI (página "Aprobación de la mesa")
+• /mesa/solicitudes: A1 Lista "Solicitudes por aprobar" (Main). Estados: con datos, vacía, cargando, error al cargar, ancho medio (1024) y compacta (≤767, tarjetas en vez de tabla).
+• /mesa/solicitudes/:id: A2 Detalle del borrador, como ventana modal sobre la lista (A2-Detalle, A2-Compacto). Enlazable por URL. Incluye la confirmación de rechazo dentro de la misma ventana (A2-Rechazar).
+• /mesa/solicitudes/:id/resultado: A3 Resultado de la decisión (A3-Resultados). Cuatro estados: Aprobada, Rechazada, Llegó tarde, Ya decidida.
+Usuario (página "Estados del chat tras enviar")
+• /chat/:hilo: el chat y todos sus estados tras enviar. Son 17 situaciones (B-Procesando, B-Seguimiento, B-EnRevision, B-Aprobada, B-Rechazada, B-Sin24h, B-Emergencia, B-Escalamiento, B-Critica, B-Agotadas, B-Persona, B-Confidencial, B-FallaModelo, B-AreaDistinta, B-FueraAlcance, B-Bloqueado, B-HiloCerrado) más dos compactas (B-EmergenciaCompacto, B-AprobadaCompacto).
+• Borrador en el chat, vista del usuario (A2-Usuario): el usuario pulsa el texto "Abrir borrador" y ve la misma ventana del borrador, solo lectura, con "Esperando a la mesa de TI" y un único botón "Cerrar".
+• B-Composer: especificación del campo de mensaje, claro y oscuro, con 6 estados.
+• B-ProcesandoOscuro: ejemplo de pantalla completa en tema oscuro.
+5. Componentes a extraer (una sola vez, reutilizados)
+Botón (primary, secondary, ghost, icon-btn), pastilla de estado con tono, SLA, chip, etiqueta del asistente, tarjeta, tabla ordenable, fila de datos (rail-rows), campo con etiqueta, mensaje de chat (usuario y Ariadna), tarjeta de estado (Referencia provisional / Folio), aviso fijo (emergencia y escalamiento), opciones de respuesta (pastillas), campo de mensaje (composer), banda de tareas, ventana modal, estado vacío, alerta, tooltip, marcas de datos enmascarados.
+Cada componente: un módulo, sus estados documentados y una prueba de accesibilidad. Usa las clases de bundle.css tal cual; no dupliques estilos del sistema.
+6. Reglas del sistema de diseño (innegociables)
+• Solo tokens: --space-*, --radius-*, --color-*, --status-*, --size-*. Cero colores, tamaños o sombras escritos a mano. Se exceptúan 0, %, fr, multiplicadores sin unidad y los breakpoints dentro de @media (1440, 1100, 767, escritos literales).
+• Diseño plano: --shadow-e1 solo en superposiciones (modal, tooltip, menú). El campo de mensaje no lleva sombra.
+• Todo objetivo interactivo mide al menos 44 px (--size-control). Texto mínimo 14 px.
+• Un solo botón primario por vista. Una sola tarjeta invertida por vista.
+• El estado nunca va solo en color: siempre icono + texto.
+• Un control deshabilitado usa aria-disabled="true" y muestra el motivo en un tooltip visible.
+• Evita ventanas modales anidadas: la confirmación de rechazo va dentro de la misma ventana.
+• Tema claro por defecto (data-theme="azul"). El oscuro se implementa con oscuro.css, pero déjalo detrás de un interruptor y márcalo como pendiente de aprobación.
+7. Reglas de producto
+Mesa (A)
+• La lista se ordena por quién vence antes. Columnas: Referencia, Resumen, Categoría (se oculta a ≤1100), Prioridad (ordenable), Vence en.
+• Regla de color del SLA: error si queda menos de 1 h o ya venció; advertencia si queda menos de 4 h; neutro en el resto.
+• Aprobar y Rechazar son las únicas decisiones. No hay campo de motivo de rechazo. Cerrar la ventana no decide nada.
+• Al rechazar aparece, dentro de la ventana, "¿Rechazar esta solicitud?" con "Volver al borrador" y "Rechazar solicitud".
+• Si el plazo de 24 h venció antes de decidir, el resultado es "Tu decisión llegó tarde". Si otra persona ya decidió, "Esta solicitud ya tiene una decisión", con quién y cuándo. Nadie decide dos veces.
+• Los datos personales aparecen como marcas (chips): [NOMBRE], [CORREO], [TEL], [EXT], [EMPLEADO], [RFC], [CURP], [NSS], [CLABE], [TARJETA], [CLAVE]. El borrador nunca lleva los datos reales. Las etiquetas legibles de cada marca son una inferencia mía: confírmalas.
+• No muestres indicador de "otra persona está viendo esto".
+• El folio nace solo al aprobar (formato ALFA-TI-2026-000123). Mientras está en revisión se muestra "Referencia provisional" (PROV-0039).
+Chat (B)
+• Copia los textos de cada situación literalmente desde los tableros. No los reescribas.
+• Emergencia y escalamiento usan un aviso fijo (sticky), role="alert", que el usuario no puede ocultar. La emergencia muestra siempre el 911 y la extensión 5100.
+• Los mensajes de Ariadna tienen un máximo de 80 palabras y una sola pregunta.
+• Una pastilla de opción, al pulsarla, se envía igual que un mensaje escrito.
+• No existe el estado "Reasignada a otra área".
+• Cuando el hilo está cerrado, el campo queda deshabilitado y dice "Esta solicitud está cerrada."
+Campo de mensaje
+• Enter envía; Mayús + Enter agrega una línea. No se muestra pista de teclado.
+• El botón de enviar está deshabilitado (con motivo) si el campo está vacío. Mientras Ariadna trabaja pasa a "Detener" (Esc).
+• "Adjuntar captura": PNG o JPG, hasta 5 MB. La captura aparece como chip con botón para quitarla.
+• "Ocultar chat" / "Mostrar chat": pliega el hilo para ver solo el formulario. Este comportamiento es una suposición: confírmalo antes de implementarlo a fondo.
+• Debajo de la tarjeta va la banda de tareas plegable ("Evaluando el riesgo…" → "Listo") con un <output aria-live="polite">.
+• A ≤767 px las pastillas pasan a solo icono con tooltip.
+8. Accesibilidad y zoom
+• WCAG 2.2 AA como mínimo. Navegación completa con teclado, foco visible (--border-focus), orden de tabulación lógico.
+• La ventana modal atrapa el foco, cierra con Esc sin decidir, devuelve el foco al elemento que la abrió y marca el fondo como inerte.
+• Debe funcionar con zoom del navegador hasta 400 % y a 1920 px con zoom de 175 %: sin scroll horizontal, sin texto cortado, con el layout responsivo del sistema. El prototipo anterior se rompía con zoom y el nuevo no puede.
+• Respeta prefers-reduced-motion (solo desvanecer) y los tokens de duración.
+• Los anuncios importantes van por regiones aria-live; las alertas de emergencia por role="alert".
+• Contraste: texto 4.5:1, bordes de control y foco 3:1, en claro y en oscuro.
+9. Datos y contrato con el backend
+• Define en src/domain/ los tipos: Solicitud, Borrador (con marcas), Decisión, Hilo, Mensaje, EstadoDeHilo, Resultado.
+• Escribe docs/api-contract.md con los endpoints que el frontend necesita (listar por aprobar, leer borrador, aprobar, rechazar, leer hilo, enviar mensaje, detener, adjuntar). El backend probable es Spring Boot; no lo implementes ni asumas su forma, solo documenta lo que el frontend espera.
+• fixtures/ con los datos de ejemplo del canvas (PROV-0039, ALFA-TI-2026-000123, categorías, prioridades, tiempos de SLA). El chip "Datos de ejemplo" es solo del diseño: no va en producción.
+10. Orden de trabajo y entregables
+1.  docs/inventario.md (paso 2).
+2.  Proyecto base, tokens, fuentes, sprite de iconos, utilidades de accesibilidad.
+3.  Componentes del punto 5, cada uno con su prueba.
+4.  A1 con todos sus estados, luego A2 (con rechazo) y A3.
+5.  Chat: mensajes, tarjetas de estado, avisos, campo de mensaje, y las 17 situaciones como estados de una máquina de estados del hilo.
+6.  Vista del usuario del borrador ("Abrir borrador").
+7.  Tema oscuro tras el interruptor.
+8.  Pruebas de flujo (Playwright), axe-core en cada pantalla, capturas comparadas con los tableros.
+9.  docs/preguntas-abiertas.md con todo lo inferido.
+Trabaja por etapas y haz commits pequeños con mensajes claros. Después de cada pantalla compara la captura con su tablero y corrige las diferencias antes de seguir.
+11. Criterios de aceptación
+• Cada pantalla y estado del canvas existe y coincide con su tablero en 1440, 1100, 1024 y 390 px.
+• No queda ningún valor de estilo fuera de los tokens (verifícalo con una búsqueda automática).
+• axe-core sin violaciones graves; el recorrido completo de A y de B se puede hacer solo con teclado.
+• Zoom al 400 % sin pérdida de contenido ni de función.
+• Los textos del chat coinciden carácter por carácter con los tableros.
+• Todo lo supuesto está en docs/preguntas-abiertas.md.
+12. Lo que no debes hacer
+• No agregues campos, estados, pantallas ni textos que no estén en el canvas.
+• No añadas campo de motivo de rechazo, indicador de presencia ni estado "Reasignada".
+• No uses sombras, colores o tamaños propios.
+• No edites ds/ticketguia/. Si falta algo, anótalo.
+• No ocultes el aviso de emergencia ni el de escalamiento.
+````
+
+- **L2 (2026-12-06, Claude): hallazgos de la exploración (etapa 1).**
+  - **Entrada real:** `design/canvas/` no existe. Lo que hay es `banco-contexto/artefactos/frontend-v1.html` (2,7 MB, SHA-256 `eaeb30a3f683bbd082b2dc158217d17edc63ef481adaaee75516ab2a7bb2b891`, sin versionar), un bundle exportado que lleva 21 páginas comprimidas; cada una trae un tablero. Se desempaquetó en el scratchpad, sin ejecutar su código.
+  - **Los 21 tableros son todos de la página B (chat).** No hay ninguno de la Mesa (A1, A2-Detalle, A2-Compacto, A2-Rechazar, A3-Resultados) ni A2-Usuario, aunque el título del bundle dice «Aprobación de la mesa y estados del chat». Tampoco hay `canvas.json`. Se inventarió lo que existe y las filas A se marcaron «sin tablero» (S1: «déjalo anotado ... y sigue con lo demás»).
+  - **Ubicación de los documentos:** el encargo dice `docs/`; el repo (ADR-0002, regla 4) reserva `frontend/` para el frontend y deja la documentación general en la raíz. Se usó `frontend/docs/` (supuesto: `docs/` del encargo es relativo al proyecto frontend). Si Keff prefiere otra ruta, se mueve.
+  - **Dependencias:** el encargo nombra Vite, TypeScript, Playwright y axe-core. Se toma como autorización para esas cuatro (supuesto). Cualquier otra se pregunta, como pide `CLAUDE.md`.
+  - **Commits:** el encargo pide «commits pequeños». Se toma como el pedido de commits que exige `CLAUDE.md`, en esta rama y sin push. Sin líneas de coautoría (regla global de Keff).
+  - **No se consultó** `OverNuke/Intel-GenAI`: es un repositorio remoto y no se autorizó la lectura. Se usó la copia local `banco-contexto/diseno-ui/ticketguia/` (v1.5.2). Se comprobó que los tokens y `bundle.css` embebidos en las 21 páginas son idénticos (normalizando espacios) a `tokens.css` y `components/bundle.css` de esa copia.
+- **L3 (2026-12-06, Claude): relación con `odd/tasks/frontend-prototipo.md`.** Este encargo resuelve su D1 («datos de ejemplo», sin conexión al backend) y su D2 (stack Vite + TypeScript, Playwright, axe-core). Cubre la parte S13 de ese documento (A: aprobación de la mesa; B: estados del chat). **No cubre** el shell del Usuario (Inicio, Mis tickets, Detalle, ¿Qué necesitas?, Mi equipo), Landing ni Acceso (sus T3 y T5): siguen abiertos allí. Ese documento recibe una entrada L4 que remite a este.
+- **L4 (2026-12-06, Claude): marco ODD, no SDD.** Esto es ODD porque el cliente es simulado, igual que S13 de `frontend-prototipo` («Diseñarlas es ODD; conectarlas ... sigue siendo SDD»). `api-contract.md` solo describe lo que el frontend espera; si empieza a definir semántica de aprobación, vencimiento o folio, eso pasa a SDD. La fixture que simula «nadie decide dos veces» y el vencimiento de 24 h es un doble de prueba del frontend, no una implementación de BR-11 ni de FR-25.
+- **L5 (2026-12-06, Claude): diferencia con el protocolo de la herramienta.** Este documento sigue el orden de gentle-ai (cabecera, Specs, Tareas, Log al final) y no el de `odd/PLANTILLA.md` (Objetivo, Requisitos, Pasos, Cómo se comprueba, Decisiones, Evidencia), igual que `frontend-prototipo`. Manda la herramienta (`CLAUDE.md`). Las secciones de la plantilla que no caben aquí: «cómo se comprueba» está en S12 y la evidencia irá en cada tarea.
+- **Riesgo (etapa 1):** `Risk: none` (solo documentos). Etapas posteriores: dependencias (ítem 5) en T2; contrato `api-contract.md` (ítem 3) si se publica como contrato consumido por otro equipo.
+- **Siguiente paso:** esperar a Keff. Una pregunta pendiente: exportar la página A del canvas y `canvas.json`. El resto está como avisos en `frontend/docs/preguntas-abiertas.md`.
