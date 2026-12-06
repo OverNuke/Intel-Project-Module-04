@@ -1,0 +1,20 @@
+{
+  "name": "ariadna-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Frontend web de Ariadna: aprobación de la mesa y estados del chat (datos simulados).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "axe-core": "^4.14.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
