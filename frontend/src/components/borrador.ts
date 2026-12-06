@@ -33,8 +33,9 @@ export function cuerpoBorrador(b: Borrador, rotuloPrioridad: "Prioridad" | "Prio
   );
   const descripcion = html`${b.descripcion.map(
     (c) => html`<div class="kv"><span class="t-label">${c.etiqueta}</span><span>${c.valor ? fragmentos(c.valor) : NO_INDICADO}</span></div>`,
-  )}<p class="note sin-margen">${icono("eye-off", "16")}Los datos personales aparecen como marcas: [NOMBRE], [TEL], [EXT]… El borrador nunca los lleva.</p>`;
+  )}`;
+  const nota = html`<p class="note sin-margen">${icono("eye-off", "16")}Los datos personales aparecen como marcas: [NOMBRE], [TEL], [EXT]… El borrador nunca los lleva.</p>`;
   return html`${datos}${campoLectura({ id: "campo-resumen", etiqueta: "Resumen", valor: b.resumen, delAsistente: true })}${grupoLectura({
-    id: "campo-descripcion", etiqueta: "Descripción", delAsistente: true, contenido: descripcion,
+    id: "campo-descripcion", etiqueta: "Descripción", delAsistente: true, contenido: descripcion, nota,
   })}`;
 }

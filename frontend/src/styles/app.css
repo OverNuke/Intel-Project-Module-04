@@ -48,7 +48,7 @@ html.sin-desplazamiento { overflow: hidden; }
   .vista-tarjetas { display: grid; }
 }
 .tarjeta-borrador { padding: var(--space-4); display: grid; gap: var(--space-3); list-style: none; }
-.tarjeta-borrador .enlace-resumen { white-space: normal; text-overflow: clip; min-height: var(--size-control); font-weight: var(--text-body-strong-weight); }
+.tarjeta-borrador .enlace-resumen { overflow: visible; white-space: normal; text-overflow: clip; min-height: var(--size-control); font-weight: var(--text-label-weight); }
 .alerta { background: var(--tint); color: var(--ink); }
 .alerta--con-accion { align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .alerta__contenido { display: flex; align-items: flex-start; gap: var(--space-2); }
@@ -84,7 +84,7 @@ html.sin-desplazamiento { overflow: hidden; }
   display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between;
   padding: var(--space-4) var(--space-6) var(--space-6); border-top: var(--border-hairline) solid var(--color-hairline);
 }
-.ventana__pie--confirmacion { display: grid; }
+.ventana__pie--confirmacion { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: stretch; }
 .ventana__nota { flex: 1 1 var(--size-card-min); }
 .ventana__acciones { gap: var(--space-3); }
 .ventana__acciones--fin { justify-content: flex-end; }
@@ -107,7 +107,8 @@ html.sin-desplazamiento { overflow: hidden; }
 .resultado__datos { margin: 0; width: 100%; }
 
 /* ---------- Chat (B) ---------- */
-.chat { width: 100%; max-width: var(--size-chat-max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-5); }
+.columna-chat { width: 100%; max-width: var(--size-chat-max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-5); }
+.columna-chat > :empty { display: none; }
 .hilo { display: grid; align-content: start; gap: var(--space-4); }
 .opciones { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: var(--space-2); }
 .etiqueta-mensaje { margin-top: var(--space-1); }
@@ -172,4 +173,6 @@ html.sin-desplazamiento { overflow: hidden; }
 .galeria__componente { display: grid; gap: var(--space-3); padding: var(--space-5); border: var(--border-hairline) solid var(--color-hairline); border-radius: var(--radius-lg); background: var(--color-surface); }
 .galeria__estado { display: grid; gap: var(--space-2); }
 .bloque { display: block; }
+/* El envoltorio que refresca el SLA no debe crear caja propia (sumaba altura a la fila). */
+[data-vence] { display: contents; }
 [hidden] { display: none !important; }

@@ -36,7 +36,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   let vivo = true;
   let primerPintado = true;
 
-  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen">Tu solicitud con Ariadna</h1></header><div class="chat"><div data-region="aviso"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen">Tu solicitud con Ariadna</h1></header><div class="columna-chat"><div data-region="aviso"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
   const q = <T extends HTMLElement>(sel: string): T => contenedor.querySelector(sel) as T;
   const regionAviso = q('[data-region="aviso"]');
   const regionHilo = q<HTMLElement>('[data-region="hilo"]');

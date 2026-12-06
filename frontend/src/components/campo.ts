@@ -8,6 +8,6 @@ export function campoLectura(o: { id: string; etiqueta: string; valor: string; d
 }
 
 /** Campo de varias líneas de solo lectura (Descripción): un grupo con etiqueta, no un input. */
-export function grupoLectura(o: { id: string; etiqueta: string; delAsistente?: boolean; contenido: Seguro }): Seguro {
-  return html`<div class="campo"><div class="field-head"><span class="field-label" id="${o.id}">${o.etiqueta}</span>${o.delAsistente ? etiquetaAsistente() : ""}</div><div role="group" aria-labelledby="${o.id}" class="descripcion">${o.contenido}</div></div>`;
+export function grupoLectura(o: { id: string; etiqueta: string; delAsistente?: boolean; contenido: Seguro; nota?: Seguro }): Seguro {
+  return html`<div class="campo"><div class="field-head"><span class="field-label" id="${o.id}">${o.etiqueta}</span>${o.delAsistente ? etiquetaAsistente() : ""}</div><div role="group" aria-labelledby="${o.id}" class="descripcion">${o.contenido}</div>${o.nota ?? ""}</div>`;
 }
