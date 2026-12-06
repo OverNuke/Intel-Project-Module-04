@@ -13,7 +13,7 @@ import { SOLICITUDES_DE_EJEMPLO, detalleDePROV0039, detalleParcial } from "../fi
 import {
   ariadna, hilosDeEjemplo, OPCIONES_DE_SEGUIMIENTO, usuario, REFERENCIA_DE_EJEMPLO,
 } from "../fixtures/hilos.ts";
-import { DATOS_POR_OMISION, type EstadoDeHilo, type Fragmento, MARCAS } from "../domain/index.ts";
+import { DATOS_POR_OMISION, fragmentosDeTexto, type EstadoDeHilo } from "../domain/index.ts";
 
 export type Escenario = "normal" | "vacia" | "error" | "lento" | "tarde" | "ya-decidida";
 export const ESCENARIOS: readonly Escenario[] = ["normal", "vacia", "error", "lento", "tarde", "ya-decidida"];
@@ -27,20 +27,6 @@ export interface OpcionesApiSimulada {
 
 const FOLIO_INICIAL = 123;
 const formatoFolio = (n: number) => `ALFA-TI-2026-${String(n).padStart(6, "0")}`;
-
-/** Convierte «[CLAVE]» en una marca, solo para las marcas conocidas (el backend ya enmascaró el dato). */
-export function fragmentosDeTexto(texto: string): Fragmento[] {
-  const resultado: Fragmento[] = [];
-  const re = new RegExp(`\\[(${MARCAS.join("|")})\\]`, "g");
-  let desde = 0;
-  for (const m of texto.matchAll(re)) {
-    if (m.index > desde) resultado.push(texto.slice(desde, m.index));
-    resultado.push({ marca: m[1] as (typeof MARCAS)[number] });
-    desde = m.index + m[0].length;
-  }
-  if (desde < texto.length) resultado.push(texto.slice(desde));
-  return resultado.length ? resultado : [texto];
-}
 
 interface Frase { estado: EstadoDeHilo; respuesta?: string }
 const FRASES_DE_EJEMPLO: Readonly<Record<string, Frase>> = {
@@ -92,9 +78,15 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
   async function decidir(id: string, decision: "aprobada" | "rechazada"): Promise<Resultado> {
     await pausa();
     if (escenario === "error") throw new ErrorDeApi("No se pudo registrar la decisión");
-    if (escenario === "tarde") return { tipo: "llego_tarde" };
+    if (escenario === "tarde") {
+      const r: Resultado = { tipo: "llego_tarde" };
+      resultados.set(id, r);
+      return r;
+    }
     if (escenario === "ya-decidida") {
-      return { tipo: "ya_decidida", decision: "aprobada", folio: formatoFolio(FOLIO_INICIAL), cuando: "Hoy · 10:42, por otra persona de la mesa" };
+      const r: Resultado = { tipo: "ya_decidida", decision: "aprobada", folio: formatoFolio(FOLIO_INICIAL), cuando: "Hoy · 10:42, por otra persona de la mesa" };
+      resultados.set(id, r);
+      return r;
     }
     if (decisiones.has(id)) return yaDecidida(id);
     if (!solicitudes.some((s) => s.id === id)) throw new ErrorDeApi("El borrador ya no espera aprobación");

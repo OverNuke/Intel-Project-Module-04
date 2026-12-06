@@ -13,3 +13,6 @@ declare module "node:path" {
 declare module "node:url" {
   export function fileURLToPath(url: string | URL): string;
 }
+
+// `Buffer` solo para crear archivos de prueba con setInputFiles.
+declare const Buffer: { from(texto: string): Uint8Array };

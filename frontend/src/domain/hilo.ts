@@ -43,6 +43,8 @@ export interface DatosDeHilo {
   folio?: string;
   prioridad?: Prioridad;
   fechaLimite?: string;
+  /** A2-Usuario: el chat muestra la tarjeta «Borrador de tu solicitud» con «Abrir borrador». */
+  borradorEnChat?: boolean;
 }
 
 export interface Hilo {
@@ -103,6 +105,8 @@ export type TarjetaVista =
 
 export interface AvisoVista {
   tipo: AvisoFijoTipo;
+  /** Emergencia: error. Escalamiento: advertencia (tableros B-Emergencia y B-Escalamiento). */
+  tono: "error" | "warning";
   titulo: string;
   icono: string;
   contenido: Fragmento[];
@@ -110,6 +114,8 @@ export interface AvisoVista {
 
 export interface VistaHilo {
   aviso?: AvisoVista;
+  /** Referencia del borrador que el usuario puede abrir en solo lectura. */
+  borrador?: { referencia: string };
   mensajes: Mensaje[];
   tarjeta?: TarjetaVista;
   opciones: string[];
@@ -155,11 +161,11 @@ function tarjetaDe(hilo: Hilo): TarjetaVista | undefined {
 
 function avisoVista(hilo: Hilo): AvisoVista | undefined {
   if (hilo.avisoFijo === "emergencia") {
-    return { tipo: "emergencia", titulo: "Emergencia", icono: "octagon-alert", contenido: textoEmergencia(hilo.datos.extensionEmergencias) };
+    return { tipo: "emergencia", tono: "error", titulo: "Emergencia", icono: "octagon-alert", contenido: textoEmergencia(hilo.datos.extensionEmergencias) };
   }
   if (hilo.avisoFijo === "escalamiento" && hilo.datos.escalamiento) {
     const { tipo, contacto } = hilo.datos.escalamiento;
-    return { tipo: "escalamiento", titulo: "Escalamiento", icono: "triangle-alert", contenido: [textoEscalamiento(tipo, contacto)] };
+    return { tipo: "escalamiento", tono: "warning", titulo: "Escalamiento", icono: "triangle-alert", contenido: [textoEscalamiento(tipo, contacto)] };
   }
   return undefined;
 }
@@ -170,8 +176,9 @@ export function vistaDeHilo(hilo: Hilo): VistaHilo {
   if (hilo.estado === "bloqueado") mensajes = conEtiqueta(mensajes, "usuario", { tono: "neutral", icono: "triangle-alert", texto: "No se procesó" });
   return {
     aviso: avisoVista(hilo),
+    borrador: hilo.datos.borradorEnChat && hilo.datos.referencia ? { referencia: hilo.datos.referencia } : undefined,
     mensajes,
-    tarjeta: tarjetaDe(hilo),
+    tarjeta: hilo.datos.borradorEnChat ? undefined : tarjetaDe(hilo),
     opciones: hilo.estado === "seguimiento" ? hilo.opciones : [],
     trabajando: hilo.estado === "procesando",
     cerrado: hilo.estado === "hilo_cerrado",

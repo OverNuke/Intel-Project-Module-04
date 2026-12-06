@@ -24,6 +24,10 @@ export function hilosDeEjemplo(): Map<string, Hilo> {
   const conRef = { ...DATOS_POR_OMISION, referencia: REFERENCIA_DE_EJEMPLO };
   const lista: Hilo[] = [
     base("procesando", "procesando", [usuario(FINANZAS)], { anterior: "seguimiento" }),
+    // A2-Usuario: el chat con la tarjeta «Borrador de tu solicitud» y «Abrir borrador».
+    base("borrador", "en_revision", [usuario("Nadie de Finanzas puede abrir la carpeta compartida desde las 8:30."), ariadna("Listo, preparé tu solicitud. Como afecta a toda tu área, la mesa de TI tiene que aprobarla antes de registrarla.")], {
+      datos: { ...conRef, borradorEnChat: true },
+    }),
     base("seguimiento", "seguimiento", [usuario(VPN), ariadna(TEXTO.preguntaSeguimiento)], { opciones: OPCIONES_DE_SEGUIMIENTO }),
     base("en-revision", "en_revision", [ariadna(TEXTO.enRevision)], { datos: conRef }),
     base("aprobada", "aprobada", [ariadna(...mensajeAprobada(FOLIO_DE_EJEMPLO, "Crítica", FECHA_LIMITE_DE_EJEMPLO))], {
