@@ -1,0 +1,8 @@
+# Lista permitida: solo entra al contexto de construccion lo que `mesa` necesita (nunca .env ni bases de datos).
+*
+!Dockerfile
+!backend/requirements.txt
+!backend/mcp_mesa
+!backend/src/ariadna
+!backend/datos/catalogo_servicios.csv
+**/__pycache__
