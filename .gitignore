@@ -19,3 +19,10 @@ prompts/
 banco-contexto/fuentes/DECISIONES.md
 
 banco-contexto/curso/*.pdf
+# frontend: dependencias, compilados y resultados de pruebas
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+# canvas exportado: el motor del lienzo (React) es de terceros y se regenera al exportar
+banco-contexto/*/_runtime/

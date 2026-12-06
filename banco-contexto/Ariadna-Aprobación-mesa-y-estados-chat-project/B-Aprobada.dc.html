@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--color-canvas:#f4f4f5;--color-surface:#ffffff;--color-container:#ebebed;--color-field:#f4f4f5;--color-ink:#18181b;--color-muted:#55555f;--color-hairline:#e4e4e7;--color-border-control:#8b8b95;--color-accent:#1c1c21;--color-accent-hover:#3f3f46;--color-on-accent:#ffffff;--color-accent-text:#1c1c21;--color-accent-tint:#ededef;--color-inverted:#1c1c21;--color-on-inverted:#ffffff;--color-on-inverted-muted:#b4b4be;--color-chart-muted:#8b8b95;--color-scrim:#18181b1f;--status-error-text:#b42318;--status-error-tint:#fdecea;--status-warning-text:#8a5300;--status-warning-tint:#fff4db;--status-info-text:#1d5aa6;--status-info-tint:#eaf2fc;--status-success-text:#1c7341;--status-success-tint:#e9f6ee;--status-neutral-text:#4e4e58;--status-neutral-tint:#efeff1;--shadow-e1:0 8px 24px rgba(24, 24, 27, 0.12), 0 1px 2px rgba(24, 24, 27, 0.06);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:56px;--radius-sm:6px;--radius-md:12px;--radius-lg:20px;--radius-xl:24px;--radius-full:999px;--size-rail:80px;--size-topbar:72px;--size-row:44px;--size-control:44px;--size-pill:28px;--size-icon-sm:16px;--size-icon-md:20px;--size-icon-lg:24px;--size-island:44px;--size-island-rail:60px;--size-island-panel:420px;--size-node:24px;--size-node-sm:16px;--size-connector:2px;--size-form-panel:560px;--size-chat-max:760px;--size-record-rail:360px;--size-chart:176px;--size-tooltip-gap:8px;--size-card-min:240px;--size-chat-min:420px;--size-viewport:100dvh;--size-viewport-w:100vw;--border-hairline:1px;--border-selected:2px;--border-focus:2px;--icon-stroke-sm:2.25;--icon-stroke-md:1.8;--icon-stroke-lg:1.5;--duration-fast:120ms;--duration-micro:160ms;--duration-island-in:180ms;--duration-island-out:140ms;--duration-value:200ms;--duration-chat-out:280ms;--duration-chat:320ms;--duration-stagger:40ms;--duration-intent:150ms;--duration-reduced:100ms;--easing-out:cubic-bezier(0.2, 0, 0, 1);--easing-in:cubic-bezier(0.4, 0, 1, 1);--z-island:20;--z-overlay:30;--z-tooltip:40;--z-prototype:50;--bp-compact:767px;--bp-standard:1440px;--bp-medium:1100px;--font-ui:Figtree, system-ui, sans-serif;--font-display:"LT Remark", Figtree, system-ui, sans-serif;--font-mono:"IBM Plex Mono", ui-monospace, monospace;--text-greeting:400 32px/40px var(--font-display);--text-title:700 24px/32px var(--font-display);--text-metric:700 36px/40px var(--font-ui);--text-section:600 18px/26px var(--font-ui);--text-body:400 16px/24px var(--font-ui);--text-body-strong:600 16px/24px var(--font-ui);--text-label:600 14px/20px var(--font-ui);--text-meta:400 14px/20px var(--font-ui);--text-id:500 14px/20px var(--font-mono);}}</style>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Solicitud aprobada</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/ticketguia/tokens.css">
+<link rel="stylesheet" href="ds/ticketguia/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.pg{padding:var(--space-6) var(--space-8)}
+@media (max-width:1440px){.pg{padding-left:var(--space-7);padding-right:var(--space-7)}}
+@media (max-width:767px){.pg{padding:var(--space-5) var(--space-4)}}
+@media (max-width:1100px){.col-cat{display:none}}
+.scrim{position:absolute;inset:0;z-index:var(--z-overlay);display:grid;place-items:center;padding:var(--space-6);background:var(--color-scrim)}
+@media (max-width:767px){.scrim{padding:var(--space-2)}}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-3)}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+.ai-ta{display:block;width:100%;box-sizing:border-box;min-height:calc(var(--size-control) * 1.5);padding:var(--space-4) var(--space-4) var(--space-2);border:0;outline:0;background:transparent;resize:none;color:var(--color-ink);font-family:var(--text-body-family);font-size:var(--text-body-size);line-height:var(--text-body-line)}
+.ai-ta::placeholder{color:var(--color-muted)}
+.ai-card:has(.ai-ta:focus-visible){outline:var(--border-focus) solid var(--color-accent);outline-offset:var(--border-focus)}
+@media (max-width:767px){.hide-sm{display:none}.ai-pill{padding:0;width:var(--size-control)}}
+.ai-pill{padding:0 var(--space-4)}
+.ai-send{padding:0;width:var(--size-control)}
+@media (max-width:767px){.kv{grid-template-columns:minmax(0,1fr);gap:0}}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+.sc{max-width:80%}
+@media (max-width:767px){.sc{max-width:100%}}
+</style>
+</helmet>
+<div class="pg" data-theme="azul" style="position:relative;box-sizing:border-box;min-height:100vh;background:var(--color-canvas);color:var(--color-ink);display:flex;flex-direction:column;gap:var(--space-6)">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"></path> <path d="M19 12H5"></path></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></symbol><symbol id="i-calendar-clock" viewBox="0 0 24 24"><path d="M16 14v2.2l1.6 1"></path><path d="M16 2v4"></path><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"></path><path d="M3 10h5"></path><path d="M8 2v4"></path><circle cx="16" cy="16" r="6"></circle></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle> <path d="m16 9-5.5 5.5L8 12"></path></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path><path d="m2 2 20 20"></path></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"></path> <path d="M3.34 19a10 10 0 1 1 17.32 0"></path></symbol><symbol id="i-octagon-alert" viewBox="0 0 24 24"><path d="M12 16h.01"></path> <path d="M12 8v4"></path> <path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"></path></symbol><symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.55"></path></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path> <path d="M13 5v2"></path> <path d="M13 17v2"></path> <path d="M13 11v2"></path></symbol></svg>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap">
+<div class="row" style="gap:var(--space-4)"><button type="button" class="btn btn-ghost"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg>Volver</button><h1 class="t-title" style="margin:0">Tu solicitud con Ariadna</h1></div>
+<span class="chip">Datos de ejemplo</span></header>
+<main style="width:100%;max-width:var(--size-chat-max);margin:0 auto;display:grid;gap:var(--space-5)">
+
+<section id="hilo" aria-label="Conversación" aria-live="polite" style="display:grid;gap:var(--space-4)"><div class="msg"><span class="msg-who">Ariadna</span><span class="msg-text">Listo, registré tu solicitud. Folio: <span class="t-id">ALFA-TI-2026-000123</span>. Prioridad: Crítica. Fecha límite de atención: dom 6 dic 2026, 10:00. Un agente de TI la atenderá.</span></div><div class="card sc" style="padding:var(--space-4);display:grid;gap:var(--space-2)"><dl class="rail-rows" style="margin:0"><div class="rail-row"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-ticket"></use></svg><dt>Folio</dt><dd style="margin:0"><span class="t-id">ALFA-TI-2026-000123</span></dd></div><div class="rail-row"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-gauge"></use></svg><dt>Prioridad</dt><dd style="margin:0"><span class="pill tone-error"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#i-octagon-alert"></use></svg>Crítica</span></dd></div><div class="rail-row"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar-clock"></use></svg><dt>Fecha límite de atención</dt><dd style="margin:0">Dom 6 dic 2026 · 10:00</dd></div><div class="rail-row"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-circle-check"></use></svg><dt>Estado</dt><dd style="margin:0"><span class="pill tone-success"><svg class="icon icon-16" aria-hidden="true" focusable="false"><use href="#i-circle-check"></use></svg>Registrada</span></dd></div></dl></div></section>
+<div style="display:grid;gap:var(--space-2)"><div class="ai-card" style="background:var(--color-surface);border:var(--border-hairline) solid var(--color-border-control);border-radius:var(--radius-xl)"><label class="sr" for="ai-1">Mensaje</label><textarea id="ai-1" class="ai-ta" rows="2" placeholder="Escribe tu mensaje"></textarea>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:0 var(--space-3) var(--space-3)"><div class="row" style="gap:var(--space-2);flex-wrap:nowrap"><button type="button" class="btn btn-secondary ai-pill" aria-controls="hilo" aria-label="Ocultar chat" data-tooltip="Ocultar chat" data-tip="start"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-eye-off"></use></svg><span class="hide-sm">Ocultar chat</span></button><button type="button" class="btn btn-secondary ai-pill" aria-label="Adjuntar captura" data-tooltip="PNG o JPG · hasta 5 MB"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-paperclip"></use></svg><span class="hide-sm">Adjuntar captura</span></button></div><button type="button" class="btn btn-primary ai-send" aria-label="Enviar" aria-disabled="true" data-tooltip="Escribe un mensaje para enviar" data-tip="end"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up"></use></svg></button></div></div><output class="sr" aria-live="polite"></output></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

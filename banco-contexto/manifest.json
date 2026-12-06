@@ -143,6 +143,22 @@
       "fecha_copia": "2026-12-05",
       "estado": "vigente",
       "sha256": "4df4e95a73813ae6f7f1cb755fd99531a53c0d669353ab00879b4c0c22090938"
+    },
+    {
+      "ruta": "banco-contexto/Ariadna-Aprobación-mesa-y-estados-chat-project/README.md",
+      "titulo": "Canvas «Ariadna · Aprobación de la mesa y estados del chat»: índice de la exportación (32 tableros .dc.html, canvas.json y ds/)",
+      "origen": "Exportación manual del proyecto «Ariadna · Aprobación de la mesa y estados del chat» (claude.ai), entregada por Keff; la carpeta `_runtime/` no se versiona",
+      "fecha_copia": "2026-12-06",
+      "estado": "vigente",
+      "sha256": "4b0610842f46724ca0ecc054bf69b97b479dbb6d875c98d901524bf2bf969432"
+    },
+    {
+      "ruta": "banco-contexto/Ariadna-Aprobación-mesa-y-estados-chat-project/canvas.json",
+      "titulo": "Canvas de Ariadna: páginas, posición y tamaño de cada tablero (A y B)",
+      "origen": "Exportación manual del proyecto «Ariadna · Aprobación de la mesa y estados del chat» (claude.ai), entregada por Keff; la carpeta `_runtime/` no se versiona",
+      "fecha_copia": "2026-12-06",
+      "estado": "vigente",
+      "sha256": "51c75ecaecd1e7f4451fed7a35eca128e2e73ef0c4f624df58f6b664ef08b43e"
     }
   ]
 }

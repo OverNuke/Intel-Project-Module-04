@@ -1,0 +1,238 @@
+/* TicketGuía AI — generated from tokens.json */
+:root, [data-theme="grayscale"] {
+  --color-canvas: #f4f4f5; /* Page background behind every surface. */
+  --color-surface: #ffffff; /* Cards, tiles, panels, table body. */
+  --color-container: #ebebed; /* Soft gray container that groups white cards (tracker, stepper band). */
+  --color-field: #f4f4f5; /* Fill of soft filled inputs on a surface. */
+  --color-ink: #18181b; /* Primary text and icons on canvas, surface, container and field. */
+  --color-muted: #55555f; /* Meta labels, secondary text, upcoming stepper labels, SLA muted tone. */
+  --color-hairline: #e4e4e7; /* Decorative dividers only. Never the only boundary of a control. */
+  --color-border-control: #8b8b95; /* Boundary of inputs, chips, option tiles, upload zone (3:1). */
+  --color-accent: #1c1c21; /* Primary button, selected border, focus ring, current stepper node, current chart bar. */
+  --color-accent-hover: #3f3f46; /* Hover fill of the primary button. */
+  --color-on-accent: #ffffff; /* Text and icons on color-accent. */
+  --color-accent-text: #1c1c21; /* Links and accent text on surface, canvas, tint. */
+  --color-accent-tint: #ededef; /* Selected tile/chip fill, folder tab, active rail item. */
+  --color-inverted: #1c1c21; /* The one inverted card per view; tooltips. */
+  --color-on-inverted: #ffffff; /* Text on color-inverted. */
+  --color-on-inverted-muted: #b4b4be; /* Secondary text on color-inverted. */
+  --color-chart-muted: #8b8b95; /* Past-period bars and sparkline (3:1 on surface). */
+  --color-scrim: rgba(24, 24, 27, 0.12); /* Obscuration behind an expanded island or drawer. Never darker. */
+  --status-error-text: #b42318; /* Error tone text and icon: Prioridad Crítica, SLA under 1 h or vencido. */
+  --status-error-tint: #fdecea; /* Error pill fill. */
+  --status-warning-text: #8a5300; /* Warning tone: Prioridad Alta, Estado Pendiente, SLA under 4 h, Pendiente mark. */
+  --status-warning-tint: #fff4db; /* Warning pill fill. */
+  --status-info-text: #1d5aa6; /* Info tone: Prioridad Media, Estado Nuevo and En curso. */
+  --status-info-tint: #eaf2fc; /* Info pill fill. */
+  --status-success-text: #1c7341; /* Success tone: Estado Resuelto, improving deltas. */
+  --status-success-tint: #e9f6ee; /* Success pill fill. */
+  --status-neutral-text: #4e4e58; /* Neutral tone: Prioridad Baja, Estado Asignado and Cerrado. */
+  --status-neutral-tint: #efeff1; /* Neutral pill fill. */
+  --shadow-e1: 0 8px 24px rgba(24, 24, 27, 0.12), 0 1px 2px rgba(24, 24, 27, 0.06); /* Overlays only: island panel, tooltip, menu. */
+}
+[data-theme="azul"] {
+  --color-accent: #1f4fbf;
+  --color-accent-hover: #1a43a3;
+  --color-accent-text: #1a43a3;
+  --color-accent-tint: #eaf0fb;
+}
+[data-theme="verde"] {
+  --color-accent: #17694a;
+  --color-accent-hover: #135a3f;
+  --color-accent-text: #135a3f;
+  --color-accent-tint: #e8f3ee;
+}
+:root {
+  --space-1: 4px; /* Icon-to-text gap inside pills. */
+  --space-2: 8px; /* Gap between chips, icon and label. */
+  --space-3: 12px; /* Inner padding of pills and inputs. */
+  --space-4: 16px; /* Field gap, card inner rows. */
+  --space-5: 24px; /* Card padding, gap between cards and tiles. */
+  --space-6: 32px; /* Gap between sections. */
+  --space-7: 48px; /* Page gutter at 1440 and below. */
+  --space-8: 56px; /* Page gutter at 1920. */
+  --radius-sm: 6px; /* Chips, tooltip, status pill corners stay full; small menus. */
+  --radius-md: 12px; /* Tiles, cards, inputs, option tiles, buttons that are not pills. */
+  --radius-lg: 20px; /* Gray containers, mini trend cards, island panel. */
+  --radius-xl: 24px; /* Folder-tab card, the inverted card, form panel. */
+  --radius-full: 999px; /* Pills, pill buttons, island container, segmented thumb. */
+  --size-rail: 80px; /* Width of the icon rail. */
+  --size-topbar: 72px; /* Height of the top bar. */
+  --size-row: 44px; /* Table row height. */
+  --size-control: 44px; /* Minimum height of every interactive target. */
+  --size-pill: 28px; /* Height of non-interactive status pills. */
+  --size-icon-sm: 16px; /* Inline icons in text, pills, chips. */
+  --size-icon-md: 20px; /* Navigation and control icons. */
+  --size-icon-lg: 24px; /* Empty states only. Never larger. */
+  --size-island: 44px; /* Collapsed island button. */
+  --size-island-rail: 60px; /* Pill container holding the islands. */
+  --size-island-panel: 420px; /* Width of an expanded island panel. */
+  --size-node: 24px; /* Stepper node, full layout. */
+  --size-node-sm: 16px; /* Stepper node, compact in-row layout. */
+  --size-connector: 2px; /* Stepper connector thickness. */
+  --size-form-panel: 560px; /* Live form panel beside the chat (alternative A). */
+  --size-chat-max: 760px; /* Maximum width of the conversation column. */
+  --size-record-rail: 360px; /* Summary rail on the record page. */
+  --size-chart: 176px; /* Plot height of the tracker bar chart. */
+  --size-tooltip-gap: 8px; /* Distance between a trigger and its tooltip. */
+  --size-card-min: 240px; /* Minimum width of a record or folder card. */
+  --size-chat-min: 420px; /* Minimum height of the conversation, so it never collapses at short viewports or high zoom. */
+  --size-viewport: 100dvh; /* Viewport height for page-level layouts (rail, chat). */
+  --size-viewport-w: 100vw; /* Viewport width, only to cap overlays. */
+  --border-hairline: 1px; /* Dividers and control boundaries. */
+  --border-selected: 2px; /* Selected option tile and chip. */
+  --border-focus: 2px; /* Focus ring width; offset is also border-focus. */
+  --icon-stroke-sm: 2.25; /* Lucide stroke-width at 16 px (renders 1.5 px). */
+  --icon-stroke-md: 1.8; /* Lucide stroke-width at 20 px (renders 1.5 px). */
+  --icon-stroke-lg: 1.5; /* Lucide stroke-width at 24 px (renders 1.5 px). */
+  --duration-fast: 120ms; /* Tooltip in, hover fills. */
+  --duration-micro: 160ms; /* Messages, field fill, check draw, section collapse. */
+  --duration-island-in: 180ms; /* Island panel reveal (Masking). */
+  --duration-island-out: 140ms; /* Island panel collapse. */
+  --duration-value: 200ms; /* Value Change: counters, bars, connector fill. */
+  --duration-chat-out: 280ms; /* Volver: chat back into the shell. */
+  --duration-chat: 320ms; /* Trigger morphs into the chat (max). */
+  --duration-stagger: 40ms; /* Offset between sections collapsing into islands (5 items = 160 ms). */
+  --duration-intent: 150ms; /* Hover-intent delay before an island or tooltip opens. */
+  --duration-reduced: 100ms; /* Only fade allowed under prefers-reduced-motion. */
+  --easing-out: cubic-bezier(0.2, 0, 0, 1); /* Anything entering. */
+  --easing-in: cubic-bezier(0.4, 0, 1, 1); /* Anything leaving. */
+  --z-island: 20; /* Island rail. */
+  --z-overlay: 30; /* Expanded island panel and its scrim. */
+  --z-tooltip: 40; /* Tooltips and menus. */
+  --z-prototype: 50; /* Barra de prototipo. */
+  --bp-compact: 767px; /* At or below: islands hidden, chat full width, form stacks. */
+  --bp-standard: 1440px; /* At or below: page gutter is space-7; above: space-8. */
+  --bp-medium: 1100px; /* At or below (e.g. 1920 at 175 % zoom): the chat form stacks under the conversation, 4-up grids become 2-up, the record rail stacks. */
+  --font-ui: Figtree, system-ui, sans-serif;
+  --font-display: "LT Remark", Figtree, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --text-greeting: 400 32px/40px var(--font-display); /* Greeting header (2x body). LT Remark Regular. */
+  --text-title: 700 24px/32px var(--font-display); /* Record title, chat title, section page titles. LT Remark Bold. */
+  --text-metric: 700 36px/40px var(--font-ui); /* Summary tile and tracker numbers. Figtree with tabular figures (LT Remark has old-style figures only). */
+  --text-section: 600 18px/26px var(--font-ui); /* Section headers. */
+  --text-body: 400 16px/24px var(--font-ui); /* All UI text. */
+  --text-body-strong: 600 16px/24px var(--font-ui); /* Card titles, table emphasis, buttons. */
+  --text-label: 600 14px/20px var(--font-ui); /* Field labels, column headers, pills, chips. */
+  --text-meta: 400 14px/20px var(--font-ui); /* Gray meta labels and timestamps (color-muted). */
+  --text-id: 500 14px/20px var(--font-mono); /* Ticket and asset IDs only. */
+}
+.greeting {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.metric {
+  font-family: var(--font-ui);
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.section {
+  font-family: var(--font-ui);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.meta {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.id {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("fonts/Figtree-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("fonts/Figtree-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("fonts/Figtree-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("fonts/Figtree-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LT Remark";
+  src: url("fonts/LTRemark-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LT Remark";
+  src: url("fonts/LTRemark-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
