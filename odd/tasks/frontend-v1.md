@@ -25,14 +25,14 @@ Las citas son literales del encargo (L1). El número entre paréntesis es la sec
 Ruta de todas: inline (cadena dependiente, sin razón de escritor delegado). Tamaño: grande (no se reanuda desde `git diff` y depende de tableros que faltan). Regla del repo: una etapa a la vez; al cerrar cada una se detiene y se espera el OK de Keff.
 
 - [x] T1 · S1, S2 · Etapa 1: inventario (`frontend/docs/inventario.md`, 32 tableros) y preguntas abiertas (`frontend/docs/preguntas-abiertas.md`). Evidencia: commits `docs(frontend): inventario de tableros y preguntas abiertas (etapa 1)` y el que lo completa con A (ver `git log`).
-- [ ] T2 · S3, S6, S10 · Etapa 2: proyecto base (`frontend/`), tokens, fuentes, sprite de iconos (reconstruido, ver Q-07), utilidades de accesibilidad. Pide autorización explícita de dependencias.
-- [ ] T3 · S5 · Etapa 3: componentes del punto 5, cada uno con su prueba.
-- [ ] T4 · S4, S7 · Etapa 4: A1, A2 (con rechazo) y A3.
-- [ ] T5 · S8, S9 · Etapa 5: chat, 17 situaciones como máquina de estados del hilo (Q-02: se usan los datos del canvas y se avisa).
-- [ ] T6 · S4 · Etapa 6: vista del usuario del borrador («Abrir borrador», tablero A2-Usuario).
-- [ ] T7 · S6 · Etapa 7: tema oscuro tras el interruptor.
-- [ ] T8 · S12 · Etapa 8: Playwright, axe-core, capturas comparadas.
-- [ ] T9 · S1 · Etapa 9: `preguntas-abiertas.md` completo.
+- [x] T2 · S3, S6, S10 · Etapa 2: proyecto base (`frontend/`), tokens, fuentes, sprite de iconos  Evidencia: commits `chore(frontend): andamiaje…`, `feat(frontend): dominio…`, `feat(frontend): interfaz Api…` y `feat(frontend): nucleo…`.
+- [~] T3 · S5 · Etapa 3: componentes del punto 5, cada uno con su prueba. **Parcial:** los 20 componentes (`frontend/src/components/`) se ejercen en las pruebas de flujo y de axe por pantalla y estado, pero no hay prueba por componente ni ruta de galería (Q-25). Commit `c35b055`.
+- [x] T4 · S4, S7 · Etapa 4: A1, A2 (con rechazo) y A3. Evidencia: `e2e/flujos/mesa.spec.ts`; commit `8050cad`.
+- [x] T5 · S8, S9 · Etapa 5: chat, 17 situaciones como máquina de estados del hilo (Q-02: se usan los datos del canvas y se avisa). Evidencia: `e2e/flujos/chat.spec.ts`, `textos-literales.spec.ts` (20/20); commits `8050cad`, `2484617`.
+- [x] T6 · S4 · Etapa 6: vista del usuario del borrador («Abrir borrador», tablero A2-Usuario). Evidencia: prueba «Abrir borrador» en `chat.spec.ts` y comparación visual de A2-Usuario (1,46 %).
+- [x] T7 · S6 · Etapa 7: tema oscuro tras el interruptor (sin interfaz nueva: `?modo=oscuro`, Q-17). Evidencia: axe en oscuro en todas las pantallas y comparación con `B-ProcesandoOscuro` (1,32 %).
+- [x] T8 · S12 · Etapa 8: Playwright, axe-core, capturas comparadas. Evidencia: 211 pruebas verdes (`npx playwright test`), `tsc` limpio y `npm run build` correcto; commit `2484617` y siguientes.
+- [x] T9 · S1 · Etapa 9: `preguntas-abiertas.md` completo (Q-01 a Q-28) y `frontend/docs/api-contract.md`. Commit `5e1583c`.
 
 ## Condiciones de parada (L6: «no pares hasta encontrar una excepción»)
 Se trabaja de corrido por las etapas T2 a T9. Se detiene y se pregunta a Keff solo ante:
@@ -160,4 +160,7 @@ Trabaja por etapas y haz commits pequeños con mensajes claros. Después de cada
 - **L6 (2026-12-06, Keff, literal):** «Voy a exportar el folder completo analiza, luego implementa no pares hasta encontrar una excepcion @banco-contexto/Ariadna-Aprobación-mesa-y-estados-chat-project\» Efecto: Q-01 resuelta (32 tableros, `canvas.json`, `ds/`); la regla «una etapa a la vez, al cerrar espera» de `CLAUDE.md` se sustituye, para este cambio, por las condiciones de parada de arriba. El bundle `frontend-v1.html` deja de ser fuente.
 - **L7 (2026-12-06, Claude): Q-02 con la matriz.** La matriz de prioridad (SRS FR-14) da Alto × Alta = Crítica, así que PROV-0039 es coherente; lo que choca con el SRS es que una Crítica llegue a aprobación (FR-32, D-05). Cambiar solo la prioridad dejaría un trío incoherente: se conservan los datos del canvas, aislados en una fixture, y se avisa (Q-02).
 - **Riesgo (etapa 1):** `Risk: none` (solo documentos). Etapas posteriores: dependencias (ítem 5) en T2; contrato `api-contract.md` (ítem 3) si se publica como contrato consumido por otro equipo.
-- **Siguiente paso:** T2 (proyecto base).
+- **L8 (2026-12-06, Claude): T2 a T9 ejecutadas sin parar (L6).** Ninguna condición de parada se activó: no hubo caso SDD (el simulado no implementa BR-11 ni FR-25), no se añadieron dependencias (`@types/node` se instaló por error y se desinstaló), ninguna prueba se cambió para que pasara, y no hubo avisos de consentimiento. Las pruebas encontraron cuatro errores míos que se corrigieron con su prueba: una expresión regular de marcas rota por una plantilla de texto («Primera» salía «[]rimera», `mensaje.spec.ts`), `aria-sort` con valores en español (axe), `role="alert"` ignorado en alertas sin acción y el foco que no volvía al enlace al cerrar el borrador. Dos aserciones propias estaban mal y se corrigieron porque contradecían el estándar y no una spec: `aria-sort` y la duración con «reducir movimiento» (el sistema usa 100 ms, no 0).
+- **Verificación (documentado → probado):** `npx playwright test` 211 pruebas verdes (lógica, flujos, axe claro y oscuro por pantalla y estado, búsqueda automática de valores fuera de los tokens, textos literales contra los tableros, reflujo a 320 px, teclado, compacto). Comparación visual con los tableros desde `file://` al tamaño de su artboard: 0,00–0,02 % en 24 de 30 casos y como máximo 1,92 %; límite 2 %. **No cubierto:** `B-Composer` (tablero de 6 estados), ruta de galería de componentes, zoom de navegador real al 400 % (se prueba el reflujo a 320 px, que es su equivalente), y un lector de pantalla real. Riesgo del conjunto: `Risk: none` (código nuevo y aislado; sin datos persistentes ni contratos consumidos).
+- **Pendiente para Keff:** decidir Q-02 (Crítica en aprobación), Q-03 (chip «Datos de ejemplo»), Q-04 (backend), Q-07/Q-08/Q-12 (aprobación de iconos, tamaños y `oscuro.css` por el equipo del sistema de diseño) y Q-15 (versionar o no el bundle). Hay 11 commits en `odd/frontend-v1` respecto de `main`, sin push.
+- **Siguiente paso:** revisión de Keff.
