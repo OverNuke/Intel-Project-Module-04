@@ -1,6 +1,6 @@
 # frontend-v1
-**Estado:** en curso (implementación autorizada de corrido, ver L6) · **Fecha:** 2026-12-06
-Objetivo: construir el frontend web de Ariadna (aprobación de la mesa y estados del chat) a partir de los tableros del canvas, con datos simulados. Rama: `odd/frontend-v1` (parte de `main`, sin commits ajenos) · Marco: ODD · Entrega: `ask-on-risk`, sin push · Ejecutor de pruebas: ninguno todavía; el encargo pide Playwright y axe-core (se instalan en T2).
+**Estado:** T1 a T9 hechas; pendiente la revisión de Keff (implementación autorizada de corrido, ver L6) · **Fecha:** 2026-12-06
+Objetivo: construir el frontend web de Ariadna (aprobación de la mesa y estados del chat) a partir de los tableros del canvas, con datos simulados. Rama: `odd/frontend-v1` (parte de `main`, sin commits ajenos) · Marco: ODD · Entrega: `ask-on-risk`, sin push · Ejecutor de pruebas: Playwright (`npx playwright test` desde `frontend/`; también corre la lógica pura y axe-core).
 Relacionado: `odd/tasks/frontend-prototipo.md` (especificación previa; ver L3). Los documentos del frontend viven en `frontend/docs/` (ver L2).
 
 ## Specs
@@ -25,10 +25,10 @@ Las citas son literales del encargo (L1). El número entre paréntesis es la sec
 Ruta de todas: inline (cadena dependiente, sin razón de escritor delegado). Tamaño: grande (no se reanuda desde `git diff` y depende de tableros que faltan). Regla del repo: una etapa a la vez; al cerrar cada una se detiene y se espera el OK de Keff.
 
 - [x] T1 · S1, S2 · Etapa 1: inventario (`frontend/docs/inventario.md`, 32 tableros) y preguntas abiertas (`frontend/docs/preguntas-abiertas.md`). Evidencia: commits `docs(frontend): inventario de tableros y preguntas abiertas (etapa 1)` y el que lo completa con A (ver `git log`).
-- [x] T2 · S3, S6, S10 · Etapa 2: proyecto base (`frontend/`), tokens, fuentes, sprite de iconos  Evidencia: commits `chore(frontend): andamiaje…`, `feat(frontend): dominio…`, `feat(frontend): interfaz Api…` y `feat(frontend): nucleo…`.
+- [x] T2 · S3, S6, S10 · Etapa 2: proyecto base (`frontend/`), tokens, fuentes, sprite de iconos (reconstruido, ver Q-07), utilidades de accesibilidad. Evidencia: commits `chore(frontend): andamiaje…`, `feat(frontend): dominio…`, `feat(frontend): interfaz Api…` y `feat(frontend): nucleo…`.
 - [x] T3 · S5 · Etapa 3: componentes del punto 5, cada uno con su prueba. Evidencia: los 20 componentes de `frontend/src/components/` se muestran en cada uno de sus estados en la galería `/dev/galeria` (solo desarrollo) y cada sección pasa axe en claro y en oscuro (`e2e/flujos/galeria.spec.ts`); además se ejercen en los flujos. Commits `c35b055` y `7886d74`.
 - [x] T4 · S4, S7 · Etapa 4: A1, A2 (con rechazo) y A3. Evidencia: `e2e/flujos/mesa.spec.ts`; commit `8050cad`.
-- [x] T5 · S8, S9 · Etapa 5: chat, 17 situaciones como máquina de estados del hilo (Q-02: se usan los datos del canvas y se avisa). Evidencia: `e2e/flujos/chat.spec.ts`, `textos-literales.spec.ts` (20/20); commits `8050cad`, `2484617`.
+- [x] T5 · S8, S9 · Etapa 5: chat, 17 situaciones como máquina de estados del hilo (Q-02: se usan los datos del canvas y se avisa). Evidencia: `e2e/flujos/chat.spec.ts`, `textos-literales.spec.ts` (32/32 tableros); commits `8050cad`, `2484617`.
 - [x] T6 · S4 · Etapa 6: vista del usuario del borrador («Abrir borrador», tablero A2-Usuario). Evidencia: prueba «Abrir borrador» en `chat.spec.ts` y comparación visual de A2-Usuario (1,46 %).
 - [x] T7 · S6 · Etapa 7: tema oscuro tras el interruptor (sin interfaz nueva: `?modo=oscuro`, Q-17). Evidencia: axe en oscuro en todas las pantallas y comparación con `B-ProcesandoOscuro` (1,32 %).
 - [x] T8 · S12 · Etapa 8: Playwright, axe-core, capturas comparadas. Evidencia: 279 pruebas verdes (`npx playwright test`), `tsc` limpio y `npm run build` correcto; commits `2484617` y siguientes.
