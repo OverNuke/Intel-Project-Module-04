@@ -426,3 +426,11 @@ def test_los_json_de_los_esquemas_se_pueden_serializar():
     # `response_json_schema` viaja como JSON a Gemini: si un esquema no se serializa, la llamada real falla.
     for _, _, clase in CASOS.values():
         json.dumps(clase.model_json_schema())
+
+
+def test_el_constructor_real_usa_la_llave_que_se_le_pasa_sin_mirar_el_entorno_y_no_la_muestra(monkeypatch):
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    modelo = crear_modelo_gemini("modelo-de-prueba", max_retries=1, api_key="llave-sintetica-explicita-0007")
+    assert modelo.max_retries == 1
+    assert "llave-sintetica-explicita-0007" not in repr(modelo)  # SecretStr: no sale en repr

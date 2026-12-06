@@ -54,9 +54,14 @@ from ariadna.infraestructura.reintentos_modelo import REINTENTOS_DEL_SDK, traduc
 CrearModelo = Callable[..., BaseChatModel]
 
 
-def crear_modelo_gemini(id_modelo: str, *, max_retries: int = REINTENTOS_DEL_SDK) -> BaseChatModel:
-    """El modelo real. La llave la lee la libreria de `GOOGLE_API_KEY`; aqui nunca se toca ni se imprime."""
-    return ChatGoogleGenerativeAI(model=id_modelo, max_retries=max_retries)
+def crear_modelo_gemini(
+    id_modelo: str, *, max_retries: int = REINTENTOS_DEL_SDK, api_key: str | None = None
+) -> BaseChatModel:
+    """El modelo real. Sin `api_key` la libreria lee `GOOGLE_API_KEY` del proceso; con ella (`composicion.py`, que
+    recibe el entorno como argumento) se usa esa. Es un `SecretStr`: no sale en `repr`. Aqui nunca se imprime."""
+    if api_key is None:
+        return ChatGoogleGenerativeAI(model=id_modelo, max_retries=max_retries)
+    return ChatGoogleGenerativeAI(model=id_modelo, max_retries=max_retries, api_key=api_key)
 
 
 class Catalogo(Protocol):

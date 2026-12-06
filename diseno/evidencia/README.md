@@ -21,3 +21,4 @@ Borra `estado.db` y `ejecuciones.log` antes de repetir la primera prueba.
 | `cliente_mcp.py` | Un servidor MCP local expone una herramienta que LangChain puede llamar | Que un modelo la elija bien |
 | `reintentos.py` | Los valores dan 10/30/60 s | Que la excepción de Gemini dispare el reintento |
 | `recursion_limit.py` | Mínimo `recursion_limit` que no desborda en cada tramo del grafo real (14, 11, 3 y 15; el máximo es 15) y el valor por defecto de LangGraph (10007) | Que un modelo real no dé otros recorridos; el recorrido lo fija el código |
+| `sesion-consola.txt` | Guion de la Figura 9: una solicitud de VPN sintética de punta a punta con `python -m ariadna.consola --guion` | Nada todavía: **no se ha ejecutado** con agentes reales; cuesta de 4 a 5 llamadas al modelo |

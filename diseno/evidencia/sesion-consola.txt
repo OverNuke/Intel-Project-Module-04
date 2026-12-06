@@ -1,0 +1,32 @@
+# Sesión de consola para la Figura 9: una solicitud de VPN sintética, completa, de punta a punta.
+# NO se ha ejecutado con agentes reales (Gemini). Cuesta de 4 a 5 llamadas al modelo: Enrutador 1, Validador 1,
+# Clasificador 1 (2 si consulta el catálogo) y Redactor 1. Las tres primeras gastan del modelo PRINCIPAL (20 al día)
+# y el Redactor del suyo. Un reintento de formato o un 429 suma más. Corre esto con tu OK y con cuota disponible.
+#
+# Cómo correrla (desde backend/, con tu .env local; el archivo nunca se sube a git):
+#   uv run --env-file .env python -m ariadna.consola --guion ../diseno/evidencia/sesion-consola.txt
+# Para guardar la salida de la figura:
+#   uv run --env-file .env python -m ariadna.consola --guion ../diseno/evidencia/sesion-consola.txt | tee sesion-consola-salida.txt
+#
+# Las líneas que empiezan con # y las vacías se ignoran. Todo datos sintéticos (BR-12): ninguna persona real.
+# Si Gemini decide preguntar algo (/estado dirá «esperando_respuesta»), responde con una línea normal antes de /aprobar.
+# El correo es SIMULADO: /correos muestra lo guardado en mesa.db, no se envía nada.
+
+# 1. La solicitud, completa en un solo mensaje (sistema, tipo de conexión, error y desde cuándo).
+No puedo conectarme a la VPN desde casa desde esta mañana. Uso Windows 11, la conexión es por la VPN corporativa y me sale el error "tiempo de espera agotado". Me bloquea el trabajo de todo el equipo de ventas.
+
+# 2. Qué entendió Ariadna: debe quedar esperando aprobación, sin folio todavía.
+/estado
+
+# 3. El correo de aprobación que recibiría la mesa (simulado).
+/correos
+
+# 4. Aprobar como la mesa: registra el ticket y muestra el folio. El rol del aprobador lo pone el código.
+/aprobar
+
+# 5. El resultado final del hilo, con folio y resumen.
+/estado
+
+# 6. Lo vencido, si hubiera algo (con reloj real no vence nada antes de 24 h: se espera «0 avisos»).
+/expirar
+/salir
