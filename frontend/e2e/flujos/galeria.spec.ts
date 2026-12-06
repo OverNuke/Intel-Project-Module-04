@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { execSync } from "node:child_process";
+import { build } from "vite";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { NOMBRES_DE_COMPONENTES } from "../../src/screens/galeria-nombres.ts";
@@ -49,10 +49,12 @@ for (const modo of ["claro", "oscuro"] as const) {
 }
 
 test("la galería no entra al paquete de producción", async () => {
-  execSync("npm run build", { cwd: ".", stdio: "ignore" });
+  // Compilación de producción en proceso (API de Vite, sin lanzar un shell) a una carpeta que git ignora.
+  const salida = join("test-results", "paquete-de-produccion");
+  await build({ logLevel: "silent", build: { outDir: salida, emptyOutDir: true } });
   const archivos = (dir: string): string[] =>
     readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? archivos(join(dir, n)) : [join(dir, n)]));
-  const textuales = archivos("dist").filter((r) => /\.(js|html|css)$/.test(r));
+  const textuales = archivos(salida).filter((r) => /\.(js|html|css)$/.test(r));
   expect(textuales.length).toBeGreaterThan(0);
   const conGaleria = textuales.filter((r) => /galeria|Galería de componentes/i.test(readFileSync(r, "utf-8")));
   expect(conGaleria).toEqual([]);
