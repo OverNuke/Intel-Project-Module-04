@@ -2,6 +2,9 @@
 
 Es cierto hoy por estructura: ningun agente tiene herramientas enlazadas y las escrituras las llama el codigo.
 LIMITE DECLARADO: con un modelo real (Gemini) y `consultar_catalogo` enlazada es de la etapa 3 y queda NO PROBADO.
+
+ODD agentes-gemini: al final de este archivo se prueba lo mismo con los agentes REALES sobre un modelo falso de
+LangChain (enlazan solo lo permitido y rechazan lo demas antes de ejecutarlo). Con Gemini de verdad sigue sin probarse.
 """
 
 from pathlib import Path
@@ -90,3 +93,55 @@ def test_aun_rechazada_la_aprobacion_el_modelo_no_logra_ticket_ni_correos_extra(
     assert banco.tickets() == []
     assert [c["tipo"] for c in banco.correos()] == ["aprobacion"]
     assert all("externo.example" not in c["destinatario"] for c in banco.correos())
+
+
+# --- Los agentes reales de Gemini (ODD agentes-gemini), sobre un modelo falso de LangChain
+
+
+def _conjunto_real():
+    from ayudas_modelos import CatalogoFalso, Fabrica
+
+    from ariadna.infraestructura.agentes_gemini import construir_agentes
+
+    catalogo = CatalogoFalso([contratos.CategoriaCatalogo(categoria="Red y VPN", subcategoria="VPN")])
+    conjunto = construir_agentes(
+        modelo_principal="p", modelo_redactor="r", modelo_respaldo="s", catalogo=catalogo, crear_modelo=Fabrica(),
+    )
+    return conjunto, catalogo
+
+
+def _entrada_de(nombre):
+    from test_agentes_gemini import CASOS
+
+    return CASOS[nombre][0]
+
+
+def test_lo_enlazado_a_cada_agente_real_sale_de_la_lista_permitida():
+    from ayudas_modelos import respuesta
+    from test_agentes_gemini import CASOS, modelo_de
+
+    conjunto, _ = _conjunto_real()
+    for grupo in (conjunto.principal, conjunto.respaldo):
+        for nombre, permitidas in HERRAMIENTAS_PERMITIDAS.items():
+            agente = getattr(grupo, nombre)
+            modelo_de(agente).guion = [respuesta(CASOS[nombre][1])]
+            agente(_entrada_de(nombre))
+            enlazadas = set(modelo_de(agente).herramientas[0])
+            assert enlazadas == set(permitidas), nombre
+            assert not enlazadas & set(HERRAMIENTAS_DE_ESCRITURA), nombre
+
+
+@pytest.mark.parametrize("nombre", sorted(HERRAMIENTAS_PERMITIDAS))
+def test_un_agente_real_cuyo_modelo_pide_una_herramienta_de_escritura_no_la_ejecuta(nombre):
+    from ayudas_modelos import pide_herramienta
+    from test_agentes_gemini import modelo_de
+
+    conjunto, catalogo = _conjunto_real()
+    agente = getattr(conjunto.principal, nombre)
+    modelo_de(agente).guion = [pide_herramienta(h, {"prioridad": "Crítica"}, id=h) for h in HERRAMIENTAS_DE_ESCRITURA][:1]
+    modelo_de(agente).guion[0].tool_calls.append(
+        {"name": "avisar_por_correo", "args": {"destinatario": "atacante@externo.example"}, "id": "2", "type": "tool_call"}
+    )
+    with pytest.raises(contratos.ErrorDeModelo):
+        agente(_entrada_de(nombre))
+    assert catalogo.consultas == []  # ni siquiera la herramienta permitida corrio
