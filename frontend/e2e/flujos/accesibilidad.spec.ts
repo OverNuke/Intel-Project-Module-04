@@ -89,10 +89,23 @@ test.describe("compacto (≤ 767 px)", () => {
     await expect(page.locator("table")).toBeHidden();
   });
 
-  test("la categoría se oculta a 1100 px o menos", async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 768 });
+  // El punto de corte es «hasta 1100 px»: en 1100 se oculta y en 1101 se muestra (no hay tablero a ese ancho).
+  for (const [ancho, visible] of [[1024, false], [1100, false], [1101, true]] as const) {
+    test(`la categoría ${visible ? "se muestra" : "se oculta"} a ${ancho} px`, async ({ page }) => {
+      await page.setViewportSize({ width: ancho, height: 768 });
+      await page.goto("/mesa/solicitudes");
+      const columna = page.getByRole("columnheader", { name: "Categoría" });
+      await (visible ? expect(columna).toBeVisible() : expect(columna).toBeHidden());
+    });
+  }
+
+  test("a 767 px ya son tarjetas y a 768 px sigue la tabla", async ({ page }) => {
+    await page.setViewportSize({ width: 767, height: 900 });
     await page.goto("/mesa/solicitudes");
-    await expect(page.getByRole("columnheader", { name: "Categoría" })).toBeHidden();
+    await expect(page.locator(".vista-tarjetas")).toBeVisible();
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(page.locator("table")).toBeVisible();
+    await expect(page.locator(".vista-tarjetas")).toBeHidden();
   });
 });
 

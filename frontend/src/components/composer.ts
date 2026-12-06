@@ -9,6 +9,8 @@ import { MOTIVO_ADJUNTO, MOTIVO_CERRADO, motivoEnvioDeshabilitado } from "../dom
 import { TEXTO } from "../domain/index.ts";
 import { botonIcono } from "./boton.ts";
 
+let contadorDeMotivos = 0;
+
 export interface EstadoCompositor {
   texto: string;
   cerrado: boolean;
@@ -20,16 +22,17 @@ export interface EstadoCompositor {
 
 /** Botón de pastilla del campo de mensaje: icono + texto (el texto se oculta a ≤ 767 px). */
 function botonPastilla(o: { accion: string; etiqueta: string; icono: string; tooltip: string; ancla?: string; deshabilitado?: boolean; controla?: string; descripcion?: string }): Seguro {
+  const idMotivo = o.descripcion ? `${o.descripcion}-${++contadorDeMotivos}` : undefined;
   return html`<button type="button"${atributos({
     class: "btn btn-secondary boton-compositor",
     "data-accion": o.accion,
     "aria-controls": o.controla,
     "aria-label": o.etiqueta,
     "aria-disabled": o.deshabilitado ? "true" : undefined,
-    "aria-describedby": o.deshabilitado ? o.descripcion : undefined,
+    "aria-describedby": o.deshabilitado ? idMotivo : undefined,
     "data-tooltip": o.tooltip,
     "data-tip": o.ancla,
-  })}>${icono(o.icono)}<span class="solo-escritorio">${o.etiqueta}</span>${o.deshabilitado && o.descripcion ? html`<span class="sr" id="${o.descripcion}">${o.tooltip}</span>` : ""}</button>`;
+  })}>${icono(o.icono)}<span class="solo-escritorio">${o.etiqueta}</span>${o.deshabilitado && idMotivo ? html`<span class="sr" id="${idMotivo}">${o.tooltip}</span>` : ""}</button>`;
 }
 
 export function adjuntosCompositor(e: EstadoCompositor): Seguro {
@@ -39,6 +42,7 @@ export function adjuntosCompositor(e: EstadoCompositor): Seguro {
 
 export function barraCompositor(e: EstadoCompositor): Seguro {
   const motivo = motivoEnvioDeshabilitado({ texto: e.texto, cerrado: e.cerrado });
+  const idMotivoEnviar = `motivo-enviar-${++contadorDeMotivos}`;
   const enviar = e.trabajando
     ? html`<button type="button" class="btn btn-secondary boton-enviar" data-accion="detener" aria-label="Detener" data-tooltip="Detener (Esc)" data-tip="end">${icono("square")}</button>`
     : html`<button type="button"${atributos({
@@ -46,10 +50,10 @@ export function barraCompositor(e: EstadoCompositor): Seguro {
         "data-accion": "enviar",
         "aria-label": "Enviar",
         "aria-disabled": motivo ? "true" : undefined,
-        "aria-describedby": motivo ? "motivo-enviar" : undefined,
+        "aria-describedby": motivo ? idMotivoEnviar : undefined,
         "data-tooltip": motivo ?? undefined,
         "data-tip": motivo ? "end" : undefined,
-      })}>${icono("arrow-up")}${motivo ? html`<span class="sr" id="motivo-enviar">${motivo}</span>` : ""}</button>`;
+      })}>${icono("arrow-up")}${motivo ? html`<span class="sr" id="${idMotivoEnviar}">${motivo}</span>` : ""}</button>`;
   return html`<div class="compositor__barra"><div class="row compositor__izquierda">${botonPastilla({
     accion: "alternar-chat", etiqueta: e.chatOculto ? "Mostrar chat" : "Ocultar chat", icono: e.chatOculto ? "eye" : "eye-off",
     tooltip: e.chatOculto ? "Mostrar chat" : "Ocultar chat", ancla: "start", controla: "hilo",

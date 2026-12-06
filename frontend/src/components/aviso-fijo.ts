@@ -8,5 +8,5 @@ import type { AvisoVista } from "../domain/index.ts";
 import { fragmentos } from "./mensaje.ts";
 
 export function avisoFijo(a: AvisoVista): Seguro {
-  return html`<section role="alert" aria-labelledby="aviso-titulo" class="aviso-fijo tone-${a.tono}"><div class="row aviso-fijo__titulo">${icono(a.icono)}<h2 id="aviso-titulo" class="t-section sin-margen">${a.titulo}</h2></div><p class="t-body aviso-fijo__texto">${fragmentos(a.contenido)}</p></section>`;
+  return html`<section role="alert" aria-labelledby="aviso-titulo-${a.tipo}" class="aviso-fijo tone-${a.tono}"><div class="row aviso-fijo__titulo">${icono(a.icono)}<h2 id="aviso-titulo-${a.tipo}" class="t-section sin-margen">${a.titulo}</h2></div><p class="t-body aviso-fijo__texto">${fragmentos(a.contenido)}</p></section>`;
 }

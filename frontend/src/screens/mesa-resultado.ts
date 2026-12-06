@@ -41,6 +41,12 @@ function tarjetaDe(r: Resultado): Tarjeta {
   }
 }
 
+/** La tarjeta completa de un resultado (también la usa la galería de componentes). */
+export function tarjetaDeResultado(r: Resultado): Seguro {
+  const t = tarjetaDe(r);
+  return html`<div class="card resultado" role="${t.rol}"><span class="${t.tono}">${icono(t.icono, "24")}</span><h2 class="t-title sin-margen">${t.titulo}</h2><p class="t-body sin-margen">${t.texto}</p>${t.datos ?? ""}${boton({ variante: "primary", texto: "Volver a la lista", extra: { "data-accion": "volver-lista" } })}</div>`;
+}
+
 export function montarResultado(contenedor: HTMLElement, params: Parametros, api: Api): PantallaMontada {
   let vivo = true;
   const id = params.id ?? "";
@@ -52,8 +58,7 @@ export function montarResultado(contenedor: HTMLElement, params: Parametros, api
     if (!vivo) return;
     // Sin decisión registrada no hay resultado que mostrar: se vuelve a la lista (Q-20).
     if (!r) return navegar("/mesa/solicitudes", { reemplazar: true });
-    const t = tarjetaDe(r);
-    region.innerHTML = html`<div class="card resultado" role="${t.rol}"><span class="${t.tono}">${icono(t.icono, "24")}</span><h2 class="t-title sin-margen">${t.titulo}</h2><p class="t-body sin-margen">${t.texto}</p>${t.datos ?? ""}${boton({ variante: "primary", texto: "Volver a la lista", extra: { "data-accion": "volver-lista" } })}</div>`.valor;
+    region.innerHTML = tarjetaDeResultado(r).valor;
   });
 
   const alHacerClic = (e: MouseEvent) => {

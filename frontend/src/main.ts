@@ -29,6 +29,16 @@ const rutas: Ruta[] = [
   { patron: "/chat/:hilo", clave: "chat", montar: (c, p) => montarChat(c, p, api, relojReal) },
 ];
 
+// Galería de componentes: solo en desarrollo. Con `import.meta.env.DEV` falso (producción) este bloque, y con él
+// el módulo importado, se elimina del paquete.
+if (import.meta.env.DEV) {
+  rutas.push({
+    patron: "/dev/galeria",
+    clave: "galeria",
+    montar: async (c) => (await import("./screens/galeria.ts")).montarGaleria(c, api),
+  });
+}
+
 const raiz = document.getElementById("app");
 if (raiz) {
   if (location.pathname === "/") navegar("/mesa/solicitudes", { reemplazar: true });

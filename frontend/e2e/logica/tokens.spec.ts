@@ -19,17 +19,17 @@ const sinComentarios = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const sinMedia = (css: string) => css.replace(/@media\s*\([^)]*\)/g, "@media");
 
 test.describe("tokens", () => {
-  const css = sinMedia(sinComentarios(readFileSync(join(RAIZ, "styles", "app.css"), "utf-8")));
+  const css = sinMedia(sinComentarios(["app.css", "galeria.css"].map((n) => readFileSync(join(RAIZ, "styles", n), "utf-8")).join("\n")));
 
-  test("app.css no usa colores literales", () => {
+  test("app.css y galeria.css no usan colores literales", () => {
     expect(css.match(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/g) ?? []).toEqual([]);
   });
 
-  test("app.css no usa longitudes literales (solo tokens, 0, % y fr)", () => {
+  test("app.css y galeria.css no usan longitudes literales (solo tokens, 0, % y fr)", () => {
     expect(css.match(/(?<![\w-])-?\d*\.?\d+(px|rem|em|vh|vw|dvh|ch)\b/g) ?? []).toEqual([]);
   });
 
-  test("app.css no escribe tipografía, sombras ni z-index a mano", () => {
+  test("app.css y galeria.css no escriben tipografía, sombras ni z-index a mano", () => {
     expect(css.match(/font-family\s*:\s*[^v;]*;|z-index\s*:\s*-?\d+|box-shadow\s*:\s*[^;]*\b\d+px/g) ?? []).toEqual([]);
   });
 

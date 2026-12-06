@@ -167,11 +167,6 @@ html.sin-desplazamiento { overflow: hidden; }
 .banda__texto { display: grid; }
 .banda__fase { font-weight: var(--text-label-weight); }
 .tono-apagado { color: var(--color-muted); }
-
-/* ---------- galería de componentes (solo desarrollo) ---------- */
-.galeria { display: grid; gap: var(--space-6); }
-.galeria__componente { display: grid; gap: var(--space-3); padding: var(--space-5); border: var(--border-hairline) solid var(--color-hairline); border-radius: var(--radius-lg); background: var(--color-surface); }
-.galeria__estado { display: grid; gap: var(--space-2); }
 .bloque { display: block; }
 /* El envoltorio que refresca el SLA no debe crear caja propia (sumaba altura a la fila). */
 [data-vence] { display: contents; }

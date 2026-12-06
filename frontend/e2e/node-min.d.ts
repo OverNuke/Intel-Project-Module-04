@@ -10,6 +10,9 @@ declare module "node:path" {
   export function resolve(...partes: string[]): string;
   export function dirname(ruta: string): string;
 }
+declare module "node:child_process" {
+  export function execSync(orden: string, opciones?: { cwd?: string; encoding?: "utf-8"; stdio?: "pipe" | "ignore" }): string;
+}
 declare module "node:url" {
   export function fileURLToPath(url: string | URL): string;
 }
