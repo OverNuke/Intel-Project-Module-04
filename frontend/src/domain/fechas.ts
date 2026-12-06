@@ -35,3 +35,9 @@ export function formatearFechaLimite(iso: string, estilo: EstiloFecha): string {
   }
   return `${dia} ${Number(p.day)} ${mes} ${p.year}, ${hora}`;
 }
+
+/** «10:42» en hora de la Ciudad de México. */
+export function horaDeLaCiudad(ms: number): string {
+  const p = partes(new Date(ms));
+  return `${p.hour}:${p.minute}`;
+}

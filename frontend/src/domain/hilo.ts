@@ -7,7 +7,7 @@
 import type { Fragmento } from "./borrador.ts";
 import type { Mensaje } from "./mensaje.ts";
 import type { Prioridad } from "./solicitud.ts";
-import { ESTADO_DE_TARJETA, NOTA, TEXTO, textoEmergencia, textoEscalamiento } from "./textos.ts";
+import { ESTADO_DE_TARJETA, NOTA, textoEmergencia, textoEscalamiento } from "./textos.ts";
 
 export const ESTADOS_DE_HILO = [
   "procesando",
@@ -178,4 +178,3 @@ export function vistaDeHilo(hilo: Hilo): VistaHilo {
   };
 }
 
-export { TEXTO };
