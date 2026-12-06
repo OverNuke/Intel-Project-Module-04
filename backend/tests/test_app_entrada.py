@@ -16,7 +16,12 @@ from ayudas import (
 from langgraph.types import Command
 
 from ariadna.aplicacion.contexto import Contexto
-from ariadna.aplicacion.enviar_mensaje import HiloInterrumpido, Respuesta, enviar_mensaje
+from ariadna.aplicacion.enviar_mensaje import (
+    RECURSION_LIMIT,
+    HiloInterrumpido,
+    Respuesta,
+    enviar_mensaje,
+)
 from ariadna.dominio import mensajes
 from ariadna.infraestructura.mesa_db import MesaDB
 from ariadna.infraestructura.reloj import RelojFijo
@@ -68,7 +73,7 @@ def test_el_primer_mensaje_arranca_el_grafo_con_lo_acordado(contexto):
         "recibido_en": HOY.isoformat(), "mensajes": ["No conecta la VPN"], "bandera": "ninguna",
         "evaluacion": [], "es_respuesta": False,
     }
-    assert config == {"configurable": {"thread_id": "h1"}, "recursion_limit": 40}
+    assert config == {"configurable": {"thread_id": "h1"}, "recursion_limit": RECURSION_LIMIT}
 
 
 def test_el_grafo_recibe_solo_texto_enmascarado(contexto):
@@ -142,7 +147,7 @@ def test_un_hilo_en_pregunta_se_reanuda_con_un_diccionario(contexto):
     assert isinstance(entrada, Command)
     assert entrada.resume == {"mensaje": "no", "bandera": "vacio", "evaluacion": []}
     assert entrada.resume is not None and not isinstance(entrada.resume, str)
-    assert config == {"configurable": {"thread_id": "h1"}, "recursion_limit": 40}
+    assert config == {"configurable": {"thread_id": "h1"}, "recursion_limit": RECURSION_LIMIT}
 
 
 def test_la_respuesta_a_una_pregunta_tambien_llega_enmascarada(contexto):

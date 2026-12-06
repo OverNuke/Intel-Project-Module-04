@@ -15,6 +15,7 @@ from ariadna.grafo.construir import construir_grafo
 from ariadna.grafo.puertos import Configuracion, Notificador, Reloj
 from ariadna.infraestructura.checkpointer import abrir_checkpointer, cerrar_checkpointer
 from ariadna.infraestructura.mesa_db import MesaDB
+from ariadna.infraestructura.reintentos_modelo import ESPERAS_MODELO
 
 ARCHIVO_DE_LA_MESA = "mesa.db"  # tickets, folios, contactos, aprobaciones, avisos, medicion
 ARCHIVO_DEL_ESTADO = "estado.db"  # el checkpointer: el estado de cada hilo y su pausa
@@ -34,7 +35,7 @@ def abrir_aplicacion(
     festivos: Any,
     config: Configuracion,
     reloj: Reloj,
-    esperas: Sequence[float] = (10, 30, 60),
+    esperas: Sequence[float] = ESPERAS_MODELO,
     dormir: Callable[[float], None] = time.sleep,
 ) -> Aplicacion:
     """Crea la carpeta si falta, abre las dos bases y arma el grafo.

@@ -166,6 +166,23 @@ def hilo_cerrado() -> str:
     return "Esa solicitud ya está cerrada. Si necesitas algo más, inicia una solicitud nueva."
 
 
+def servicio_no_disponible(codigo: int | None = None) -> str:
+    """El modelo no se puede usar (4xx o caida de red). Con `codigo` el texto abre con "Error 401."; sin el, no.
+
+    No dice que se avisó a alguien: este camino no avisa. El texto es fijo; el codigo es un entero del proveedor.
+    """
+    return _con_codigo(codigo) + "Lo sentimos, tenemos problemas técnicos. El servicio se restablecerá a la brevedad."
+
+
+def _con_codigo(codigo: int | None) -> str:
+    return "" if codigo is None else f"Error {codigo}. "
+
+
+def limite_de_pasos() -> str:
+    """Red de seguridad si el grafo excede `recursion_limit` (registro M3). No dice que se avisó a nadie: no se avisó."""
+    return "No pude terminar de procesar tu solicitud. Comunícate directamente con la mesa de TI."
+
+
 # --- Motivo de transferencia -> texto (DP-17)
 
 _TEXTO_DE_MOTIVO = {

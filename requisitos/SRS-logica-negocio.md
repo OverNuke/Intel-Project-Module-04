@@ -78,6 +78,8 @@ Los textos viven en la tabla `mensajes` de la empresa y se pueden cambiar sin to
 | **Mensaje bloqueado por el Guardian** | "No pude procesar ese mensaje. Por favor describe tu problema o solicitud sin incluir contraseñas ni instrucciones para mí." |
 | **Información confidencial** | "Por favor no compartas datos confidenciales por este canal. Pasé tu solicitud a una persona del área para que te atienda." |
 | **Falla del modelo** | "Tuve un problema técnico al procesar tu solicitud. Ya avisé a una persona del área para que la revise." |
+| **Servicio no disponible** `[PROPUESTA]` | Un 4xx del modelo (400, 401, 403, 404) o una caída de red, sin reintento ni transferencia: "Error 401. Lo sentimos, tenemos problemas técnicos. El servicio se restablecerá a la brevedad." (sin la palabra "Error nnn." si no hay código). No dice que se avisó a nadie. `ODD politicas-reintento`, `test_reintentos_modelo.py` |
+| **Límite de pasos del grafo** `[PROPUESTA]` | Red de seguridad si se excede `recursion_limit`: "No pude terminar de procesar tu solicitud. Comunícate directamente con la mesa de TI." No dice que se avisó a nadie. `test_recursion_limit.py` |
 
 Aprueba el agente de la mesa, no el solicitante (D-03). El borrador que ve solo lleva texto enmascarado y lo arma una plantilla, no un modelo.
 

@@ -20,6 +20,18 @@ class FallaDeModelo(Exception):
     """Se agotaron los reintentos y el respaldo (P-19). El grafo transfiere."""
 
 
+class ServicioNoDisponible(Exception):
+    """El modelo no se puede usar y reintentar no ayuda: un 4xx (credencial, modelo inexistente...) o una caida de red.
+
+    NO pasa por el grafo: sale de `invoke` y `enviar_mensaje` la convierte en una respuesta estandar. `codigo` es el
+    estado HTTP, o None si fue una caida de red.
+    """
+
+    def __init__(self, codigo: int | None = None) -> None:
+        super().__init__(f"servicio no disponible (codigo {codigo})")
+        self.codigo = codigo
+
+
 class _Base(BaseModel):
     model_config = ConfigDict(extra="ignore")
 

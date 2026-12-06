@@ -8,15 +8,21 @@ ya calculada. El original no se guarda ni se pasa a nada que LangSmith pueda tra
 from dataclasses import dataclass
 from typing import Any
 
+from langgraph.errors import GraphRecursionError
 from langgraph.types import Command, Overwrite
 
+from ariadna.agentes.contratos import ServicioNoDisponible
 from ariadna.aplicacion.contexto import Contexto
 from ariadna.dominio import mensajes
 from ariadna.dominio.guardian import guardar
 from ariadna.dominio.riesgo import EvaluacionRiesgo, Salida, decidir_precedencia, evaluar_listas
 from ariadna.grafo.estado import activaciones_a_dicts
 
-RECURSION_LIMIT = 40
+# Registro M3. El valor por defecto de LangGraph 1.2.24 es 10007: no protege de un bucle. El contador es por llamada a
+# `invoke` (cada pausa lo reinicia). Medido sobre el grafo real con `diseno/evidencia/recursion_limit.py`, el tramo
+# legal mas largo necesita 15 (una llamada nueva que termina en `transferir` tras agotar el reintento de formato);
+# 15 + margen de 5 = 20. `test_recursion_limit.py` fija la medicion: si cambia una arista, falla y hay que recalcular.
+RECURSION_LIMIT = 20
 
 # DP-14: tras "¿Qué problema tienes?" la siguiente respuesta empieza una corrida nueva en el mismo hilo.
 # Los valores de la corrida anterior se borran para que ninguna ruta lea algo viejo.
@@ -41,6 +47,25 @@ class Respuesta:
 
 def configuracion_de_hilo(id_hilo: str) -> dict[str, Any]:
     return {"configurable": {"thread_id": id_hilo}, "recursion_limit": RECURSION_LIMIT}
+
+
+def _invocar(ctx: Contexto, entrada: Any, config: dict[str, Any]) -> Respuesta | None:
+    """Corre el grafo. Dos fallas conocidas devuelven una respuesta estandar y no la excepcion cruda:
+
+    - exceder `recursion_limit` (registro M3) -> `limite_de_pasos`;
+    - `ServicioNoDisponible` (un 4xx del modelo o una caida de red; ver `infraestructura/reintentos_modelo.py`)
+      -> `servicio_no_disponible`, con el codigo si lo hay.
+
+    Cualquier otro error sale visible. En ambos casos el hilo queda a medias, como con cualquier excepcion de un nodo:
+    el siguiente mensaje de ese hilo lanzaria `HiloInterrumpido` (limite conocido).
+    """
+    try:
+        ctx.grafo.invoke(entrada, config)
+    except GraphRecursionError:
+        return Respuesta(mensajes.limite_de_pasos(), "limite_de_pasos")
+    except ServicioNoDisponible as falla:
+        return Respuesta(mensajes.servicio_no_disponible(falla.codigo), "servicio_no_disponible")
+    return None
 
 
 def pausa_de(estado: Any) -> dict[str, Any] | None:
@@ -76,8 +101,9 @@ def _correr_riesgo(
         "recibido_en": recibido_en, "mensajes": Overwrite([enmascarado]),
         "bandera": bandera, "evaluacion": evaluacion, "es_respuesta": False,
     }
-    ctx.grafo.invoke(entrada | _REINICIO, config)  # una corrida nueva cada vez, aunque la anterior termino
-    return leer_respuesta(ctx.grafo.get_state(config))
+    # una corrida nueva cada vez, aunque la anterior termino
+    desborde = _invocar(ctx, entrada | _REINICIO, config)
+    return desborde or leer_respuesta(ctx.grafo.get_state(config))
 
 
 def enviar_mensaje(
@@ -144,14 +170,15 @@ def enviar_mensaje(
             }
             if reinicia:
                 entrada |= _REINICIO | {"mensajes": Overwrite([enmascarado])}
-            ctx.grafo.invoke(entrada, config)
+            desborde = _invocar(ctx, entrada, config)
         else:
             # DP-8: siempre un diccionario; `Command(resume=None)` revienta en LangGraph 1.2.24.
-            ctx.grafo.invoke(
+            desborde = _invocar(
+                ctx,
                 Command(resume={"mensaje": enmascarado, "bandera": bandera, "evaluacion": evaluacion}),
                 config,
             )
-        respuesta = leer_respuesta(ctx.grafo.get_state(config))
+        respuesta = desborde or leer_respuesta(ctx.grafo.get_state(config))
 
     registro.guardar_mensaje(empresa_id, id_mensaje, id_hilo, recibido_en, respuesta.respuesta)
     return respuesta

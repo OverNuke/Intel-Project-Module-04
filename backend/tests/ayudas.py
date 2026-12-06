@@ -112,9 +112,14 @@ AGENTES = ("enrutador", "validador", "clasificador", "redactor")
 
 def armar_contexto(
     ruta, *, guiones=None, respaldos=None, festivos=None, esperas=(0, 0, 0), reloj=None,
-    empresa_id="ALFA", fallos_de_envio=0, config=None, sustitutos=None,
+    empresa_id="ALFA", fallos_de_envio=0, config=None, sustitutos=None, envolver=None,
 ):
-    """Arma el grafo real. Los agentes sin guion fallan si se les llama (GuionAgotado)."""
+    """Arma el grafo real. Los agentes sin guion fallan si se les llama (GuionAgotado).
+
+    `envolver(agente)` se aplica a los ocho agentes antes de entregarlos al grafo (p. ej. el traductor
+    de errores de modelo). `Armado.principal` y `Armado.respaldo` guardan los simulados SIN envolver,
+    para poder contar llamadas.
+    """
     from datetime import datetime
     from zoneinfo import ZoneInfo
 
@@ -141,8 +146,13 @@ def armar_contexto(
     principal.update(sustitutos or {})  # p. ej. un AgenteObediente en lugar del simulado
     respaldo = {n: AgenteSimulado(f"{n}-respaldo", respaldos.get(n, [])) for n in AGENTES}
     dormidas: list = []
+    envolver = envolver or (lambda agente: agente)
+    entregados = (
+        Agentes(**{n: envolver(a) for n, a in principal.items()}),
+        Agentes(**{n: envolver(a) for n, a in respaldo.items()}),
+    )
     deps = {
-        "agentes": ConjuntoAgentes(Agentes(**principal), Agentes(**respaldo)),
+        "agentes": ConjuntoAgentes(*entregados),
         "notificador": notificador, "festivos": festivos, "registro": db, "config": config,
         "reloj": reloj, "esperas": esperas, "dormir": dormidas.append,
     }

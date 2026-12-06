@@ -197,6 +197,9 @@ def _todas():
     yield mensajes.entrada_vacia()
     yield mensajes.espera_aprobacion()
     yield mensajes.hilo_cerrado()
+    yield mensajes.limite_de_pasos()
+    yield mensajes.servicio_no_disponible()
+    yield mensajes.servicio_no_disponible(401)
 
 
 def test_todas_las_plantillas_son_cortas_con_una_sola_pregunta_y_sin_llaves():
