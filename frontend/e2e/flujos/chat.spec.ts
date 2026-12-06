@@ -86,6 +86,16 @@ test.describe("Chat · campo de mensaje", () => {
     expect(guardado).toEqual({ local: {}, sesion: {} });
   });
 
+  test("si el envío falla, el texto escrito se conserva y se avisa", async ({ page }) => {
+    await page.goto("/chat/seguimiento?escenario=error");
+    const campo = page.getByLabel("Mensaje");
+    await campo.fill("Mi laptop se apaga sola.");
+    await campo.press("Enter");
+    await expect(page.getByRole("alert")).toContainText("No pudimos enviar tu mensaje. Inténtalo de nuevo.");
+    await expect(campo).toHaveValue("Mi laptop se apaga sola.");
+    await expect(page.locator("#hilo .msg--user")).toHaveCount(1);
+  });
+
   test("el texto del usuario es un dato: el HTML no se interpreta", async ({ page }) => {
     await page.goto("/chat/seguimiento");
     await page.getByLabel("Mensaje").fill('<img src=x onerror="window.__xss=1"><b>negrita</b>');

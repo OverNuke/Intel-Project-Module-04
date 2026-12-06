@@ -20,5 +20,5 @@ export function alerta(o: OpcionesAlerta): Seguro {
   const rol = o.role ? html` role="${o.role}"` : "";
   return o.accion
     ? html`<div class="${clase}"${rol}><div class="alerta__contenido">${cuerpo}</div>${o.accion}</div>`
-    : html`<div class="${clase}">${cuerpo}</div>`;
+    : html`<div class="${clase}"${rol}>${cuerpo}</div>`;
 }

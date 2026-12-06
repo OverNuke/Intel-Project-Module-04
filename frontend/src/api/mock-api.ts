@@ -165,6 +165,7 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
     },
     async enviarMensaje(id, texto, opcionesEnvio: OpcionesDeEnvio = {}) {
       await pausa(opcionesEnvio.signal);
+      if (escenario === "error") throw new ErrorDeApi("No se pudo enviar el mensaje");
       const actual = hilos.get(id) ?? hiloVacio(id, { ...DATOS_POR_OMISION });
       const nuevo = procesar(actual, texto, opcionesEnvio.adjuntos ?? []);
       hilos.set(id, nuevo);

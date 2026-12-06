@@ -116,6 +116,15 @@ test.describe("Mesa · borrador (A2)", () => {
     await expect(page.getByText("Nadie puede decidir dos veces.")).toBeVisible();
   });
 
+  test("si falla el registro, la ventana sigue abierta y no se decide nada", async ({ page }) => {
+    await page.goto("/mesa/solicitudes/PROV-0039?escenario=error");
+    await page.getByRole("button", { name: "Aprobar" }).click();
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText("No pudimos registrar tu decisión.");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).toHaveURL(/PROV-0039/);
+    await expect(page).not.toHaveURL(/resultado/);
+  });
+
   test("llegó tarde: la decisión se ignora", async ({ page }) => {
     await page.goto("/mesa/solicitudes/PROV-0039?escenario=tarde");
     await page.getByRole("button", { name: "Aprobar" }).click();

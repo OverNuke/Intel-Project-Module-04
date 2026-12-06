@@ -128,7 +128,10 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
       // Detener o fallar devuelve el hilo al estado anterior; el texto del usuario no se pierde.
       hilo = aplicarEvento(antes, { tipo: "detenido" });
       fase = null;
-      if (!(e instanceof DOMException && e.name === "AbortError") && e instanceof ErrorDeApi) errorDeEnvio = true;
+      if (!(e instanceof DOMException && e.name === "AbortError") && e instanceof ErrorDeApi) {
+        errorDeEnvio = true;
+        texto = limpio;
+      }
     }
     detenerReloj();
     control = null;

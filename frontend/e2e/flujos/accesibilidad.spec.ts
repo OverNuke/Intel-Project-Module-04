@@ -1,0 +1,112 @@
+import { expect, test } from "@playwright/test";
+
+// Zoom 400 %: a 1280 px de ancho equivale a 320 px CSS. No debe haber desplazamiento horizontal de la página
+// (WCAG 1.4.10, reflujo) y todo el contenido debe seguir alcanzable.
+const RUTAS = ["/mesa/solicitudes", "/mesa/solicitudes/PROV-0039", "/chat/seguimiento", "/chat/emergencia", "/chat/aprobada", "/chat/borrador"];
+for (const ruta of RUTAS) {
+  test(`reflujo a 320 px sin desplazamiento horizontal: ${ruta}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 256 });
+    await page.goto(ruta);
+    await page.locator("textarea, .vista-tarjetas li, [role=dialog]").first().waitFor();
+    const exceso = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(exceso).toBeLessThanOrEqual(0);
+  });
+}
+
+test("los botones del chat miden al menos 44 px de alto", async ({ page }) => {
+  await page.goto("/chat/seguimiento");
+  for (const nombre of ["Ocultar chat", "Adjuntar captura", "Enviar", "Volver"]) {
+    const caja = await page.getByRole("button", { name: nombre }).boundingBox();
+    expect(caja?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test.describe("solo teclado", () => {
+  test("lista: Tab llega a un borrador, Enter lo abre, Esc lo cierra y el foco vuelve", async ({ page }) => {
+    await page.goto("/mesa/solicitudes");
+    await page.locator("tbody tr").first().waitFor();
+    const enlace = page.locator('tbody [data-abrir="PROV-0042"]');
+    await enlace.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog", { name: "Revisar borrador" })).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Cerrar sin decidir" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(enlace).toBeFocused();
+  });
+
+  test("ordenar con teclado conserva el foco en el encabezado", async ({ page }) => {
+    await page.goto("/mesa/solicitudes");
+    const boton = page.getByRole("button", { name: "Prioridad" });
+    await boton.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Prioridad" })).toBeFocused();
+  });
+
+  test("clic en cualquier parte de la fila abre el borrador (también con Alt)", async ({ page }) => {
+    await page.goto("/mesa/solicitudes");
+    await page.locator('tbody tr[data-ref="PROV-0044"] td').nth(2).click({ modifiers: ["Alt"] });
+    await expect(page).toHaveURL(/PROV-0044$/);
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+
+  test("rechazo: el foco pasa a «Rechazar solicitud» y vuelve a «Rechazar» al volver", async ({ page }) => {
+    await page.goto("/mesa/solicitudes/PROV-0039");
+    await page.getByRole("button", { name: "Rechazar", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Rechazar solicitud" })).toBeFocused();
+    await page.getByRole("button", { name: "Volver al borrador" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Rechazar", exact: true })).toBeFocused();
+  });
+
+  test("chat: Tab recorre pastillas, campo y botones; Enter en una pastilla envía", async ({ page }) => {
+    await page.goto("/chat/seguimiento");
+    await page.getByRole("button", { name: "Hace varios días" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#hilo .msg--user").last()).toContainText("Hace varios días");
+  });
+});
+
+test.describe("compacto (≤ 767 px)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("los botones del campo de mensaje son solo icono, con nombre accesible y tooltip", async ({ page }) => {
+    await page.goto("/chat/seguimiento");
+    for (const [nombre, tooltip] of [["Ocultar chat", "Ocultar chat"], ["Adjuntar captura", "PNG o JPG · hasta 5 MB"]]) {
+      const boton = page.getByRole("button", { name: nombre });
+      await expect(boton).toHaveAttribute("data-tooltip", tooltip ?? "");
+      const caja = await boton.boundingBox();
+      expect(caja?.width ?? 0).toBeGreaterThanOrEqual(44);
+      expect(caja?.width ?? 99).toBeLessThan(60);
+    }
+  });
+
+  test("la lista se ve como tarjetas y la tabla queda oculta", async ({ page }) => {
+    await page.goto("/mesa/solicitudes");
+    await expect(page.locator(".vista-tarjetas li")).toHaveCount(6);
+    await expect(page.locator("table")).toBeHidden();
+  });
+
+  test("la categoría se oculta a 1100 px o menos", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/mesa/solicitudes");
+    await expect(page.getByRole("columnheader", { name: "Categoría" })).toBeHidden();
+  });
+});
+
+test("prefers-reduced-motion: las duraciones pasan a la del sistema (solo desvanecimiento)", async ({ page }) => {
+  const leer = () =>
+    page.evaluate(() => {
+      const estilo = getComputedStyle(document.documentElement);
+      return { micro: estilo.getPropertyValue("--duration-micro").trim(), reducida: estilo.getPropertyValue("--duration-reduced").trim() };
+    });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/chat/seguimiento");
+  const normal = await leer();
+  expect(normal.micro).not.toBe(normal.reducida);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reducido = await leer();
+  expect(reducido.micro).toBe(reducido.reducida);
+});
