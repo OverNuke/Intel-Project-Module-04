@@ -1,5 +1,5 @@
 # frontend-v1
-**Estado:** en curso (etapa 1 de 9 cerrada; falta el OK de Keff para seguir) · **Fecha:** 2026-12-06
+**Estado:** en curso (implementación autorizada de corrido, ver L6) · **Fecha:** 2026-12-06
 Objetivo: construir el frontend web de Ariadna (aprobación de la mesa y estados del chat) a partir de los tableros del canvas, con datos simulados. Rama: `odd/frontend-v1` (parte de `main`, sin commits ajenos) · Marco: ODD · Entrega: `ask-on-risk`, sin push · Ejecutor de pruebas: ninguno todavía; el encargo pide Playwright y axe-core (se instalan en T2).
 Relacionado: `odd/tasks/frontend-prototipo.md` (especificación previa; ver L3). Los documentos del frontend viven en `frontend/docs/` (ver L2).
 
@@ -24,15 +24,23 @@ Las citas son literales del encargo (L1). El número entre paréntesis es la sec
 ## Tareas
 Ruta de todas: inline (cadena dependiente, sin razón de escritor delegado). Tamaño: grande (no se reanuda desde `git diff` y depende de tableros que faltan). Regla del repo: una etapa a la vez; al cerrar cada una se detiene y se espera el OK de Keff.
 
-- [x] T1 · S1, S2 · Etapa 1: inventario (`frontend/docs/inventario.md`) y primeras preguntas abiertas (`frontend/docs/preguntas-abiertas.md`). Evidencia: commit `docs(frontend): inventario de tableros y preguntas abiertas` en esta rama. **Parcial por falta de entrada:** los 21 tableros del bundle son todos de la página B; faltan los de la Mesa (A) y `canvas.json`.
+- [x] T1 · S1, S2 · Etapa 1: inventario (`frontend/docs/inventario.md`, 32 tableros) y preguntas abiertas (`frontend/docs/preguntas-abiertas.md`). Evidencia: commits `docs(frontend): inventario de tableros y preguntas abiertas (etapa 1)` y el que lo completa con A (ver `git log`).
 - [ ] T2 · S3, S6, S10 · Etapa 2: proyecto base (`frontend/`), tokens, fuentes, sprite de iconos (reconstruido, ver Q-07), utilidades de accesibilidad. Pide autorización explícita de dependencias.
 - [ ] T3 · S5 · Etapa 3: componentes del punto 5, cada uno con su prueba.
-- [ ] T4 · S4, S7 · Etapa 4: A1, A2 (con rechazo) y A3. **Bloqueada:** no hay tableros A.
-- [ ] T5 · S8, S9 · Etapa 5: chat, 17 situaciones como máquina de estados del hilo. **Bloqueada para la fixture de aprobada:** Q-02 (folio con prioridad Crítica).
-- [ ] T6 · S4 · Etapa 6: vista del usuario del borrador («Abrir borrador»). **Bloqueada:** ningún tablero trae ese disparador.
+- [ ] T4 · S4, S7 · Etapa 4: A1, A2 (con rechazo) y A3.
+- [ ] T5 · S8, S9 · Etapa 5: chat, 17 situaciones como máquina de estados del hilo (Q-02: se usan los datos del canvas y se avisa).
+- [ ] T6 · S4 · Etapa 6: vista del usuario del borrador («Abrir borrador», tablero A2-Usuario).
 - [ ] T7 · S6 · Etapa 7: tema oscuro tras el interruptor.
 - [ ] T8 · S12 · Etapa 8: Playwright, axe-core, capturas comparadas.
 - [ ] T9 · S1 · Etapa 9: `preguntas-abiertas.md` completo.
+
+## Condiciones de parada (L6: «no pares hasta encontrar una excepción»)
+Se trabaja de corrido por las etapas T2 a T9. Se detiene y se pregunta a Keff solo ante:
+1. Un caso SDD: `api-contract.md` o el cliente simulado empiezan a definir semántica de aprobación, vencimiento o folio.
+2. Una dependencia fuera de las cuatro autorizadas (Vite, TypeScript, Playwright, axe-core; ver L2). `@playwright/test` cuenta como Playwright; `@axe-core/playwright` no cuenta como `axe-core`.
+3. Una prueba que contradice la spec, el SRS o una decisión (regla del repo: no se cambia la prueba para que pase).
+4. Cualquier aviso de consentimiento o revisión nativa (se relaya sin cambios).
+Fuera de estos casos, un conflicto del diseño con el SRS se registra en `preguntas-abiertas.md` y se sigue con el supuesto escrito.
 
 ## Log
 - **L1 (2026-12-06, Keff, encargo original, literal; el pegado venía con la referencia `@banco-contexto/artefactos/frontend-v1.html`):**
@@ -149,5 +157,7 @@ Trabaja por etapas y haz commits pequeños con mensajes claros. Después de cada
 - **L3 (2026-12-06, Claude): relación con `odd/tasks/frontend-prototipo.md`.** Este encargo resuelve su D1 («datos de ejemplo», sin conexión al backend) y su D2 (stack Vite + TypeScript, Playwright, axe-core). Cubre la parte S13 de ese documento (A: aprobación de la mesa; B: estados del chat). **No cubre** el shell del Usuario (Inicio, Mis tickets, Detalle, ¿Qué necesitas?, Mi equipo), Landing ni Acceso (sus T3 y T5): siguen abiertos allí. Ese documento recibe una entrada L4 que remite a este.
 - **L4 (2026-12-06, Claude): marco ODD, no SDD.** Esto es ODD porque el cliente es simulado, igual que S13 de `frontend-prototipo` («Diseñarlas es ODD; conectarlas ... sigue siendo SDD»). `api-contract.md` solo describe lo que el frontend espera; si empieza a definir semántica de aprobación, vencimiento o folio, eso pasa a SDD. La fixture que simula «nadie decide dos veces» y el vencimiento de 24 h es un doble de prueba del frontend, no una implementación de BR-11 ni de FR-25.
 - **L5 (2026-12-06, Claude): diferencia con el protocolo de la herramienta.** Este documento sigue el orden de gentle-ai (cabecera, Specs, Tareas, Log al final) y no el de `odd/PLANTILLA.md` (Objetivo, Requisitos, Pasos, Cómo se comprueba, Decisiones, Evidencia), igual que `frontend-prototipo`. Manda la herramienta (`CLAUDE.md`). Las secciones de la plantilla que no caben aquí: «cómo se comprueba» está en S12 y la evidencia irá en cada tarea.
+- **L6 (2026-12-06, Keff, literal):** «Voy a exportar el folder completo analiza, luego implementa no pares hasta encontrar una excepcion @banco-contexto/Ariadna-Aprobación-mesa-y-estados-chat-project\» Efecto: Q-01 resuelta (32 tableros, `canvas.json`, `ds/`); la regla «una etapa a la vez, al cerrar espera» de `CLAUDE.md` se sustituye, para este cambio, por las condiciones de parada de arriba. El bundle `frontend-v1.html` deja de ser fuente.
+- **L7 (2026-12-06, Claude): Q-02 con la matriz.** La matriz de prioridad (SRS FR-14) da Alto × Alta = Crítica, así que PROV-0039 es coherente; lo que choca con el SRS es que una Crítica llegue a aprobación (FR-32, D-05). Cambiar solo la prioridad dejaría un trío incoherente: se conservan los datos del canvas, aislados en una fixture, y se avisa (Q-02).
 - **Riesgo (etapa 1):** `Risk: none` (solo documentos). Etapas posteriores: dependencias (ítem 5) en T2; contrato `api-contract.md` (ítem 3) si se publica como contrato consumido por otro equipo.
-- **Siguiente paso:** esperar a Keff. Una pregunta pendiente: exportar la página A del canvas y `canvas.json`. El resto está como avisos en `frontend/docs/preguntas-abiertas.md`.
+- **Siguiente paso:** T2 (proyecto base).
