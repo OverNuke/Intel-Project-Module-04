@@ -1,0 +1,97 @@
+// Enrutado en el cliente (History API), un módulo por pantalla. Sin librerías.
+export type Parametros = Record<string, string>;
+
+export interface PantallaMontada {
+  /** Se llama si cambia la ruta pero sigue la misma pantalla (p. ej. de la lista al detalle del borrador). */
+  actualizar?(params: Parametros): void;
+  desmontar(): void;
+}
+
+export interface Ruta {
+  /** Patrón con `:parametros`, p. ej. `/mesa/solicitudes/:id`. */
+  patron: string;
+  /** Rutas con la misma clave comparten pantalla y no se vuelven a montar al pasar de una a otra. */
+  clave: string;
+  montar(contenedor: HTMLElement, params: Parametros): PantallaMontada | Promise<PantallaMontada>;
+}
+
+const ESTADO_HISTORIAL = "ariadna";
+
+function compilar(patron: string): { re: RegExp; nombres: string[] } {
+  const nombres: string[] = [];
+  const fuente = patron.replace(/:([a-zA-Z]+)/g, (_t, nombre: string) => {
+    nombres.push(nombre);
+    return "([^/]+)";
+  });
+  return { re: new RegExp(`^${fuente}/?$`), nombres };
+}
+
+export function coincidir(rutas: readonly Ruta[], ruta: string): { ruta: Ruta; params: Parametros } | null {
+  for (const r of rutas) {
+    const { re, nombres } = compilar(r.patron);
+    const m = re.exec(ruta);
+    if (m) {
+      const params: Parametros = {};
+      nombres.forEach((n, i) => {
+        params[n] = decodeURIComponent(m[i + 1] ?? "");
+      });
+      return { ruta: r, params };
+    }
+  }
+  return null;
+}
+
+let rutasActuales: readonly Ruta[] = [];
+let contenedorActual: HTMLElement | null = null;
+let montada: { clave: string; pantalla: PantallaMontada } | null = null;
+let version = 0;
+
+/** Navega sin recargar. Conserva `?escenario=` y `?modo=` para que sigan valiendo al cambiar de pantalla. */
+export function navegar(ruta: string, opciones: { reemplazar?: boolean } = {}): void {
+  const destino = `${ruta}${location.search}`;
+  const estado = { [ESTADO_HISTORIAL]: true, indice: (history.state?.indice ?? 0) + (opciones.reemplazar ? 0 : 1) };
+  if (opciones.reemplazar) history.replaceState(estado, "", destino);
+  else history.pushState(estado, "", destino);
+  void resolver();
+}
+
+/** `true` si hay una entrada anterior dentro de la app (para que «cerrar» pueda volver sin salir del sitio). */
+export function hayHistorialInterno(): boolean {
+  return (history.state?.indice ?? 0) > 0;
+}
+
+export function volver(): void {
+  history.back();
+}
+
+async function resolver(): Promise<void> {
+  if (!contenedorActual) return;
+  const miVersion = ++version;
+  const encontrada = coincidir(rutasActuales, location.pathname);
+  if (!encontrada) {
+    navegar("/mesa/solicitudes", { reemplazar: true });
+    return;
+  }
+  const { ruta, params } = encontrada;
+  if (montada && montada.clave === ruta.clave && montada.pantalla.actualizar) {
+    montada.pantalla.actualizar(params);
+    return;
+  }
+  montada?.pantalla.desmontar();
+  montada = null;
+  contenedorActual.replaceChildren();
+  const pantalla = await ruta.montar(contenedorActual, params);
+  if (miVersion !== version) {
+    pantalla.desmontar();
+    return;
+  }
+  montada = { clave: ruta.clave, pantalla };
+}
+
+export function iniciarRouter(contenedor: HTMLElement, rutas: readonly Ruta[]): void {
+  contenedorActual = contenedor;
+  rutasActuales = rutas;
+  if (history.state?.[ESTADO_HISTORIAL] !== true) history.replaceState({ [ESTADO_HISTORIAL]: true, indice: 0 }, "", location.href);
+  window.addEventListener("popstate", () => void resolver());
+  void resolver();
+}

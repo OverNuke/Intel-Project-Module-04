@@ -1,0 +1,44 @@
+/* TicketGuía AI — EXTENSIÓN PROPUESTA: modo oscuro.
+   No forma parte de tokens.css v1.5.2; requiere aprobación del sistema de diseño.
+   Uso: <div data-theme="azul" data-mode="oscuro">. Cargar después de tokens.css.
+   Mismos nombres de token; solo cambian los valores de color. Contrastes verificados:
+   texto 4.5:1 o más, bordes de control 3:1 o más, anillo de foco 3:1 o más. */
+[data-mode="oscuro"] {
+  color-scheme: dark;
+  --color-canvas: #121214;
+  --color-surface: #1a1a1e;
+  --color-container: #232328;
+  --color-field: #202025;
+  --color-ink: #f4f4f5;
+  --color-muted: #a3a3ad;
+  --color-hairline: #2e2e35;
+  --color-border-control: #7a7a86;
+  --color-accent: #f4f4f5;
+  --color-accent-hover: #d4d4d8;
+  --color-on-accent: #18181b;
+  --color-accent-text: #f4f4f5;
+  --color-accent-tint: #2a2a30;
+  --color-inverted: #f4f4f5;
+  --color-on-inverted: #18181b;
+  --color-on-inverted-muted: #52525b;
+  --color-chart-muted: #7a7a86;
+  --color-scrim: rgba(0, 0, 0, 0.4);
+  --status-error-text: #ff9a90;
+  --status-error-tint: #3b1c1a;
+  --status-warning-text: #f2b955;
+  --status-warning-tint: #33260c;
+  --status-info-text: #8ab8f5;
+  --status-info-tint: #14263d;
+  --status-success-text: #6fd39b;
+  --status-success-tint: #12301f;
+  --status-neutral-text: #bdbdc7;
+  --status-neutral-tint: #2a2a30;
+  --shadow-e1: 0 8px 24px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+[data-mode="oscuro"][data-theme="azul"] {
+  --color-accent: #6c93f0;
+  --color-accent-hover: #86a6f5;
+  --color-on-accent: #0a1330;
+  --color-accent-text: #9db8f9;
+  --color-accent-tint: #1b2640;
+}

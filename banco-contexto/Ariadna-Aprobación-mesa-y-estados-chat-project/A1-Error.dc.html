@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--color-canvas:#f4f4f5;--color-surface:#ffffff;--color-container:#ebebed;--color-field:#f4f4f5;--color-ink:#18181b;--color-muted:#55555f;--color-hairline:#e4e4e7;--color-border-control:#8b8b95;--color-accent:#1c1c21;--color-accent-hover:#3f3f46;--color-on-accent:#ffffff;--color-accent-text:#1c1c21;--color-accent-tint:#ededef;--color-inverted:#1c1c21;--color-on-inverted:#ffffff;--color-on-inverted-muted:#b4b4be;--color-chart-muted:#8b8b95;--color-scrim:#18181b1f;--status-error-text:#b42318;--status-error-tint:#fdecea;--status-warning-text:#8a5300;--status-warning-tint:#fff4db;--status-info-text:#1d5aa6;--status-info-tint:#eaf2fc;--status-success-text:#1c7341;--status-success-tint:#e9f6ee;--status-neutral-text:#4e4e58;--status-neutral-tint:#efeff1;--shadow-e1:0 8px 24px rgba(24, 24, 27, 0.12), 0 1px 2px rgba(24, 24, 27, 0.06);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:56px;--radius-sm:6px;--radius-md:12px;--radius-lg:20px;--radius-xl:24px;--radius-full:999px;--size-rail:80px;--size-topbar:72px;--size-row:44px;--size-control:44px;--size-pill:28px;--size-icon-sm:16px;--size-icon-md:20px;--size-icon-lg:24px;--size-island:44px;--size-island-rail:60px;--size-island-panel:420px;--size-node:24px;--size-node-sm:16px;--size-connector:2px;--size-form-panel:560px;--size-chat-max:760px;--size-record-rail:360px;--size-chart:176px;--size-tooltip-gap:8px;--size-card-min:240px;--size-chat-min:420px;--size-viewport:100dvh;--size-viewport-w:100vw;--border-hairline:1px;--border-selected:2px;--border-focus:2px;--icon-stroke-sm:2.25;--icon-stroke-md:1.8;--icon-stroke-lg:1.5;--duration-fast:120ms;--duration-micro:160ms;--duration-island-in:180ms;--duration-island-out:140ms;--duration-value:200ms;--duration-chat-out:280ms;--duration-chat:320ms;--duration-stagger:40ms;--duration-intent:150ms;--duration-reduced:100ms;--easing-out:cubic-bezier(0.2, 0, 0, 1);--easing-in:cubic-bezier(0.4, 0, 1, 1);--z-island:20;--z-overlay:30;--z-tooltip:40;--z-prototype:50;--bp-compact:767px;--bp-standard:1440px;--bp-medium:1100px;--font-ui:Figtree, system-ui, sans-serif;--font-display:"LT Remark", Figtree, system-ui, sans-serif;--font-mono:"IBM Plex Mono", ui-monospace, monospace;--text-greeting:400 32px/40px var(--font-display);--text-title:700 24px/32px var(--font-display);--text-metric:700 36px/40px var(--font-ui);--text-section:600 18px/26px var(--font-ui);--text-body:400 16px/24px var(--font-ui);--text-body-strong:600 16px/24px var(--font-ui);--text-label:600 14px/20px var(--font-ui);--text-meta:400 14px/20px var(--font-ui);--text-id:500 14px/20px var(--font-mono);}}</style>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Solicitudes por aprobar, error</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/ticketguia/tokens.css">
+<link rel="stylesheet" href="ds/ticketguia/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.pg{padding:var(--space-6) var(--space-8)}
+@media (max-width:1440px){.pg{padding-left:var(--space-7);padding-right:var(--space-7)}}
+@media (max-width:767px){.pg{padding:var(--space-5) var(--space-4)}}
+@media (max-width:1100px){.col-cat{display:none}}
+.scrim{position:absolute;inset:0;z-index:var(--z-overlay);display:grid;place-items:center;padding:var(--space-6);background:var(--color-scrim)}
+@media (max-width:767px){.scrim{padding:var(--space-2)}}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:var(--space-3)}
+@media (max-width:767px){.kv{grid-template-columns:minmax(0,1fr);gap:0}}
+</style>
+</helmet>
+<div class="pg" data-theme="azul" style="position:relative;box-sizing:border-box;min-height:100vh;background:var(--color-canvas);color:var(--color-ink);display:flex;flex-direction:column;gap:var(--space-6)">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-octagon-alert" viewBox="0 0 24 24"><path d="M12 16h.01"></path> <path d="M12 8v4"></path> <path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"></path></symbol><symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></symbol></svg>
+<header style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-5);flex-wrap:wrap">
+<div style="display:grid;gap:var(--space-2)">
+<h1 class="t-title" style="margin:0">Solicitudes por aprobar</h1>
+<p class="t-body" style="margin:0;color:var(--color-muted)">Borradores de formulario que Ariadna preparó y que necesitan tu decisión.</p>
+</div>
+<span class="chip">Datos de ejemplo</span>
+</header>
+<section aria-labelledby="lista-t" style="display:grid;gap:var(--space-4)">
+<div style="display:grid;gap:var(--space-2)">
+<div class="sec-head"><h2 class="t-section" style="margin:0" id="lista-t">Por aprobar</h2></div>
+
+</div>
+<div class="alert tone-error" role="alert" style="background:var(--tint);color:var(--ink);align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap">
+<div style="display:flex;align-items:flex-start;gap:var(--space-2)"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-octagon-alert"></use></svg><div><p class="t-strong">No pudimos cargar las solicitudes por aprobar.</p><p>Revisa tu conexión e inténtalo de nuevo.</p></div></div>
+<button type="button" class="btn btn-primary"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-rotate-cw"></use></svg>Reintentar</button></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":640}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+// Chat del usuario con Ariadna (`/chat/:hilo`): las 17 situaciones del canvas y el campo de mensaje.
+// El texto lo ponen los datos (dominio + API); aquí solo se pinta y se conectan los controles.
+// El aviso fijo de emergencia o escalamiento vive FUERA de `#hilo`: «Ocultar chat» no lo esconde (BR-15).
+import type { Api } from "../api/api.ts";
+import { ErrorDeApi } from "../api/api.ts";
+import { avisoFijo } from "../components/aviso-fijo.ts";
+import { ANUNCIO_EVALUANDO, ANUNCIO_LISTO, bandaTareas, type FaseBanda } from "../components/banda-tareas.ts";
+import { boton } from "../components/boton.ts";
+import { cuerpoBorrador } from "../components/borrador.ts";
+import { adjuntosCompositor, barraCompositor, compositor, type EstadoCompositor } from "../components/composer.ts";
+import { mensajeChat } from "../components/mensaje.ts";
+import { opcionesRespuesta } from "../components/opciones-respuesta.ts";
+import { pastilla } from "../components/pastilla.ts";
+import { tarjetaEstado } from "../components/tarjeta-estado.ts";
+import { ventanaModal } from "../components/ventana-modal.ts";
+import { html, type Seguro } from "../core/html.ts";
+import { icono } from "../core/icono.ts";
+import { activarModal } from "../core/modal.ts";
+import type { Reloj } from "../core/reloj.ts";
+import type { PantallaMontada, Parametros } from "../core/router.ts";
+import { navegar } from "../core/router.ts";
+import { accionDeTeclado, aplicarEvento, crearMensaje, fragmentosDeTexto, motivoEnvioDeshabilitado, validarAdjunto, vistaDeHilo, type Hilo } from "../domain/index.ts";
+
+export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api, _reloj: Reloj): PantallaMontada {
+  const idHilo = params.hilo ?? "nuevo";
+  let hilo: Hilo | null = null;
+  let texto = "";
+  let adjunto: string | undefined;
+  let chatOculto = false;
+  let fase: FaseBanda | null = null;
+  let segundos = 0;
+  let temporizador: ReturnType<typeof setInterval> | null = null;
+  let control: AbortController | null = null;
+  let errorDeEnvio = false;
+  let desactivarModal: (() => void) | null = null;
+  let vivo = true;
+  let primerPintado = true;
+
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen">Tu solicitud con Ariadna</h1></header><div class="columna-chat"><div data-region="aviso"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
+  const q = <T extends HTMLElement>(sel: string): T => contenedor.querySelector(sel) as T;
+  const regionAviso = q('[data-region="aviso"]');
+  const regionHilo = q<HTMLElement>('[data-region="hilo"]');
+  const regionCompositor = q('[data-region="compositor"]');
+  const regionVentana = q('[data-region="ventana"]');
+  const fondo = q("[data-fondo]");
+
+  const trabajando = (): boolean => (hilo ? vistaDeHilo(hilo).trabajando : false);
+  const estadoCompositor = (): EstadoCompositor => {
+    const v = hilo ? vistaDeHilo(hilo) : null;
+    return { texto, cerrado: v?.cerrado ?? false, trabajando: v?.trabajando ?? false, chatOculto, adjunto };
+  };
+
+  function pintarHilo(): void {
+    if (!hilo) return;
+    const v = vistaDeHilo(hilo);
+    regionAviso.innerHTML = v.aviso ? avisoFijo(v.aviso).valor : "";
+    const partes: Seguro[] = v.mensajes.map((m) => mensajeChat(m));
+    if (v.borrador) {
+      partes.push(
+        html`<div class="card tarjeta-borrador-chat"><div class="row tarjeta-estado__fila">${icono("file-text")}<span class="t-strong">Borrador de tu solicitud</span><span class="t-id texto-apagado">${v.borrador.referencia}</span></div><div class="row tarjeta-borrador-chat__pie">${pastilla({ tono: "info", icono: "clock", texto: "Esperando a la mesa de TI" })}<button type="button" class="link" aria-haspopup="dialog" data-accion="abrir-borrador">Abrir borrador</button></div></div>`,
+      );
+    } else if (v.tarjeta) partes.push(tarjetaEstado(v.tarjeta));
+    if (errorDeEnvio) partes.push(html`<p class="note sin-margen" role="alert">${icono("octagon-alert", "16")}No pudimos enviar tu mensaje. Inténtalo de nuevo.</p>`);
+    partes.push(opcionesRespuesta(v.cerrado || v.trabajando ? [] : v.opciones));
+    regionHilo.innerHTML = partes.map((p) => p.valor).join("");
+    regionHilo.hidden = chatOculto;
+  }
+
+  function pintarCompositorCompleto(): void {
+    const foco = document.activeElement?.id === "mensaje";
+    regionCompositor.innerHTML = html`${compositor(estadoCompositor())}${fase ? bandaTareas({ fase, segundos }) : ""}`.valor;
+    if (foco) q<HTMLTextAreaElement>("#mensaje").focus();
+  }
+
+  /** Repinta solo la barra y los adjuntos: el textarea conserva el foco y el cursor mientras se escribe. */
+  function pintarBarra(): void {
+    const e = estadoCompositor();
+    const barra = regionCompositor.querySelector('[data-region="barra"]');
+    const adj = regionCompositor.querySelector('[data-region="adjuntos"]');
+    if (barra) barra.innerHTML = barraCompositor(e).valor;
+    if (adj) adj.innerHTML = adjuntosCompositor(e).valor;
+  }
+
+  function anunciar(mensaje: string): void {
+    const salida = regionCompositor.querySelector("output");
+    if (salida) salida.textContent = mensaje;
+  }
+
+  function iniciarReloj(): void {
+    segundos = 0;
+    fase = "evaluando";
+    temporizador && clearInterval(temporizador);
+    temporizador = setInterval(() => {
+      segundos += 1;
+      const el = regionCompositor.querySelector("[data-segundos]");
+      if (el) el.textContent = String(segundos);
+    }, 1000);
+  }
+  function detenerReloj(): void {
+    if (temporizador) clearInterval(temporizador);
+    temporizador = null;
+  }
+
+  async function enviar(contenido: string): Promise<void> {
+    if (!hilo || trabajando()) return;
+    const limpio = contenido.trim();
+    if (motivoEnvioDeshabilitado({ texto: limpio, cerrado: vistaDeHilo(hilo).cerrado })) return;
+    errorDeEnvio = false;
+    const adjuntos = adjunto ? [adjunto] : undefined;
+    // El mensaje del usuario aparece al instante; la respuesta del servicio reemplaza el hilo completo.
+    const antes = hilo;
+    hilo = aplicarEvento({ ...hilo, mensajes: [...hilo.mensajes, crearMensaje("usuario", fragmentosDeTexto(limpio))], opciones: [] }, { tipo: "mensaje_enviado" });
+    texto = "";
+    adjunto = undefined;
+    control = new AbortController();
+    iniciarReloj();
+    pintarHilo();
+    pintarCompositorCompleto();
+    anunciar(ANUNCIO_EVALUANDO);
+    const mio = control;
+    try {
+      const respuesta = await api.enviarMensaje(idHilo, limpio, { adjuntos, signal: mio.signal });
+      if (!vivo || control !== mio) return;
+      hilo = aplicarEvento(hilo, { tipo: "respuesta", hilo: respuesta });
+      fase = "listo";
+    } catch (e) {
+      if (!vivo || control !== mio) return;
+      // Detener o fallar devuelve el hilo al estado anterior; el texto del usuario no se pierde.
+      hilo = aplicarEvento(antes, { tipo: "detenido" });
+      fase = null;
+      if (!(e instanceof DOMException && e.name === "AbortError") && e instanceof ErrorDeApi) {
+        errorDeEnvio = true;
+        texto = limpio;
+      }
+    }
+    detenerReloj();
+    control = null;
+    pintarHilo();
+    pintarCompositorCompleto();
+    if (fase === "listo") anunciar(ANUNCIO_LISTO);
+  }
+
+  function detener(): void {
+    if (!trabajando() || !control) return;
+    const c = control;
+    control = null;
+    c.abort();
+    void api.detener(idHilo);
+    if (hilo) hilo = aplicarEvento({ ...hilo, mensajes: hilo.mensajes }, { tipo: "detenido" });
+    fase = null;
+    detenerReloj();
+    pintarHilo();
+    pintarCompositorCompleto();
+    q<HTMLTextAreaElement>("#mensaje").focus();
+  }
+
+  // ---- ventana de solo lectura (A2-Usuario) ----
+  async function abrirBorrador(): Promise<void> {
+    const referencia = hilo?.datos.referencia;
+    if (!referencia) return;
+    const b = await api.leerBorrador(referencia);
+    if (!b || !vivo) return;
+    regionVentana.innerHTML = ventanaModal({
+      tituloId: "dlg-t",
+      encabezado: html`<div class="row">${pastilla({ tono: "info", icono: "clock", texto: "Esperando a la mesa de TI" })}</div><h2 id="dlg-t" class="t-title sin-margen">Tu borrador</h2><p class="t-meta sin-margen">Solo lectura. La mesa de TI decide si se registra, en un máximo de 24 h.</p>`,
+      cuerpo: cuerpoBorrador(b, "Prioridad estimada"),
+      pie: html`<div class="ventana__pie"><p class="note sin-margen ventana__nota">${icono("info", "16")}Te avisaremos cuando la mesa decida.</p><div class="row ventana__acciones">${boton({ variante: "secondary", texto: "Cerrar", extra: { "data-accion": "cerrar" } })}</div></div>`,
+    }).valor;
+    desactivarModal = activarModal({
+      dialogo: q('[role="dialog"]'),
+      fondo,
+      alCerrar: cerrarBorrador,
+      devolverFoco: () => contenedor.querySelector<HTMLElement>('[data-accion="abrir-borrador"]'),
+    });
+  }
+  function cerrarBorrador(): void {
+    desactivarModal?.();
+    desactivarModal = null;
+    regionVentana.innerHTML = "";
+  }
+
+  // ---- eventos ----
+  const alHacerClic = (e: MouseEvent) => {
+    const objetivo = e.target as HTMLElement;
+    const opcion = objetivo.closest<HTMLElement>("[data-opcion]")?.dataset.opcion;
+    // Las pastillas de respuesta usan la MISMA ruta de envío que el texto escrito.
+    if (opcion) return void enviar(opcion);
+    const accion = objetivo.closest<HTMLElement>("[data-accion]");
+    switch (accion?.dataset.accion) {
+      case "volver":
+        return navegar("/mesa/solicitudes");
+      case "abrir-borrador":
+        return void abrirBorrador();
+      case "cerrar":
+        return cerrarBorrador();
+      case "enviar":
+        if (accion.getAttribute("aria-disabled") === "true") return;
+        return void enviar(texto);
+      case "detener":
+        return detener();
+      case "alternar-chat":
+        chatOculto = !chatOculto;
+        regionHilo.hidden = chatOculto;
+        pintarBarra();
+        q('[data-accion="alternar-chat"]').focus();
+        return;
+      case "adjuntar":
+        if (accion.getAttribute("aria-disabled") === "true") return;
+        return q<HTMLInputElement>("#archivo").click();
+      case "quitar-adjunto":
+        adjunto = undefined;
+        pintarBarra();
+        return q('[data-accion="adjuntar"]').focus();
+    }
+  };
+  const alEscribir = (e: Event) => {
+    if ((e.target as HTMLElement).id !== "mensaje") return;
+    texto = (e.target as HTMLTextAreaElement).value;
+    pintarBarra();
+  };
+  const alTeclear = (e: KeyboardEvent) => {
+    if ((e.target as HTMLElement).id !== "mensaje" && e.key !== "Escape") return;
+    const accion = accionDeTeclado({ key: e.key, shiftKey: e.shiftKey, isComposing: e.isComposing }, trabajando());
+    if (accion === "enviar") {
+      e.preventDefault();
+      void enviar(texto);
+    } else if (accion === "detener") {
+      e.preventDefault();
+      detener();
+    }
+  };
+  const alElegirArchivo = (e: Event) => {
+    const entrada = e.target as HTMLInputElement;
+    if (entrada.id !== "archivo") return;
+    const archivo = entrada.files?.[0];
+    entrada.value = "";
+    if (!archivo) return;
+    const r = validarAdjunto(archivo);
+    if (!r.ok) return anunciar(r.motivo);
+    void api.adjuntar(idHilo, archivo).then((a) => {
+      if (!vivo) return;
+      adjunto = a.nombre;
+      pintarBarra();
+    });
+  };
+  contenedor.addEventListener("click", alHacerClic);
+  contenedor.addEventListener("input", alEscribir);
+  contenedor.addEventListener("keydown", alTeclear);
+  contenedor.addEventListener("change", alElegirArchivo);
+  // El archivo se elige con un input oculto fuera del flujo visual.
+  contenedor.insertAdjacentHTML("beforeend", '<input id="archivo" type="file" accept="image/png,image/jpeg" hidden tabindex="-1">');
+
+  void api.leerHilo(idHilo).then((h) => {
+    if (!vivo) return;
+    hilo = h;
+    // Un hilo que llega «procesando» muestra la banda de tareas desde el principio.
+    if (vistaDeHilo(h).trabajando) iniciarReloj();
+    pintarHilo();
+    pintarCompositorCompleto();
+    primerPintado = false;
+  });
+  void primerPintado;
+
+  return {
+    desmontar() {
+      vivo = false;
+      detenerReloj();
+      control?.abort();
+      desactivarModal?.();
+      contenedor.removeEventListener("click", alHacerClic);
+      contenedor.removeEventListener("input", alEscribir);
+      contenedor.removeEventListener("keydown", alTeclear);
+      contenedor.removeEventListener("change", alElegirArchivo);
+    },
+  };
+}

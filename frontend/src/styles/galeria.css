@@ -1,0 +1,10 @@
+/* Estilos de la galería de componentes (`/dev/galeria`). SOLO DESARROLLO: los importa `screens/galeria.ts`,
+   que `main.ts` carga únicamente con `import.meta.env.DEV`. Solo tokens, igual que app.css. */
+.galeria { display: grid; gap: var(--space-6); }
+.galeria__componente { display: grid; gap: var(--space-3); padding: var(--space-5); border: var(--border-hairline) solid var(--color-hairline); border-radius: var(--radius-lg); background: var(--color-surface); }
+.galeria__estado { display: grid; gap: var(--space-2); align-content: start; }
+.galeria__celdas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.galeria__celda { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-canvas); color: var(--color-ink); }
+.galeria .scrim { position: static; display: block; padding: 0; background: none; }
+.galeria__iconos { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size-card-min), 1fr)); gap: var(--space-3); }
+.galeria__icono { display: flex; align-items: center; gap: var(--space-2); }

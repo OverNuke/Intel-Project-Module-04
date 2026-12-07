@@ -1,0 +1,459 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "A1 · Lista (con datos)",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A2-Detalle.dc.html",
+      "x": 2000,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "A2 · Detalle del borrador (mesa)",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A1-Vacia.dc.html",
+      "x": 0,
+      "y": 1440,
+      "w": 1440,
+      "h": 640,
+      "title": "A1 · Lista vacía",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A1-Cargando.dc.html",
+      "x": 1520,
+      "y": 1440,
+      "w": 1440,
+      "h": 640,
+      "title": "A1 · Cargando",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A1-Error.dc.html",
+      "x": 3040,
+      "y": 1440,
+      "w": 1440,
+      "h": 640,
+      "title": "A1 · Error al cargar",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A2-Rechazar.dc.html",
+      "x": 0,
+      "y": 2440,
+      "w": 1440,
+      "h": 900,
+      "title": "A2 · Confirmar rechazo",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A2-Usuario.dc.html",
+      "x": 1520,
+      "y": 2440,
+      "w": 1440,
+      "h": 900,
+      "title": "A2 · Borrador en el chat (usuario)",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A3-Resultados.dc.html",
+      "x": 3040,
+      "y": 2440,
+      "w": 1440,
+      "h": 900,
+      "title": "A3 · Resultado de la decisión",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A1-Medio.dc.html",
+      "x": 0,
+      "y": 3700,
+      "w": 1024,
+      "h": 768,
+      "title": "A1 · Lista en ancho medio",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A1-Compacto.dc.html",
+      "x": 1104,
+      "y": 3700,
+      "w": 390,
+      "h": 1250,
+      "title": "A1 · Lista compacta",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "A2-Compacto.dc.html",
+      "x": 1574,
+      "y": 3700,
+      "w": 390,
+      "h": 844,
+      "title": "A2 · Detalle compacto",
+      "expand": "fill",
+      "page": "aprobacion"
+    },
+    {
+      "file": "B-Procesando.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Procesando (propuesta)",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Seguimiento.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Pregunta de seguimiento",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-EnRevision.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 720,
+      "title": "B · En revisión",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Aprobada.dc.html",
+      "x": 0,
+      "y": 1080,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Aprobada",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Rechazada.dc.html",
+      "x": 1520,
+      "y": 1080,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Rechazada",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Sin24h.dc.html",
+      "x": 3040,
+      "y": 1080,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Sin respuesta en 24 h",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Emergencia.dc.html",
+      "x": 0,
+      "y": 2160,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Emergencia",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Escalamiento.dc.html",
+      "x": 1520,
+      "y": 2160,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Escalamiento",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Critica.dc.html",
+      "x": 3040,
+      "y": 2160,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Prioridad crítica",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Agotadas.dc.html",
+      "x": 0,
+      "y": 3240,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Preguntas agotadas",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Persona.dc.html",
+      "x": 1520,
+      "y": 3240,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Pidió hablar con una persona",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Confidencial.dc.html",
+      "x": 3040,
+      "y": 3240,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Información confidencial",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-FallaModelo.dc.html",
+      "x": 0,
+      "y": 4320,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Falla del modelo",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-AreaDistinta.dc.html",
+      "x": 1520,
+      "y": 4320,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Área distinta de TI",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-FueraAlcance.dc.html",
+      "x": 3040,
+      "y": 4320,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Fuera de alcance",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Bloqueado.dc.html",
+      "x": 0,
+      "y": 5400,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Mensaje bloqueado",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-HiloCerrado.dc.html",
+      "x": 1520,
+      "y": 5400,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Hilo cerrado",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-EmergenciaCompacto.dc.html",
+      "x": 3040,
+      "y": 5400,
+      "w": 390,
+      "h": 844,
+      "title": "B · Emergencia (compacto)",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-AprobadaCompacto.dc.html",
+      "x": 3510,
+      "y": 5400,
+      "w": 390,
+      "h": 844,
+      "title": "B · Aprobada (compacto)",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-Composer.dc.html",
+      "x": 0,
+      "y": 6480,
+      "w": 1440,
+      "h": 2200,
+      "title": "B · Campo de mensaje (estados)",
+      "expand": "fill",
+      "page": "estados-chat"
+    },
+    {
+      "file": "B-ProcesandoOscuro.dc.html",
+      "x": 1520,
+      "y": 6480,
+      "w": 1440,
+      "h": 720,
+      "title": "B · Procesando (tema oscuro, propuesta)",
+      "expand": "fill",
+      "page": "estados-chat"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "b0",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 4480,
+      "text": "B · Estados del chat tras enviar",
+      "kind": "title1",
+      "page": "estados-chat"
+    },
+    {
+      "id": "b1",
+      "x": 0,
+      "y": 840,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Resultado de la mesa",
+      "kind": "title1",
+      "page": "estados-chat"
+    },
+    {
+      "id": "b2",
+      "x": 0,
+      "y": 1920,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Avisos que no se ocultan (BR-15) y crítica",
+      "kind": "title1",
+      "page": "estados-chat"
+    },
+    {
+      "id": "b3",
+      "x": 0,
+      "y": 3000,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Pasa a una persona",
+      "kind": "title1",
+      "page": "estados-chat"
+    },
+    {
+      "id": "b4",
+      "x": 0,
+      "y": 4080,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Falla y límites",
+      "kind": "title1",
+      "page": "estados-chat"
+    },
+    {
+      "id": "b5",
+      "x": 0,
+      "y": 5160,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Cierre del hilo y compactos",
+      "kind": "title1",
+      "page": "estados-chat"
+    },
+    {
+      "id": "b6",
+      "x": 0,
+      "y": 6240,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Campo de mensaje · claro y oscuro",
+      "kind": "title1",
+      "page": "estados-chat"
+    },
+    {
+      "id": "t0",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 3920,
+      "text": "A · Aprobación de la mesa",
+      "kind": "title1",
+      "page": "aprobacion"
+    },
+    {
+      "id": "t1",
+      "x": 0,
+      "y": 1180,
+      "w": 240,
+      "maxW": 4480,
+      "text": "A1 · Estados de la lista",
+      "kind": "title1",
+      "page": "aprobacion"
+    },
+    {
+      "id": "t2",
+      "x": 0,
+      "y": 2180,
+      "w": 240,
+      "maxW": 4480,
+      "text": "A2 y A3 · Decisión, vista del usuario y resultados",
+      "kind": "title1",
+      "page": "aprobacion"
+    },
+    {
+      "id": "t3",
+      "x": 0,
+      "y": 3440,
+      "w": 240,
+      "maxW": 2000,
+      "text": "Responsivo · ancho medio y compacto",
+      "kind": "title1",
+      "page": "aprobacion"
+    },
+    {
+      "id": "b7",
+      "x": 1520,
+      "y": 6240,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Tema oscuro · ejemplo en pantalla completa",
+      "kind": "title1",
+      "page": "estados-chat"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "aprobacion",
+      "name": "Aprobación de la mesa"
+    },
+    {
+      "id": "estados-chat",
+      "name": "Estados del chat tras enviar"
+    }
+  ]
+}
