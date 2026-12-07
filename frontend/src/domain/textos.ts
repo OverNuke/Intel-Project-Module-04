@@ -54,7 +54,7 @@ export function mensajeAprobada(folio: string, prioridad: Prioridad, fechaLimite
 }
 
 // D-17, P-8: si el aviso a la persona no se pudo enviar, no se dice «ya avisé». El canvas no trae estos textos:
-// la frase es la del backend (`dominio/mensajes.py`, `_NO_PUDE_AVISAR`). Pendiente de aprobación (Q-32).
+// la frase es la del backend (`dominio/mensajes.py`, `_NO_PUDE_AVISAR`). Aprobado por Keff (Q-32).
 export const NO_PUDE_AVISAR = "No pude avisar a una persona del área; comunícate directamente con la mesa de TI.";
 const NO_COMPARTIR = "Por favor no compartas datos personales ni confidenciales por este canal.";
 

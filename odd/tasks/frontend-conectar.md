@@ -1,5 +1,5 @@
 # Conectar el frontend con la API real
-**Estado:** hecha y fusionada en `main` local (sin push); pendiente de revisión de Keff · **Fecha:** 2026-12-07 · **Rama:** `odd/frontend-conectar` (desde `main` en `d272daf`) · **Pruebas:** Playwright, desde `frontend/`
+**Estado:** hecha y fusionada en `main` local (sin push); decisiones de Keff registradas (2026-12-07) · **Fecha:** 2026-12-07 · **Rama:** `odd/frontend-conectar` (desde `main` en `d272daf`) · **Pruebas:** Playwright, desde `frontend/`
 
 ## Objetivo y límite
 Que el frontend hable con la API de `sdd/cambios/006-api-http/spec.md` (manda sobre `frontend/docs/api-contract.md`) sin rehacer el diseño. Límite: solo `frontend/`, este documento y `diseno/evidencia/frontend-*.txt`. No se toca `backend/`, no se agregan dependencias, no hay push.
@@ -54,6 +54,9 @@ BR-9, BR-10, BR-11, BR-13, BR-15, BR-18 · FR-26 · D-17, P-8. No se cambia ning
 - **Pruebas propias corregidas durante el verde:** un selector ambiguo, una aserción que buscaba una ruta que se arma al vuelo y el tipo de un doble. Ninguna prueba anterior se cambió.
 - **Riesgos:** Q-31 a Q-35 en `frontend/docs/preguntas-abiertas.md`.
 - Risk: none. `Api` es interna del frontend (las dos implementaciones se actualizaron y `tsc` cubre a quien la usa); las credenciales las maneja el navegador, el código no las lee ni las guarda; el comportamiento del simulado lo cubren las 279 pruebas anteriores. No hubo verificador independiente ni revisión nativa.
+
+- **Decisión de Keff (2026-12-07), literal:** «Apruebo las sugerencias y los problemas abiertos dejemoslos como 'se resolveran a futuro'». Quedan aprobadas Q-31, Q-32 y Q-33; Q-34 y Q-35 se resolverán a futuro.
+- **Spec releída:** `sdd/api-http` en `6489ca3`. Agrega que las fechas pueden traer microsegundos y que una emergencia no recibe 409; ninguna exige cambios en el cliente.
 
 ## Evidencia (prueba, traza o salida)
 - `diseno/evidencia/frontend-revision-base.txt`: `npm ci`, `npm run build` y 279/279 en `d272daf`.
