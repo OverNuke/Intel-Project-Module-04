@@ -197,7 +197,7 @@ Una función pura `estado_de_hilo(...)` en `aplicacion/` decide el estado.
 | `area_distinta` | sale del backend | `resultado=limite` y `ruta` distinta de `fuera_de_alcance` |
 | `fuera_de_alcance` | sale del backend | `resultado=limite` y `ruta=fuera_de_alcance` |
 | `bloqueado` | sale del backend | `resultado=bloqueado` |
-| `hilo_cerrado` | sale del backend | Ya se escribió en un hilo terminado; o el hilo quedó a medias; o `motivo=categoria_sensible` |
+| `hilo_cerrado` | sale del backend | Ya se respondió «Esa solicitud ya está cerrada»; o el hilo quedó a medias; o `motivo=categoria_sensible` |
 
 Casos que no tienen estado propio:
 

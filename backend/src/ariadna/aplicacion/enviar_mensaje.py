@@ -144,23 +144,30 @@ def enviar_mensaje(
         registro.guardar_contacto(empresa_id, id_hilo, contacto)  # FR-19: fuera del estado
 
     estado = ctx.grafo.get_state(config)
-    pausa = pausa_de(estado)
-    reinicia = pausa is None and estado.values.get("resultado") == "entrada_vacia"
-    if pausa is None and estado.values and not reinicia:
+    salida = decidir_precedencia(EvaluacionRiesgo(evaluado.activaciones), resultado.bandera)
+    hay_riesgo = salida in (Salida.EMERGENCIA, Salida.ESCALAMIENTO)
+    try:
+        pausa, a_medias = pausa_de(estado), False
+    except HiloInterrumpido:
+        if not hay_riesgo:
+            raise
+        pausa, a_medias = None, True
+    reinicia = pausa is None and not a_medias and estado.values.get("resultado") == "entrada_vacia"
+    cerrado = a_medias or (pausa is None and bool(estado.values) and not reinicia)
+    esperando = pausa is not None and pausa["tipo"] == "aprobacion"
+    if hay_riesgo and (cerrado or esperando):
+        # DP-15: BR-13 y BR-18 piden evaluar CADA mensaje, tambien con el hilo cerrado o a medias (SRS 4.2;
+        # spec 006 §6). El riesgo corre en un hilo auxiliar (mismo `id_hilo` dentro del estado, asi P-8 sigue
+        # siendo un correo por hilo y tipo): el hilo no se reabre y la aprobacion sigue esperando.
+        respuesta = _correr_riesgo(
+            ctx, id_hilo=id_hilo, id_mensaje=id_mensaje, canal=canal, recibido_en=recibido_en,
+            enmascarado=enmascarado, bandera=bandera, evaluacion=evaluacion, empresa_id=empresa_id,
+        )
+    elif cerrado:
         respuesta = Respuesta(mensajes.hilo_cerrado(), "cerrado")
-    elif pausa is not None and pausa["tipo"] == "aprobacion":
+    elif esperando:
         # Durante la espera no se reanuda nada: la aprobacion solo la decide `decidir_aprobacion`.
-        salida = decidir_precedencia(EvaluacionRiesgo(evaluado.activaciones), resultado.bandera)
-        if salida in (Salida.EMERGENCIA, Salida.ESCALAMIENTO):
-            # DP-15: BR-13 y BR-18 piden evaluar CADA mensaje. El riesgo corre en un hilo auxiliar
-            # (mismo `id_hilo` dentro del estado, asi P-8 sigue siendo un correo por hilo y tipo)
-            # y la aprobacion sigue esperando.
-            respuesta = _correr_riesgo(
-                ctx, id_hilo=id_hilo, id_mensaje=id_mensaje, canal=canal, recibido_en=recibido_en,
-                enmascarado=enmascarado, bandera=bandera, evaluacion=evaluacion, empresa_id=empresa_id,
-            )
-        else:
-            respuesta = Respuesta(mensajes.espera_aprobacion(), "en_aprobacion")
+        respuesta = Respuesta(mensajes.espera_aprobacion(), "en_aprobacion")
     else:
         if pausa is None:
             entrada: dict[str, Any] = {
