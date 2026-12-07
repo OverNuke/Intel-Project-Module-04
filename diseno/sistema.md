@@ -67,6 +67,8 @@ uv run --env-file .env uvicorn ariadna.api:crear_app --factory --host 0.0.0.0 --
 
 Variables: `MESA_APROBADOR_USUARIO` y `MESA_APROBADOR_CLAVE` (12 caracteres o más; sin ellas no arranca), `ARIADNA_CONTACTO_SOLICITANTE` y `ARIADNA_AGENTES` (`gemini` por omisión; `simulados` solo para diagnóstico).
 
+`MESA_TOKEN` y `MESA_APROBADOR_CLAVE` se generan una vez, sin mostrarse, con `uv run python -m scripts.generar_secretos` desde `backend/` (`--rotar` para reemplazarlos).
+
 ## Datos y privacidad
 - El contacto del solicitante se guarda en una tabla aparte, fuera del estado del grafo.
 - El texto original no entra al grafo.
