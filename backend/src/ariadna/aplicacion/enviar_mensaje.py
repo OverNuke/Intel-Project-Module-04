@@ -180,5 +180,9 @@ def enviar_mensaje(
             )
         respuesta = desborde or leer_respuesta(ctx.grafo.get_state(config))
 
-    registro.guardar_mensaje(empresa_id, id_mensaje, id_hilo, recibido_en, respuesta.respuesta)
+    # La conversacion que pinta la web (spec 006): solo el texto enmascarado.
+    registro.guardar_mensaje(
+        empresa_id, id_mensaje, id_hilo, recibido_en, respuesta.respuesta,
+        texto_enmascarado=enmascarado, resultado=respuesta.resultado,
+    )
     return respuesta

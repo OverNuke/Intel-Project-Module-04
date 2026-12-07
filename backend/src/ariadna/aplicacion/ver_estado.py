@@ -12,7 +12,7 @@ from ariadna.dominio import mensajes
 from ariadna.grafo.estado import activaciones_desde_dicts
 
 
-def _situacion(estado: Any) -> str:
+def situacion_de(estado: Any) -> str:
     try:
         pausa = pausa_de(estado)
     except HiloInterrumpido:
@@ -34,7 +34,7 @@ def ver_estado(ctx: Contexto, *, empresa_id: str, id_hilo: str) -> dict[str, Any
     return {
         "existe": True,
         "id_hilo": id_hilo,
-        "situacion": _situacion(estado),
+        "situacion": situacion_de(estado),
         "motivo": valores.get("motivo"),
         "resultado": valores.get("resultado"),
         "folio": valores.get("folio"),
