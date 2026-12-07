@@ -151,13 +151,14 @@ def test_un_hilo_a_medias_responde_409(abrir):
 
 
 def test_una_falla_interna_no_filtra_el_texto_ni_en_el_cuerpo_ni_en_el_registro(abrir, caplog, capsys):
-    _, cliente = abrir(guiones={"enrutador": [ValueError(f"fallo con {MARCADOR}")]})
+    anotadas: list[str] = []
+    _, cliente = abrir(guiones={"enrutador": [ValueError(f"fallo con {MARCADOR}")]}, anotar=anotadas.append)
     with caplog.at_level(logging.DEBUG):
         respuesta = mensaje(cliente, nuevo_id(), f"No conecta {MARCADOR}")
     assert (respuesta.status_code, respuesta.json()) == (500, {"error": "interno"})
     salida = capsys.readouterr()
-    assert MARCADOR not in caplog.text + salida.out + salida.err
-    assert "ValueError" in caplog.text
+    assert MARCADOR not in caplog.text + salida.out + salida.err + "".join(anotadas)
+    assert anotadas == ["ariadna.api: error interno (ValueError)"]
 
 
 def test_no_existen_registrar_detener_ni_adjuntar(abrir):

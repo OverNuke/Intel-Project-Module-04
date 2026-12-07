@@ -3,13 +3,13 @@
 Reglas de este modulo:
 - Las rutas son `def` (sincronas): el grafo es sincrono y FastAPI las corre en un grupo de hilos.
 - Todo lo que toca un hilo de conversacion pasa por su candado. Orden fijo: `mensaje:` y despues `hilo:`.
-- Un error es `{"error": codigo}`. Nunca el texto de una excepcion (puede citar la solicitud): al registro solo va
-  su clase (BR-9).
+- Un error es `{"error": codigo}`. Nunca el texto de una excepcion (puede citar la solicitud): a la salida solo va
+  su clase (BR-9). Se escribe por `consola.Salida`; ningun mensaje de este modulo lleva valores (Figura 12).
 - No hay ninguna ruta que registre un ticket: solo el grafo, tras una aprobacion (BR-11, D-03).
 """
 
-import logging
 import re
+import sys
 import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -32,6 +32,7 @@ from ariadna.aplicacion.contexto import Contexto
 from ariadna.aplicacion.enviar_mensaje import HiloInterrumpido, enviar_mensaje
 from ariadna.aplicacion.expirar_pendientes import expirar_pendientes
 from ariadna.aplicacion.vista_hilo import ver_hilo
+from ariadna.consola import Salida
 
 CONTACTO_SINTETICO = "solicitante@alfa.example"  # BR-12: nunca un correo real
 CANAL = "web"
@@ -51,8 +52,6 @@ _CABECERAS = {
         "form-action 'self'; frame-ancestors 'none'"
     ),
 }
-
-_registro = logging.getLogger("ariadna.api")
 
 
 class EntradaMensaje(BaseModel):
@@ -96,7 +95,9 @@ def construir_app(
     dist: Path | None = None,
     al_cerrar: Callable[[], None] | None = None,
     reloj_de_intentos: Callable[[], float] = time.monotonic,
+    anotar: Callable[[str], None] | None = None,
 ) -> FastAPI:
+    anotar = anotar or Salida(sys.stderr, {}).escribir
     candados = CandadosPorLlave()
     portero = Portero(credenciales, reloj=reloj_de_intentos)
     archivos = listar_dist(dist)
@@ -109,7 +110,7 @@ def construir_app(
         try:
             expirar_pendientes(ctx, ctx.reloj.ahora(), candado=candado_de_hilo)
         except Exception as error:  # noqa: BLE001
-            _registro.error("fallo la expiracion (%s)", type(error).__name__)
+            anotar(f"ariadna.api: fallo la expiración ({type(error).__name__})")
 
     @asynccontextmanager
     async def vida(_: FastAPI) -> AsyncIterator[None]:
@@ -158,7 +159,7 @@ def construir_app(
         try:
             respuesta = _puerta(request) or await siguiente(request)
         except Exception as error:  # noqa: BLE001 - solo la clase: el texto puede citar la solicitud
-            _registro.error("error interno (%s)", type(error).__name__)
+            anotar(f"ariadna.api: error interno ({type(error).__name__})")
             respuesta = _error(500, "interno")
         respuesta.headers.update(_CABECERAS)
         if request.scope["path"].startswith("/api/"):

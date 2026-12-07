@@ -4,6 +4,7 @@ Comprueba las credenciales ANTES de abrir nada. Los mensajes nombran variables, 
 """
 
 import os
+import sys
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from ariadna.api.acceso import leer_credenciales
 from ariadna.api.app import CONTACTO_SINTETICO, construir_app
 from ariadna.api.estaticos import listar_dist
 from ariadna.composicion import ConfiguracionDeEntorno, crear_aplicacion
+from ariadna.consola import Salida
 from ariadna.grafo.puertos import Agentes, ConjuntoAgentes
 from ariadna.infraestructura.festivos_simulados import FestivosSimulados
 
@@ -25,10 +27,6 @@ AVISO_SIMULADOS = (
     "*** AVISO: ARIADNA_AGENTES=simulados. Respuestas FIJAS, sin Gemini, sin mesa MCP y sin festivos. "
     "Solo para pruebas de carga y diagnóstico. ***"
 )
-
-
-def _escribir(linea: str) -> None:
-    print(linea, flush=True)
 
 
 def _agentes_simulados() -> ConjuntoAgentes:
@@ -42,9 +40,10 @@ def crear_app(
     *,
     carpeta: Path | None = None,
     dist: Path | None = None,
-    escribir: Callable[[str], Any] = _escribir,
+    escribir: Callable[[str], Any] | None = None,
 ) -> FastAPI:
     entorno = os.environ if entorno is None else entorno
+    escribir = escribir or Salida(sys.stdout, entorno).escribir
     credenciales = leer_credenciales(entorno)
     modo = (entorno.get("ARIADNA_AGENTES") or "").strip().lower() or "gemini"
     if modo not in MODOS:
@@ -66,5 +65,6 @@ def crear_app(
     else:
         escribir("  frontend: compilado servido en / (los cambios necesitan reiniciar)")
     return construir_app(
-        real.ctx, credenciales=credenciales, contacto=contacto, agentes=modo, dist=dist, al_cerrar=real.cerrar
+        real.ctx, credenciales=credenciales, contacto=contacto, agentes=modo, dist=dist, al_cerrar=real.cerrar,
+        anotar=Salida(sys.stderr, entorno).escribir,
     )
