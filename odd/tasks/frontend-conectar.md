@@ -1,5 +1,5 @@
 # Conectar el frontend con la API real
-**Estado:** en curso · **Fecha:** 2026-12-07 · **Rama:** `odd/frontend-conectar` (desde `main` en `d272daf`) · **Pruebas:** Playwright, desde `frontend/`
+**Estado:** hecha en la rama; pendiente de revisión de Keff · **Fecha:** 2026-12-07 · **Rama:** `odd/frontend-conectar` (desde `main` en `d272daf`) · **Pruebas:** Playwright, desde `frontend/`
 
 ## Objetivo y límite
 Que el frontend hable con la API de `sdd/cambios/006-api-http/spec.md` (manda sobre `frontend/docs/api-contract.md`) sin rehacer el diseño. Límite: solo `frontend/`, este documento y `diseno/evidencia/frontend-*.txt`. No se toca `backend/`, no se agregan dependencias, no hay push.
@@ -27,10 +27,10 @@ BR-9, BR-10, BR-11, BR-13, BR-15, BR-18 · FR-26 · D-17, P-8. No se cambia ning
 ## Pasos
 - [x] T1 Revisión de partida (S2) · inline
 - [x] T2 Fusión de `odd/frontend-v1` · ya estaba en `main` (PR #3, `d272daf`)
-- [ ] T3 Pruebas que fallan (S1-S8) · inline
-- [ ] T4 Cliente real y selección (S1-S5, S7) · inline
-- [ ] T5 Pantallas: desactivados, errores de carga, aviso no enviado (S3, S6, S8) · inline
-- [ ] T6 Documentos y evidencia
+- [x] T3 Pruebas que fallan (S1-S8) · inline · rojo en `frontend-pruebas-en-rojo.txt`
+- [x] T4 Cliente real y selección (S1-S5, S7) · inline · `749517e`
+- [x] T5 Pantallas: desactivados, errores de carga, aviso no enviado (S3, S6, S8) · inline · `749517e`
+- [x] T6 Documentos y evidencia
 - [ ] T7 Merge local a `main` y verificación final
 
 ## Cómo se comprueba
@@ -45,6 +45,19 @@ BR-9, BR-10, BR-11, BR-13, BR-15, BR-18 · FR-26 · D-17, P-8. No se cambia ning
 - **Spec leída:** `sdd/api-http` en `f85d1c4`.
 - **Diferencia con `odd/README.md`:** el protocolo ODD de la herramienta pide secciones `Specs`, `Tasks` y `Log`; se siguió `odd/PLANTILLA.md`, como pide el encargo.
 
+- **Supuesto A-2:** en desarrollo sin parámetros sigue el simulado (las 279 pruebas lo usan); `?api=real` fuerza el real.
+- **Supuesto A-3:** `crypto.randomUUID` no existe por `http` en una IP de la red; se arma el UUID con `getRandomValues`.
+- **Supuesto A-4:** un id de hilo que no es UUID abre un hilo nuevo en vez de mostrar un 404.
+- **Supuesto A-5:** con `datos.avisado=false` manda el SRS sobre el canvas (D-17, P-8): el aviso fijo usa la frase del backend (Q-32).
+- **Supuesto A-6:** proxy de Vite `/api/` a `localhost:8080` para poder probar en desarrollo (spec, diferencia 12).
+- **Cambios de pantalla no pedidos pero necesarios al haber errores reales:** error con «Reintentar» al leer el hilo y el resultado (antes la promesa quedaba sin atender), foco de vuelta a la fila por id, y la lista se recarga si el borrador ya no está pendiente.
+- **Pruebas propias corregidas durante el verde:** un selector ambiguo, una aserción que buscaba una ruta que se arma al vuelo y el tipo de un doble. Ninguna prueba anterior se cambió.
+- **Riesgos:** Q-31 a Q-35 en `frontend/docs/preguntas-abiertas.md`.
+- Risk: item 3 (cambia la interfaz `Api` y textos que ve el usuario), item 2 (cliente de las rutas con credenciales). No se corrió un verificador independiente ni revisión nativa en esta entrega.
+
 ## Evidencia (prueba, traza o salida)
 - `diseno/evidencia/frontend-revision-base.txt`: `npm ci`, `npm run build` y 279/279 en `d272daf`.
 - Backend en `d272daf` (worktree): 1478 passed, 2 deselected.
+- `diseno/evidencia/frontend-pruebas-en-rojo.txt`: pruebas nuevas antes de implementar.
+- `diseno/evidencia/frontend-conectar.txt`: `tsc`, compilado, paquete sin el simulado y 331/331.
+- **Probado:** con respuestas simuladas. **No probado:** servidor real, ventana nativa de HTTP Basic, esperas de minutos, otros navegadores y lector de pantalla (P16).
