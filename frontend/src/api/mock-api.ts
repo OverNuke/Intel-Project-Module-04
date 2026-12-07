@@ -2,7 +2,7 @@
 //   - no implementa BR-11 (folio solo al aprobar) ni FR-25 (plazo de 24 h), solo permite ejercitar las pantallas;
 //   - qué mensaje es una emergencia o un escalamiento lo decidiría el backend (BR-5, BR-13, BR-18);
 //     aquí las frases de ejemplo del canvas disparan su situación (preguntas-abiertas Q-21).
-// Cuando exista el backend, se escribe otra implementación de `Api` y esta deja de usarse.
+// El cliente real es `http-api.ts`; este solo existe en desarrollo y en las pruebas (no entra a producción).
 import type { Borrador, Hilo, Resultado, Solicitud } from "../domain/index.ts";
 import { hiloVacio, horaDeLaCiudad, TEXTO } from "../domain/index.ts";
 import type { Reloj } from "../core/reloj.ts";
@@ -136,6 +136,7 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
   }
 
   return {
+    capacidades: { detener: true, adjuntar: true, hiloConUuid: false },
     async listarPorAprobar() {
       await pausa();
       if (escenario === "error") throw new ErrorDeApi("No se pudo cargar la lista");

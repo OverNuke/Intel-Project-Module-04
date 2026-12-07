@@ -1,10 +1,37 @@
 # Contrato del frontend con el backend (`Api`)
 
-**Estado:** diseñado y **probado solo contra el cliente simulado** (`src/api/mock-api.ts`). No hay backend HTTP todavía (Q-04 de `preguntas-abiertas.md`). Este documento dice **qué espera el frontend**, no qué debe decidir el backend: las reglas de aprobación, vencimiento y folio (BR-6, BR-7, BR-11, FR-25, D-03) son del backend y de `requisitos/SRS-logica-negocio.md`. Si este contrato empieza a definirlas, el cambio pasa a SDD.
+**Fuente de verdad:** `sdd/cambios/006-api-http/spec.md` (rutas, JSON, códigos de error, autenticación). **Si este documento y la spec difieren, manda la spec.** Aquí solo queda cómo la usa el frontend.
 
-La fuente de verdad de los tipos es `src/domain/` (TypeScript); la interfaz es `src/api/api.ts`. Cuando exista el backend solo cambia la implementación de `Api`; ninguna pantalla se toca.
+**Estado (2026-12-07):** el cliente real (`src/api/http-api.ts`) está **implementado** y **probado con respuestas simuladas** (`page.route` y `fetch` falso). **No se ha probado contra el servidor real.** Las reglas de aprobación, vencimiento y folio (BR-6, BR-7, BR-11, FR-25, D-03) son del backend y de `requisitos/SRS-logica-negocio.md`.
 
-## Operaciones
+**Qué cliente se usa:**
+
+| Entorno | Cliente |
+| --- | --- |
+| Producción (`npm run build`) | **Real.** El simulado y sus datos no entran al paquete (hay una prueba) |
+| Desarrollo (`npm run dev`) y pruebas | Simulado, con `?escenario=...` |
+| Desarrollo con `?api=real` | Real, con proxy de `/api/` a `http://localhost:8080` |
+
+El cliente simulado **ya no es el cliente por omisión** de la aplicación. La fuente de verdad de los tipos es `src/domain/`; la interfaz es `src/api/api.ts`.
+
+## Cómo lo usa el cliente real
+
+| Operación | Ruta | Errores |
+| --- | --- | --- |
+| `listarPorAprobar` | `GET /api/mesa/solicitudes` | Cualquiera → estado de error de la lista con «Reintentar» |
+| `leerBorrador` | `GET /api/mesa/solicitudes/{id}` | 404 → `null` (vuelve a la lista y la recarga); otro → estado de error de la lista |
+| `aprobar` / `rechazar` | `POST …/aprobar`, `…/rechazar` | Cualquiera → «No pudimos registrar tu decisión.», la ventana sigue abierta |
+| `leerResultado` | Respuesta guardada del `POST`; si no, `GET …/resultado` | 404 → `null`; otro → error con «Reintentar» |
+| `leerHilo` | `GET /api/hilos/{id}` | Cualquiera → error con «Reintentar» |
+| `enviarMensaje` | `POST /api/hilos/{id}/mensajes` | Cualquiera → se conserva el texto y se avisa |
+| `detener`, `adjuntar` | No existen | Controles desactivados (`capacidades`) |
+
+- `fetch` con `credentials: "same-origin"`. HTTP Basic lo pide el navegador; no hay pantalla de inicio de sesión.
+- **Sin tiempo límite de cliente** (spec §8).
+- El id del hilo es un UUID: `/chat`, `/chat/nuevo` o un id que no sea UUID abren un hilo nuevo. Cada mensaje lleva `id_mensaje`; reintentar el mismo texto repite el id (solo en memoria: se pierde al recargar).
+- Con `datos.avisado = false`, el aviso fijo no dice «ya avisé» (D-17, P-8).
+
+## Operaciones de la interfaz `Api`
 
 | Operación | Entrada | Salida | Errores |
 | --- | --- | --- | --- |
@@ -27,13 +54,12 @@ La fuente de verdad de los tipos es `src/domain/` (TypeScript); la interfaz es `
 - **Hilo:** `estado` es uno de los 17 de `ESTADOS_DE_HILO`; `mensajes` trae el contenido ya **enmascarado**; `opciones` son las pastillas de respuesta; `avisoFijo` («emergencia» o «escalamiento») no se quita una vez puesto (BR-15); un hilo `hilo_cerrado` no se reabre.
 - **Datos personales (BR-9, P-2):** el frontend **no** envía ni espera datos personales sin enmascarar. Las marcas llegan como `[NOMBRE]`, `[TEL]`, `[EXT]`, `[CORREO]`, `[EMPLEADO]`, `[RFC]`, `[CURP]`, `[NSS]`, `[CLABE]`, `[TARJETA]`, `[CLAVE]`; el cliente las convierte en chips y nunca intenta recuperar el valor. No se guarda texto del usuario en `localStorage` ni `sessionStorage` (hay una prueba).
 - **El texto del usuario es un dato (BR-10):** siempre se escapa al pintarlo; nunca se interpreta como HTML ni como instrucción.
-- **Adjuntos:** PNG o JPG, hasta 5 MB. La validación del cliente es solo de comodidad; el backend debe validar de nuevo. Una imagen puede traer datos personales: es el riesgo abierto Q-13.
+- **Adjuntos:** desactivados en el cliente real: la API no los recibe y una imagen puede traer datos personales (Q-13). El cliente simulado los conserva para las pantallas del canvas (PNG o JPG, hasta 5 MB).
 
 ## Lo que este contrato no define
 
-- Rutas HTTP, autenticación, paginación, esquemas JSON ni códigos de error: dependen del backend (Q-04).
-- Cómo se calcula la prioridad, cuándo vence un borrador ni cuándo nace el folio.
-- Cuándo se manda el aviso al usuario.
+- Cómo se calcula la prioridad, cuándo vence un borrador, cuándo nace el folio ni cuándo se avisa al usuario: es del backend.
+- Paginación: la spec no la tiene.
 
 ## Cliente simulado (solo pruebas y diseño)
 

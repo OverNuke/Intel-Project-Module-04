@@ -45,6 +45,8 @@ export interface DatosDeHilo {
   fechaLimite?: string;
   /** A2-Usuario: el chat muestra la tarjeta «Borrador de tu solicitud» con «Abrir borrador». */
   borradorEnChat?: boolean;
+  /** Con aviso fijo: `false` si el aviso a la persona NO se pudo enviar (D-17, P-8). */
+  avisado?: boolean;
 }
 
 export interface Hilo {
@@ -160,12 +162,13 @@ function tarjetaDe(hilo: Hilo): TarjetaVista | undefined {
 }
 
 function avisoVista(hilo: Hilo): AvisoVista | undefined {
+  const avisado = hilo.datos.avisado !== false;
   if (hilo.avisoFijo === "emergencia") {
-    return { tipo: "emergencia", tono: "error", titulo: "Emergencia", icono: "octagon-alert", contenido: textoEmergencia(hilo.datos.extensionEmergencias) };
+    return { tipo: "emergencia", tono: "error", titulo: "Emergencia", icono: "octagon-alert", contenido: textoEmergencia(hilo.datos.extensionEmergencias, avisado) };
   }
   if (hilo.avisoFijo === "escalamiento" && hilo.datos.escalamiento) {
     const { tipo, contacto } = hilo.datos.escalamiento;
-    return { tipo: "escalamiento", tono: "warning", titulo: "Escalamiento", icono: "triangle-alert", contenido: [textoEscalamiento(tipo, contacto)] };
+    return { tipo: "escalamiento", tono: "warning", titulo: "Escalamiento", icono: "triangle-alert", contenido: [textoEscalamiento(tipo, contacto, avisado)] };
   }
   return undefined;
 }

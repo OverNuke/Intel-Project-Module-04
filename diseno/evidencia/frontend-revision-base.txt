@@ -1,0 +1,372 @@
+# frontend: revision de partida (commit d272daf, 2026-12-07 10:28:57)
+$ npm ci
+
+added 22 packages, and audited 23 packages in 5s
+
+8 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+$ npm run build
+
+> ariadna-frontend@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 54 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              0.49 kB │ gzip:  0.32 kB
+dist/assets/Figtree-700-th6qEP7c.woff2      11.37 kB
+dist/assets/Figtree-400-g7Dtegnw.woff2      11.38 kB
+dist/assets/Figtree-500-BWnGEVsr.woff2      11.43 kB
+dist/assets/Figtree-600-Cv_xCTDl.woff2      11.54 kB
+dist/assets/IBMPlexMono-400-DMJ8VG8y.woff2  14.70 kB
+dist/assets/IBMPlexMono-500-DSY6xOcd.woff2  14.88 kB
+dist/assets/LTRemark-400-BXrbANCs.woff2     32.78 kB
+dist/assets/LTRemark-700-DICJFCwn.woff2     35.18 kB
+dist/assets/index-BgX6BMj5.css              63.73 kB │ gzip: 10.82 kB
+dist/assets/index-Dum8u51Q.js               55.82 kB │ gzip: 18.83 kB
+
+✓ built in 193ms
+$ npx playwright test
+
+Running 279 tests using 12 workers
+
+(node:14012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20936) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34068) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓    2 e2e\flujos\accesibilidad.spec.ts:7:3 › reflujo a 320 px sin desplazamiento horizontal: /chat/borrador (3.5s)
+  ✓    3 e2e\flujos\accesibilidad.spec.ts:7:3 › reflujo a 320 px sin desplazamiento horizontal: /chat/emergencia (4.5s)
+  ✓   11 e2e\flujos\accesibilidad.spec.ts:16:1 › los botones del chat miden al menos 44 px de alto (4.6s)
+  ✓    7 e2e\flujos\accesibilidad.spec.ts:39:3 › solo teclado › ordenar con teclado conserva el foco en el encabezado (4.8s)
+  ✓    9 e2e\flujos\accesibilidad.spec.ts:7:3 › reflujo a 320 px sin desplazamiento horizontal: /chat/seguimiento (4.9s)
+  ✓   10 e2e\flujos\accesibilidad.spec.ts:25:3 › solo teclado › lista: Tab llega a un borrador, Enter lo abre, Esc lo cierra y el foco vuelve (5.0s)
+  ✓    4 e2e\flujos\accesibilidad.spec.ts:7:3 › reflujo a 320 px sin desplazamiento horizontal: /chat/aprobada (4.7s)
+  ✓    8 e2e\flujos\accesibilidad.spec.ts:7:3 › reflujo a 320 px sin desplazamiento horizontal: /mesa/solicitudes/PROV-0039 (5.3s)
+  ✓    1 e2e\flujos\accesibilidad.spec.ts:7:3 › reflujo a 320 px sin desplazamiento horizontal: /mesa/solicitudes (4.3s)
+  ✓   12 e2e\flujos\accesibilidad.spec.ts:64:3 › solo teclado › chat: Tab recorre pastillas, campo y botones; Enter en una pastilla envía (4.8s)
+  ✓    6 e2e\flujos\accesibilidad.spec.ts:54:3 › solo teclado › rechazo: el foco pasa a «Rechazar solicitud» y vuelve a «Rechazar» al volver (5.7s)
+  ✓    5 e2e\flujos\accesibilidad.spec.ts:47:3 › solo teclado › clic en cualquier parte de la fila abre el borrador (también con Alt) (6.0s)
+  ✓   13 e2e\flujos\accesibilidad.spec.ts:75:3 › compacto (≤ 767 px) › los botones del campo de mensaje son solo icono, con nombre accesible y tooltip (3.0s)
+  ✓   14 e2e\flujos\accesibilidad.spec.ts:86:3 › compacto (≤ 767 px) › la lista se ve como tarjetas y la tabla queda oculta (2.3s)
+  ✓   15 e2e\flujos\accesibilidad.spec.ts:94:5 › compacto (≤ 767 px) › la categoría se oculta a 1024 px (2.1s)
+  ✓   17 e2e\flujos\accesibilidad.spec.ts:94:5 › compacto (≤ 767 px) › la categoría se muestra a 1101 px (2.2s)
+  ✓   18 e2e\flujos\accesibilidad.spec.ts:102:3 › compacto (≤ 767 px) › a 767 px ya son tarjetas y a 768 px sigue la tabla (2.4s)
+  ✓   16 e2e\flujos\accesibilidad.spec.ts:94:5 › compacto (≤ 767 px) › la categoría se oculta a 1100 px (3.0s)
+  ✓   19 e2e\flujos\accesibilidad.spec.ts:112:1 › prefers-reduced-motion: las duraciones pasan a la del sistema (solo desvanecimiento) (2.6s)
+  ✓   23 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A1 cargando (2.8s)
+  ✓   22 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A1 vacía (3.1s)
+  ✓   20 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A1 error (3.2s)
+  ✓   21 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A1 con datos (3.2s)
+  ✓   24 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A2 borrador (3.1s)
+  ✓   26 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A2 confirmar rechazo (3.5s)
+  ✓   31 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat seguimiento (2.6s)
+  ✓   25 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A2 borrador parcial (4.1s)
+  ✓   33 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat en-revision (2.0s)
+  ✓   32 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat procesando (2.5s)
+  ✓   28 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A3 rechazada (3.8s)
+  ✓   30 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A3 ya decidida (3.3s)
+  ✓   34 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat aprobada (2.4s)
+  ✓   29 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A3 llegó tarde (3.7s)
+  ✓   27 e2e\flujos\axe.spec.ts:56:7 › axe · claro › A3 aprobada (4.4s)
+  ✓   35 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat rechazada (2.7s)
+  ✓   36 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat sin-respuesta-24h (2.5s)
+  ✓   38 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat escalamiento (3.0s)
+  ✓   45 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat fuera-de-alcance (2.3s)
+  ✓   40 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat preguntas-agotadas (2.8s)
+  ✓   41 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat pidio-persona (2.5s)
+  ✓   44 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat area-distinta (2.5s)
+  ✓   37 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat emergencia (3.3s)
+  ✓   43 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat falla-modelo (2.6s)
+  ✓   42 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat confidencial (2.7s)
+  ✓   46 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat bloqueado (2.4s)
+  ✓   39 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat prioridad-critica (3.2s)
+  ✓   47 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat hilo-cerrado (2.5s)
+  ✓   48 e2e\flujos\axe.spec.ts:56:7 › axe · claro › Chat A2-Usuario (borrador abierto) (3.3s)
+  ✓   50 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A1 vacía (2.1s)
+  ✓   52 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A1 cargando (2.6s)
+  ✓   51 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A1 error (2.7s)
+  ✓   49 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A1 con datos (3.0s)
+  ✓   53 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A2 borrador (3.1s)
+  ✓   54 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A2 borrador parcial (3.2s)
+  ✓   55 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A2 confirmar rechazo (3.3s)
+  ✓   60 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat seguimiento (1.9s)
+  ✓   56 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A3 aprobada (3.3s)
+  ✓   58 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A3 llegó tarde (3.4s)
+  ✓   57 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A3 rechazada (3.5s)
+  ✓   59 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › A3 ya decidida (3.2s)
+  ✓   61 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat procesando (2.4s)
+  ✓   63 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat aprobada (2.0s)
+  ✓   62 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat en-revision (2.2s)
+  ✓   64 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat rechazada (2.2s)
+  ✓   66 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat emergencia (1.9s)
+  ✓   69 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat preguntas-agotadas (1.9s)
+  ✓   67 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat escalamiento (2.3s)
+  ✓   65 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat sin-respuesta-24h (2.5s)
+  ✓   68 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat prioridad-critica (2.5s)
+  ✓   70 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat pidio-persona (2.7s)
+  ✓   71 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat confidencial (2.8s)
+  ✓   72 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat falla-modelo (2.7s)
+  ✓   73 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat area-distinta (2.3s)
+  ✓   75 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat bloqueado (2.2s)
+  ✓   78 e2e\flujos\chat.spec.ts:4:3 › Chat · campo de mensaje › Enviar está deshabilitado con motivo mientras no haya texto (1.6s)
+  ✓   74 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat fuera-de-alcance (2.8s)
+  ✓   76 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat hilo-cerrado (2.5s)
+  ✓   82 e2e\flujos\chat.spec.ts:43:3 › Chat · campo de mensaje › Ocultar chat esconde el hilo pero nunca el aviso de emergencia (1.4s)
+  ✓   79 e2e\flujos\chat.spec.ts:13:3 › Chat · campo de mensaje › Enter envía y Mayús + Enter agrega una línea (2.0s)
+  ✓   80 e2e\flujos\chat.spec.ts:25:3 › Chat · campo de mensaje › las pastillas de respuesta envían igual que el texto escrito (2.2s)
+  ✓   77 e2e\flujos\axe.spec.ts:56:7 › axe · oscuro › Chat A2-Usuario (borrador abierto) (2.8s)
+  ✓   84 e2e\flujos\chat.spec.ts:62:3 › Chat · campo de mensaje › hilo cerrado: campo y Enviar deshabilitados con motivo (1.8s)
+  ✓   83 e2e\flujos\chat.spec.ts:55:3 › Chat · campo de mensaje › el aviso de escalamiento no tiene forma de cerrarse (1.8s)
+  ✓   87 e2e\flujos\chat.spec.ts:79:3 › Chat · campo de mensaje › después de enviar con adjunto no queda nada en localStorage ni sessionStorage (1.6s)
+  ✓   85 e2e\flujos\chat.spec.ts:70:3 › Chat · campo de mensaje › adjuntar una captura muestra la ficha y se puede quitar (2.0s)
+  ✓   86 e2e\flujos\chat.spec.ts:89:3 › Chat · campo de mensaje › si el envío falla, el texto escrito se conserva y se avisa (1.8s)
+  ✓   88 e2e\flujos\chat.spec.ts:99:3 › Chat · campo de mensaje › el texto del usuario es un dato: el HTML no se interpreta (2.1s)
+  ✓   89 e2e\flujos\chat.spec.ts:109:3 › Chat · A2-Usuario › «Abrir borrador» abre una vista de solo lectura y Cerrar devuelve el foco (2.6s)
+  ✓   90 e2e\flujos\galeria.spec.ts:23:1 › la galería muestra exactamente las secciones declaradas, con ids únicos (2.1s)
+  ✓   81 e2e\flujos\chat.spec.ts:32:3 › Chat · campo de mensaje › Detener (Esc) cancela la espera y no se pierde nada (4.5s)
+  ✓   92 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › pastilla (2.4s)
+  ✓   95 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › etiqueta-asistente (2.2s)
+  ✓   91 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › tooltip (3.0s)
+  ✓   93 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › boton (2.9s)
+  ✓   96 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › chip (2.6s)
+  ✓   94 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › sla (2.9s)
+  ✓   97 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › aviso-fijo (2.5s)
+  ✓   98 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › tarjeta (2.6s)
+  ✓   99 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › fila-datos (2.9s)
+  ✓  103 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › alerta (2.2s)
+  ✓  101 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › tarjeta-estado (2.7s)
+  ✓  100 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › campo (2.7s)
+  ✓  104 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › banda-tareas (2.3s)
+  ✓  102 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › estado-vacio (2.8s)
+  ✓  105 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › mensaje (3.1s)
+  ✓  107 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › opciones-respuesta (2.8s)
+  ✓  108 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › ventana-modal (2.9s)
+  ✓  106 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › campo-de-mensaje (3.2s)
+  ✓  110 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › tabla-solicitudes (2.3s)
+  ✓  109 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › borrador (2.9s)
+  ✓  112 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › iconos (2.3s)
+  ✓  113 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › tooltip (2.9s)
+  ✓  114 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › boton (2.9s)
+  ✓  111 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · claro › resultado-de-la-decision (3.2s)
+  ✓  118 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › etiqueta-asistente (2.3s)
+  ✓  119 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › tarjeta (2.5s)
+  ✓  116 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › sla (3.2s)
+  ✓  115 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › pastilla (3.6s)
+  ✓  117 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › chip (3.1s)
+  ✓  121 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › campo (2.5s)
+  ✓  120 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › fila-datos (3.1s)
+  ✓  122 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › mensaje (3.4s)
+  ✓  123 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › aviso-fijo (4.1s)
+  ✓  124 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › opciones-respuesta (3.7s)
+  ✓  126 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › estado-vacio (3.6s)
+  ✓  125 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › tarjeta-estado (3.8s)
+  ✓  129 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › ventana-modal (3.2s)
+  ✓  127 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › alerta (3.6s)
+  ✓  128 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › banda-tareas (3.3s)
+  ✓  131 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › tabla-solicitudes (3.0s)
+  ✓  132 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › resultado-de-la-decision (3.0s)
+  ✓  130 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › borrador (3.5s)
+  ✓  135 e2e\flujos\humo.spec.ts:12:3 › monta /mesa/solicitudes sin errores de consola (1.0s)
+  ✓  133 e2e\flujos\galeria.spec.ts:42:7 › axe por componente · oscuro › iconos (3.0s)
+  ✓  136 e2e\flujos\humo.spec.ts:12:3 › monta /mesa/solicitudes/PROV-0039 sin errores de consola (1.5s)
+  ✓  137 e2e\flujos\humo.spec.ts:12:3 › monta /chat/seguimiento sin errores de consola (1.4s)
+  ✓  138 e2e\flujos\humo.spec.ts:12:3 › monta /chat/borrador sin errores de consola (1.3s)
+  ✓  139 e2e\flujos\mesa.spec.ts:4:3 › Mesa · lista (A1) › muestra 6 borradores, primero el que vence antes (1.7s)
+  ✓  144 e2e\flujos\mesa.spec.ts:63:3 › Mesa · borrador (A2) › enlace directo abre la ventana sobre la lista y Esc vuelve a la lista (1.9s)
+  ✓  140 e2e\flujos\mesa.spec.ts:13:3 › Mesa · lista (A1) › ordenar por Prioridad cambia aria-sort y el orden (2.2s)
+  ✓  143 e2e\flujos\mesa.spec.ts:54:3 › Mesa · borrador (A2) › Atrás cierra la ventana y no decide nada (2.1s)
+  ✓  142 e2e\flujos\mesa.spec.ts:40:3 › Mesa · borrador (A2) › clic abre el borrador; Esc cierra sin decidir y devuelve el foco al enlace (2.3s)
+  ✓  145 e2e\flujos\mesa.spec.ts:72:3 › Mesa · borrador (A2) › el fondo queda inerte y el foco queda atrapado en la ventana (2.2s)
+  ✓  134 e2e\flujos\galeria.spec.ts:51:1 › la galería no entra al paquete de producción (4.4s)
+  ✓  141 e2e\flujos\mesa.spec.ts:25:3 › Mesa · lista (A1) › vacía, error y cargando (2.7s)
+  ✓  148 e2e\flujos\mesa.spec.ts:100:3 › Mesa · borrador (A2) › doble clic en Aprobar registra una sola decisión (1.9s)
+  ✓  149 e2e\flujos\mesa.spec.ts:119:3 › Mesa · borrador (A2) › si falla el registro, la ventana sigue abierta y no se decide nada (2.0s)
+  ✓  146 e2e\flujos\mesa.spec.ts:83:3 › Mesa · borrador (A2) › Rechazar pide confirmación dentro de la misma ventana (2.7s)
+  ✓  150 e2e\flujos\mesa.spec.ts:128:3 › Mesa · borrador (A2) › llegó tarde: la decisión se ignora (2.0s)
+  ✓  147 e2e\flujos\mesa.spec.ts:109:3 › Mesa · borrador (A2) › decidir dos veces desde la app muestra «ya tiene una decisión» (2.8s)
+  ✓  151 e2e\flujos\mesa.spec.ts:136:3 › Mesa · borrador (A2) › los datos personales aparecen como marcas, nunca como valores (1.7s)
+  ✓  152 e2e\flujos\mesa.spec.ts:144:3 › Mesa · borrador (A2) › un borrador inexistente vuelve a la lista (1.8s)
+  ✓  153 e2e\flujos\mesa.spec.ts:150:1 › `/` redirige a la lista y `/resultado` sin decisión vuelve a la lista (1.9s)
+  ✓  156 e2e\flujos\textos-literales.spec.ts:74:3 › B-ProcesandoOscuro ↔ /chat/procesando (2.9s)
+  ✓  154 e2e\flujos\textos-literales.spec.ts:74:3 › B-Seguimiento ↔ /chat/seguimiento (3.0s)
+  ✓  155 e2e\flujos\textos-literales.spec.ts:74:3 › B-Procesando ↔ /chat/procesando (3.0s)
+  ✓  157 e2e\flujos\textos-literales.spec.ts:74:3 › B-EnRevision ↔ /chat/en-revision (3.1s)
+  ✓  158 e2e\flujos\textos-literales.spec.ts:74:3 › B-Aprobada ↔ /chat/aprobada (3.0s)
+  ✓  159 e2e\flujos\textos-literales.spec.ts:74:3 › B-AprobadaCompacto ↔ /chat/aprobada (2.9s)
+  ✓  160 e2e\flujos\textos-literales.spec.ts:74:3 › B-Rechazada ↔ /chat/rechazada (2.9s)
+  ✓  161 e2e\flujos\textos-literales.spec.ts:74:3 › B-Sin24h ↔ /chat/sin-respuesta-24h (3.2s)
+  ✓  162 e2e\flujos\textos-literales.spec.ts:74:3 › B-Emergencia ↔ /chat/emergencia (2.9s)
+  ✓  165 e2e\flujos\textos-literales.spec.ts:74:3 › B-Critica ↔ /chat/prioridad-critica (2.7s)
+  ✓  163 e2e\flujos\textos-literales.spec.ts:74:3 › B-EmergenciaCompacto ↔ /chat/emergencia (3.1s)
+  ✓  164 e2e\flujos\textos-literales.spec.ts:74:3 › B-Escalamiento ↔ /chat/escalamiento (3.0s)
+  ✓  166 e2e\flujos\textos-literales.spec.ts:74:3 › B-Agotadas ↔ /chat/preguntas-agotadas (2.8s)
+  ✓  168 e2e\flujos\textos-literales.spec.ts:74:3 › B-Confidencial ↔ /chat/confidencial (2.8s)
+  ✓  167 e2e\flujos\textos-literales.spec.ts:74:3 › B-Persona ↔ /chat/pidio-persona (2.9s)
+  ✓  170 e2e\flujos\textos-literales.spec.ts:74:3 › B-AreaDistinta ↔ /chat/area-distinta (2.7s)
+  ✓  169 e2e\flujos\textos-literales.spec.ts:74:3 › B-FallaModelo ↔ /chat/falla-modelo (3.0s)
+  ✓  172 e2e\flujos\textos-literales.spec.ts:74:3 › B-Bloqueado ↔ /chat/bloqueado (2.9s)
+  ✓  171 e2e\flujos\textos-literales.spec.ts:74:3 › B-FueraAlcance ↔ /chat/fuera-de-alcance (3.0s)
+  ✓  173 e2e\flujos\textos-literales.spec.ts:74:3 › B-HiloCerrado ↔ /chat/hilo-cerrado (2.9s)
+  ✓  175 e2e\flujos\textos-literales.spec.ts:74:3 › Main ↔ /mesa/solicitudes (2.9s)
+  ✓  176 e2e\flujos\textos-literales.spec.ts:74:3 › A1-Medio ↔ /mesa/solicitudes (2.9s)
+  ✓  174 e2e\flujos\textos-literales.spec.ts:74:3 › A2-Usuario ↔ /chat/borrador (3.2s)
+  ✓  177 e2e\flujos\textos-literales.spec.ts:74:3 › A1-Compacto ↔ /mesa/solicitudes (3.3s)
+  ✓  179 e2e\flujos\textos-literales.spec.ts:74:3 › A1-Cargando ↔ /mesa/solicitudes?escenario=lento (2.7s)
+  ✓  178 e2e\flujos\textos-literales.spec.ts:74:3 › A1-Vacia ↔ /mesa/solicitudes?escenario=vacia (2.9s)
+  ✓  180 e2e\flujos\textos-literales.spec.ts:74:3 › A1-Error ↔ /mesa/solicitudes?escenario=error (3.0s)
+  ✓  181 e2e\flujos\textos-literales.spec.ts:74:3 › A2-Detalle ↔ /mesa/solicitudes/PROV-0039 (3.0s)
+  ✓  183 e2e\flujos\textos-literales.spec.ts:74:3 › A2-Compacto ↔ /mesa/solicitudes/PROV-0039 (3.1s)
+  ✓  182 e2e\flujos\textos-literales.spec.ts:74:3 › A2-Rechazar ↔ /mesa/solicitudes/PROV-0039 (3.4s)
+  ✓  184 e2e\flujos\textos-literales.spec.ts:74:3 › B-Composer ↔ /dev/galeria (3.4s)
+  ✓  185 e2e\flujos\textos-literales.spec.ts:74:3 › A3-Resultados ↔ /dev/galeria (3.1s)
+DIFF A1-Vacia 0.00%
+DIFF Main 0.01%
+  ✓  188 e2e\flujos\visual.spec.ts:78:3 › A1-Vacia ↔ /mesa/solicitudes?escenario=vacia (3.7s)
+  ✓  186 e2e\flujos\visual.spec.ts:78:3 › Main ↔ /mesa/solicitudes (3.9s)
+DIFF A1-Cargando 0.00%
+  ✓  189 e2e\flujos\visual.spec.ts:78:3 › A1-Cargando ↔ /mesa/solicitudes?escenario=lento (3.8s)
+DIFF A2-Detalle 0.86%
+  ✓  187 e2e\flujos\visual.spec.ts:78:3 › A2-Detalle ↔ /mesa/solicitudes/PROV-0039 (4.3s)
+DIFF A1-Error 0.00%
+  ✓  190 e2e\flujos\visual.spec.ts:78:3 › A1-Error ↔ /mesa/solicitudes?escenario=error (3.5s)
+DIFF A2-Rechazar 1.32%
+  ✓  191 e2e\flujos\visual.spec.ts:78:3 › A2-Rechazar ↔ /mesa/solicitudes/PROV-0039 (4.0s)
+DIFF B-ProcesandoOscuro 1.32%
+  ✓  193 e2e\flujos\visual.spec.ts:78:3 › B-ProcesandoOscuro ↔ /chat/procesando?modo=oscuro (3.6s)
+DIFF A2-Usuario 1.46%
+  ✓  192 e2e\flujos\visual.spec.ts:78:3 › A2-Usuario ↔ /chat/borrador (4.4s)
+DIFF A1-Medio 0.02%
+DIFF B-Procesando 1.19%
+  ✓  194 e2e\flujos\visual.spec.ts:78:3 › A1-Medio ↔ /mesa/solicitudes (4.0s)
+  ✓  197 e2e\flujos\visual.spec.ts:78:3 › B-Procesando ↔ /chat/procesando (3.5s)
+DIFF A1-Compacto 0.00%
+  ✓  195 e2e\flujos\visual.spec.ts:78:3 › A1-Compacto ↔ /mesa/solicitudes (4.2s)
+DIFF A2-Compacto 1.92%
+  ✓  196 e2e\flujos\visual.spec.ts:78:3 › A2-Compacto ↔ /mesa/solicitudes/PROV-0039 (4.4s)
+DIFF B-Seguimiento 0.00%
+  ✓  198 e2e\flujos\visual.spec.ts:78:3 › B-Seguimiento ↔ /chat/seguimiento (3.4s)
+DIFF B-EnRevision 0.00%
+  ✓  199 e2e\flujos\visual.spec.ts:78:3 › B-EnRevision ↔ /chat/en-revision (3.6s)
+DIFF B-Aprobada 0.00%
+  ✓  200 e2e\flujos\visual.spec.ts:78:3 › B-Aprobada ↔ /chat/aprobada (3.8s)
+DIFF B-Rechazada 0.00%
+DIFF B-Sin24h 0.00%
+  ✓  202 e2e\flujos\visual.spec.ts:78:3 › B-Sin24h ↔ /chat/sin-respuesta-24h (3.6s)
+  ✓  201 e2e\flujos\visual.spec.ts:78:3 › B-Rechazada ↔ /chat/rechazada (3.8s)
+DIFF B-Emergencia 0.00%
+DIFF B-Escalamiento 0.00%
+  ✓  203 e2e\flujos\visual.spec.ts:78:3 › B-Emergencia ↔ /chat/emergencia (3.6s)
+  ✓  204 e2e\flujos\visual.spec.ts:78:3 › B-Escalamiento ↔ /chat/escalamiento (3.5s)
+  ✓  216 e2e\logica\composer.spec.ts:5:3 › campo de mensaje: teclado › Enter envía (4ms)
+  ✓  217 e2e\logica\composer.spec.ts:8:3 › campo de mensaje: teclado › Mayús + Enter agrega una línea (no envía) (2ms)
+  ✓  218 e2e\logica\composer.spec.ts:11:3 › campo de mensaje: teclado › Enter durante una composición de texto (IME) no envía (2ms)
+  ✓  219 e2e\logica\composer.spec.ts:14:3 › campo de mensaje: teclado › Esc detiene solo mientras Ariadna trabaja (4ms)
+  ✓  220 e2e\logica\composer.spec.ts:18:3 › campo de mensaje: teclado › mientras Ariadna trabaja, Enter no envía (3ms)
+  ✓  221 e2e\logica\composer.spec.ts:24:3 › campo de mensaje: enviar deshabilitado con motivo › vacío o solo espacios: «Escribe un mensaje para enviar» (5ms)
+  ✓  222 e2e\logica\composer.spec.ts:28:3 › campo de mensaje: enviar deshabilitado con motivo › con texto: se puede enviar (3ms)
+  ✓  223 e2e\logica\composer.spec.ts:31:3 › campo de mensaje: enviar deshabilitado con motivo › hilo cerrado: «Hilo cerrado», aunque haya texto (2ms)
+  ✓  224 e2e\logica\composer.spec.ts:38:3 › adjuntar captura: PNG o JPG, hasta 5 MB › acepta PNG y JPG (2ms)
+  ✓  225 e2e\logica\composer.spec.ts:42:3 › adjuntar captura: PNG o JPG, hasta 5 MB › 5 MB exactos se aceptan; un byte más no (5ms)
+  ✓  226 e2e\logica\composer.spec.ts:47:3 › adjuntar captura: PNG o JPG, hasta 5 MB › rechaza otros tipos (4ms)
+  ✓  227 e2e\logica\fechas.spec.ts:8:3 › fecha límite › estilo tarjeta (39ms)
+  ✓  228 e2e\logica\fechas.spec.ts:11:3 › fecha límite › estilo mensaje (2ms)
+  ✓  229 e2e\logica\fechas.spec.ts:14:3 › fecha límite › convierte a hora de la Ciudad de México aunque llegue en UTC (4ms)
+DIFF B-Critica 0.00%
+  ✓  230 e2e\logica\hilo.spec.ts:13:3 › máquina de estados del hilo › define exactamente las 17 situaciones y ninguna «Reasignada» (5ms)
+  ✓  231 e2e\logica\hilo.spec.ts:18:3 › máquina de estados del hilo › enviar un mensaje lleva a «procesando» desde cualquier estado menos hilo cerrado (13ms)
+  ✓  205 e2e\flujos\visual.spec.ts:78:3 › B-Critica ↔ /chat/prioridad-critica (3.5s)
+  ✓  232 e2e\logica\hilo.spec.ts:25:3 › máquina de estados del hilo › un hilo cerrado no sale de ese estado (2ms)
+  ✓  233 e2e\logica\hilo.spec.ts:37:3 › máquina de estados del hilo › detener devuelve el estado anterior (5ms)
+  ✓  234 e2e\logica\hilo.spec.ts:30:3 › máquina de estados del hilo › desde «procesando», el resultado fija el estado (12ms)
+  ✓  235 e2e\logica\hilo.spec.ts:44:3 › máquina de estados del hilo › el aviso de emergencia o escalamiento nunca se quita (BR-15) (5ms)
+  ✓  236 e2e\logica\hilo.spec.ts:54:3 › máquina de estados del hilo › los avisos fijos solo existen para emergencia y escalamiento (3ms)
+  ✓  237 e2e\logica\html.spec.ts:6:3 › html con escape automático › escapa los cinco caracteres peligrosos (5ms)
+  ✓  238 e2e\logica\html.spec.ts:10:3 › html con escape automático › todo valor interpolado se escapa (4ms)
+  ✓  239 e2e\logica\html.spec.ts:15:3 › html con escape automático › un texto que parece un componente ya construido tampoco pasa (3ms)
+  ✓  240 e2e\logica\html.spec.ts:19:3 › html con escape automático › solo lo marcado con crudo() o producido por html`` se inserta sin escapar (6ms)
+  ✓  241 e2e\logica\html.spec.ts:24:3 › html con escape automático › las listas se escapan elemento por elemento; null, undefined y false no escriben nada (5ms)
+  ✓  242 e2e\logica\html.spec.ts:29:3 › html con escape automático › el 0 sí se escribe (3ms)
+  ✓  244 e2e\logica\html.spec.ts:38:3 › html con escape automático › clases une solo lo que hay (3ms)
+  ✓  243 e2e\logica\html.spec.ts:33:3 › html con escape automático › los atributos escapan comillas y no se pueden cerrar desde el valor (3ms)
+DIFF B-Persona 0.00%
+  ✓  245 e2e\logica\mensaje.spec.ts:5:3 › fragmentosDeTexto › un texto sin marcas queda intacto (4ms)
+  ✓  246 e2e\logica\mensaje.spec.ts:10:3 › fragmentosDeTexto › convierte solo las marcas conocidas (3ms)
+  ✓  247 e2e\logica\mensaje.spec.ts:15:3 › fragmentosDeTexto › varias marcas seguidas (4ms)
+  ✓  207 e2e\flujos\visual.spec.ts:78:3 › B-Persona ↔ /chat/pidio-persona (3.5s)
+DIFF B-Agotadas 0.00%
+DIFF B-Confidencial 0.00%
+  ✓  248 e2e\logica\mock-api.spec.ts:13:3 › Api simulada: solicitudes por aprobar › seis borradores, el que vence antes primero, con los plazos del canvas (7ms)
+  ✓  206 e2e\flujos\visual.spec.ts:78:3 › B-Agotadas ↔ /chat/preguntas-agotadas (3.7s)
+  ✓  250 e2e\logica\mock-api.spec.ts:29:3 › Api simulada: borrador › PROV-0039 trae el detalle del canvas, con marcas en vez de datos personales (10ms)
+  ✓  208 e2e\flujos\visual.spec.ts:78:3 › B-Confidencial ↔ /chat/confidencial (3.4s)
+  ✓  251 e2e\logica\mock-api.spec.ts:42:3 › Api simulada: borrador › un borrador que no existe devuelve null (6ms)
+  ✓  249 e2e\logica\mock-api.spec.ts:20:3 › Api simulada: solicitudes por aprobar › escenario «vacia»: lista vacía (76ms)
+  ✓  252 e2e\logica\mock-api.spec.ts:54:3 › Api simulada: decisión (nadie decide dos veces) › rechazar no genera folio (3ms)
+  ✓  253 e2e\logica\mock-api.spec.ts:57:3 › Api simulada: decisión (nadie decide dos veces) › aprobar dos veces: la segunda es «ya decidida» (7ms)
+  ✓  254 e2e\logica\mock-api.spec.ts:63:3 › Api simulada: decisión (nadie decide dos veces) › aprobar y luego rechazar: no se cambia la decisión (3ms)
+  ✓  256 e2e\logica\mock-api.spec.ts:68:3 › Api simulada: decisión (nadie decide dos veces) › rechazar y luego aprobar: ya decidida como rechazada, sin folio (4ms)
+  ✓  257 e2e\logica\mock-api.spec.ts:75:3 › Api simulada: decisión (nadie decide dos veces) › los folios son consecutivos (2ms)
+  ✓  258 e2e\logica\mock-api.spec.ts:80:3 › Api simulada: decisión (nadie decide dos veces) › un borrador que ya salió de la lista no se puede decidir (3ms)
+  ✓  259 e2e\logica\mock-api.spec.ts:85:3 › Api simulada: decisión (nadie decide dos veces) › escenario «tarde»: la decisión llega tarde (3ms)
+  ✓  260 e2e\logica\mock-api.spec.ts:89:3 › Api simulada: decisión (nadie decide dos veces) › escenario «ya-decidida»: otra persona decidió antes (2ms)
+  ✓  255 e2e\logica\mock-api.spec.ts:23:3 › Api simulada: solicitudes por aprobar › escenario «error»: la carga falla (52ms)
+  ✓  261 e2e\logica\mock-api.spec.ts:102:3 › Api simulada: hilos del chat › cada una de las 17 situaciones tiene su hilo de ejemplo (10ms)
+  ✓  262 e2e\logica\mock-api.spec.ts:109:3 › Api simulada: hilos del chat › emergencia y escalamiento traen su aviso fijo (5ms)
+  ✓  264 e2e\logica\mock-api.spec.ts:123:3 › Api simulada: hilos del chat › las frases de ejemplo del canvas disparan su situación (4ms)
+  ✓  266 e2e\logica\mock-api.spec.ts:130:3 › Api simulada: hilos del chat › detener devuelve el hilo al estado anterior (4ms)
+  ✓  268 e2e\logica\sla.spec.ts:7:3 › SLA: color por tiempo restante › ya venció: error y aviso «(urgente)» (2ms)
+  ✓  265 e2e\logica\mock-api.spec.ts:114:3 › Api simulada: hilos del chat › hilo nuevo: pregunta de seguimiento y luego en revisión (14ms)
+  ✓  269 e2e\logica\sla.spec.ts:11:3 › SLA: color por tiempo restante › menos de 1 h: error (3ms)
+  ✓  270 e2e\logica\sla.spec.ts:15:3 › SLA: color por tiempo restante › exactamente 1 h ya es advertencia (2ms)
+  ✓  271 e2e\logica\sla.spec.ts:23:3 › SLA: color por tiempo restante › exactamente 4 h o más: neutro (tone-muted) y sin aviso (3ms)
+  ✓  272 e2e\logica\sla.spec.ts:32:3 › SLA: texto del tiempo restante › redondea hacia arriba para que no baje a los pocos segundos (4ms)
+  ✓  273 e2e\logica\sla.spec.ts:18:3 › SLA: color por tiempo restante › entre 1 h y 4 h: advertencia (12ms)
+  ✓  263 e2e\logica\mock-api.spec.ts:37:3 › Api simulada: borrador › los demás borradores solo traen lo que muestra la lista; el resto es «No indicado» (null) (89ms)
+DIFF B-FallaModelo 0.00%
+  ✓  274 e2e\logica\tokens.spec.ts:24:3 › tokens › app.css y galeria.css no usan colores literales (4ms)
+  ✓  267 e2e\logica\mock-api.spec.ts:48:3 › Api simulada: decisión (nadie decide dos veces) › aprobar nace con folio; el resultado queda guardado (120ms)
+  ✓  275 e2e\logica\tokens.spec.ts:32:3 › tokens › app.css y galeria.css no escriben tipografía, sombras ni z-index a mano (5ms)
+  ✓  276 e2e\logica\tokens.spec.ts:28:3 › tokens › app.css y galeria.css no usan longitudes literales (solo tokens, 0, % y fr) (6ms)
+  ✓  209 e2e\flujos\visual.spec.ts:78:3 › B-FallaModelo ↔ /chat/falla-modelo (3.3s)
+  ✓  278 e2e\logica\tokens.spec.ts:36:3 › tokens › tokens-ext.css solo declara los dos tamaños pendientes de aprobación (17ms)
+  ✓  279 e2e\logica\tokens.spec.ts:50:3 › tokens › los anchos del esqueleto son porcentajes (14ms)
+DIFF B-AreaDistinta 0.00%
+  ✓  210 e2e\flujos\visual.spec.ts:78:3 › B-AreaDistinta ↔ /chat/area-distinta (3.3s)
+DIFF B-FueraAlcance 0.00%
+  ✓  277 e2e\logica\tokens.spec.ts:42:3 › tokens › ningún componente ni pantalla escribe estilos en línea, salvo el ancho porcentual del esqueleto (376ms)
+  ✓  211 e2e\flujos\visual.spec.ts:78:3 › B-FueraAlcance ↔ /chat/fuera-de-alcance (3.3s)
+DIFF B-Bloqueado 0.00%
+DIFF B-HiloCerrado 0.00%
+  ✓  212 e2e\flujos\visual.spec.ts:78:3 › B-Bloqueado ↔ /chat/bloqueado (3.3s)
+  ✓  213 e2e\flujos\visual.spec.ts:78:3 › B-HiloCerrado ↔ /chat/hilo-cerrado (3.2s)
+DIFF B-EmergenciaCompacto 0.00%
+  ✓  214 e2e\flujos\visual.spec.ts:78:3 › B-EmergenciaCompacto ↔ /chat/emergencia (3.5s)
+DIFF B-AprobadaCompacto 0.00%
+  ✓  215 e2e\flujos\visual.spec.ts:78:3 › B-AprobadaCompacto ↔ /chat/aprobada (3.2s)
+
+  279 passed (1.0m)
+exit=0

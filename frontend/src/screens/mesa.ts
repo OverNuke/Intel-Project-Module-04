@@ -136,7 +136,8 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
   function abrirVentana(b: Borrador): void {
     cerrarVentanaLocal();
     borrador = b;
-    idVentana = b.referencia;
+    // El foco vuelve a la fila, que se identifica por el id de la ruta (no por la referencia).
+    idVentana = abiertaId;
     confirmando = false;
     errorDeDecision = false;
     regionVentana.innerHTML = ventanaModal({ tituloId: "dlg-t", encabezado: encabezado(b), cuerpo: cuerpoBorrador(b, "Prioridad"), pie: pie() }).valor;
@@ -161,10 +162,21 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
       return;
     }
     const id = abiertaId;
-    const leido = await api.leerBorrador(id);
+    let leido: Borrador | null;
+    try {
+      leido = await api.leerBorrador(id);
+    } catch {
+      if (!vivo || abiertaId !== id) return;
+      carga = { tipo: "error" };
+      pintarLista();
+      navegar("/mesa/solicitudes", { reemplazar: true });
+      return;
+    }
     if (!vivo || abiertaId !== id) return;
     if (!leido) {
+      // Ya no está pendiente (decidida o vencida): la lista que se ve quedó vieja.
       navegar("/mesa/solicitudes", { reemplazar: true });
+      void cargar();
       return;
     }
     abrirVentana(leido);

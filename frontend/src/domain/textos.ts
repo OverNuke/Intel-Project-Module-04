@@ -53,18 +53,26 @@ export function mensajeAprobada(folio: string, prioridad: Prioridad, fechaLimite
   ];
 }
 
+// D-17, P-8: si el aviso a la persona no se pudo enviar, no se dice «ya avisé». El canvas no trae estos textos:
+// la frase es la del backend (`dominio/mensajes.py`, `_NO_PUDE_AVISAR`). Pendiente de aprobación (Q-32).
+export const NO_PUDE_AVISAR = "No pude avisar a una persona del área; comunícate directamente con la mesa de TI.";
+const NO_COMPARTIR = "Por favor no compartas datos personales ni confidenciales por este canal.";
+
 /** «Esto parece una emergencia. ... llama ahora al 911 y a la ext. {numero_interno}. ...» */
-export function textoEmergencia(extension: string): Fragmento[] {
+export function textoEmergencia(extension: string, avisado = true): Fragmento[] {
   return [
     "Esto parece una emergencia. Si hay alguien en peligro, llama ahora al ",
     { telefono: NUMERO_EMERGENCIAS },
     " y a la ext. ",
     { telefono: extension },
-    ". Ariadna no atiende emergencias; ya avisé a una persona.",
+    avisado ? ". Ariadna no atiende emergencias; ya avisé a una persona." : `. Ariadna no atiende emergencias. ${NO_PUDE_AVISAR}`,
   ];
 }
 
 /** «Tu caso describe {tipo}, así que lo pasé de inmediato a {contacto}. ...» */
-export function textoEscalamiento(tipo: string, contacto: string): string {
-  return `Tu caso describe ${tipo}, así que lo pasé de inmediato a ${contacto}. Una persona te contactará. Por favor no compartas datos personales ni confidenciales por este canal.`;
+export function textoEscalamiento(tipo: string, contacto: string, avisado = true): string {
+  const inicio = avisado
+    ? `Tu caso describe ${tipo}, así que lo pasé de inmediato a ${contacto}. Una persona te contactará.`
+    : `Tu caso describe ${tipo} y necesita a ${contacto}. ${NO_PUDE_AVISAR}`;
+  return `${inicio} ${NO_COMPARTIR}`;
 }

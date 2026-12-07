@@ -5,7 +5,7 @@
 import type { Seguro } from "../core/html.ts";
 import { atributos, html } from "../core/html.ts";
 import { icono } from "../core/icono.ts";
-import { MOTIVO_ADJUNTO, MOTIVO_CERRADO, motivoEnvioDeshabilitado } from "../domain/composer.ts";
+import { MOTIVO_ADJUNTO, MOTIVO_CERRADO, MOTIVO_SIN_ADJUNTOS, MOTIVO_SIN_DETENER, motivoEnvioDeshabilitado } from "../domain/composer.ts";
 import { TEXTO } from "../domain/index.ts";
 import { botonIcono } from "./boton.ts";
 
@@ -18,6 +18,9 @@ export interface EstadoCompositor {
   chatOculto: boolean;
   /** Nombre de la captura adjunta, si hay. */
   adjunto?: string;
+  /** `false` si el cliente de datos no lo permite: el control queda desactivado con su motivo. */
+  puedeAdjuntar?: boolean;
+  puedeDetener?: boolean;
 }
 
 /** Botón de pastilla del campo de mensaje: icono + texto (el texto se oculta a ≤ 767 px). */
@@ -43,8 +46,18 @@ export function adjuntosCompositor(e: EstadoCompositor): Seguro {
 export function barraCompositor(e: EstadoCompositor): Seguro {
   const motivo = motivoEnvioDeshabilitado({ texto: e.texto, cerrado: e.cerrado });
   const idMotivoEnviar = `motivo-enviar-${++contadorDeMotivos}`;
+  const sinDetener = e.puedeDetener === false;
+  const sinAdjuntar = e.puedeAdjuntar === false;
   const enviar = e.trabajando
-    ? html`<button type="button" class="btn btn-secondary boton-enviar" data-accion="detener" aria-label="Detener" data-tooltip="Detener (Esc)" data-tip="end">${icono("square")}</button>`
+    ? html`<button type="button"${atributos({
+        class: "btn btn-secondary boton-enviar",
+        "data-accion": "detener",
+        "aria-label": "Detener",
+        "aria-disabled": sinDetener ? "true" : undefined,
+        "aria-describedby": sinDetener ? idMotivoEnviar : undefined,
+        "data-tooltip": sinDetener ? MOTIVO_SIN_DETENER : "Detener (Esc)",
+        "data-tip": "end",
+      })}>${icono("square")}${sinDetener ? html`<span class="sr" id="${idMotivoEnviar}">${MOTIVO_SIN_DETENER}</span>` : ""}</button>`
     : html`<button type="button"${atributos({
         class: "btn btn-primary boton-enviar",
         "data-accion": "enviar",
@@ -58,8 +71,8 @@ export function barraCompositor(e: EstadoCompositor): Seguro {
     accion: "alternar-chat", etiqueta: e.chatOculto ? "Mostrar chat" : "Ocultar chat", icono: e.chatOculto ? "eye" : "eye-off",
     tooltip: e.chatOculto ? "Mostrar chat" : "Ocultar chat", ancla: "start", controla: "hilo",
   })}${botonPastilla({
-    accion: "adjuntar", etiqueta: "Adjuntar captura", icono: "paperclip", tooltip: e.cerrado ? MOTIVO_CERRADO : MOTIVO_ADJUNTO,
-    deshabilitado: e.cerrado, descripcion: "motivo-adjuntar",
+    accion: "adjuntar", etiqueta: "Adjuntar captura", icono: "paperclip", tooltip: e.cerrado ? MOTIVO_CERRADO : sinAdjuntar ? MOTIVO_SIN_ADJUNTOS : MOTIVO_ADJUNTO,
+    ancla: sinAdjuntar ? "start" : undefined, deshabilitado: e.cerrado || sinAdjuntar, descripcion: "motivo-adjuntar",
   })}</div>${enviar}</div>`;
 }
 
