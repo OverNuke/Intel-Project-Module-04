@@ -1,0 +1,5 @@
+MESA_URL esquema: http | host local: si
+mesa: el servidor no respondió (RuntimeError); se usa stdio local (MESA_TRANSPORT=stdio, MESA_EMPRESA_ID=ALFA).
+mesa (stdio local): responde; herramientas: consultar_catalogo
+la integración MCP en línea NO está demostrada en esta ejecución
+en_linea: False

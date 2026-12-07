@@ -1,5 +1,5 @@
 # Consola y composición real (P8b)
-**Estado:** en curso (código y pruebas sin red hechos; faltan la sesión con Gemini real y la comprobación de Nager.Date) · **Fecha:** 2026-12-06 · rama `odd/consola-y-composicion` (sale de `odd/agentes-gemini`, que NO está en `main`) · sin commit (regla del repo)
+**Estado:** verificado con Gemini real y Nager.Date el 2026-12-06 (ODD `verificacion-en-vivo`); falta demostrar la integración MCP por HTTP · **Fecha:** 2026-12-06 · rama `odd/consola-y-composicion` (sale de `odd/agentes-gemini`, que NO está en `main`) · sin commit (regla del repo)
 
 ## Objetivo y límite
 Que el agente corra de punta a punta con servicios reales (Gemini, MCP `mesa`, Nager.Date) desde una consola (Figuras 9 a 12), y que P9 y P10 reutilicen la misma composición. Sin tocar el grafo, el estado, un BR, la aprobación, el registro ni un envío externo. Dependencias nuevas: ninguna. El correo sigue **simulado** (límite declarado: el diseño no decidió Gmail ni SMTP).
@@ -13,9 +13,9 @@ BR-9 (la consola no muestra el contacto ni repite texto de excepciones), BR-12 (
 - [x] `composicion.py`: `crear_aplicacion(entorno, carpeta, *, agentes, festivos, reloj)`, `elegir_mesa`, `avisos_de_entorno`
 - [x] `consola.py`: `python -m ariadna.consola` con `--hilo`, `--guion`, `--carpeta`, `--contacto`; stdin como guion
 - [x] `diseno/evidencia/sesion-consola.txt` preparado, sin correr
-- [ ] Con llave y OK de Keff: correr la sesión de la Figura 9 con agentes reales
-- [ ] Con red: `uv run pytest -m en_linea tests/test_festivos_nager.py` (aquí el proxy lo bloqueó)
-- [ ] Con MESA_URL https real: demostrar la integración MCP en línea
+- [x] Con llave y OK de Keff: correr la sesión de la Figura 9 con agentes reales (2026-12-06, ODD verificacion-en-vivo). Probado en la 2.ª corrida: `diseno/evidencia/sesion-consola-salida.txt` (folio `ALFA-TI-2026-000001`, resultado `registrado`; 4 llamadas del principal y 1 del redactor, `sesion-consola-conteo.txt`). La 1.ª corrida (`sesion-consola-salida-1-escalamiento.txt`) terminó en transferencia por escalamiento: ver hallazgo H6. `mesa` fue por stdio local, no por HTTP.
+- [x] Con red: `uv run pytest -m en_linea tests/test_festivos_nager.py` (2026-12-06, Windows: 1 passed; `diseno/evidencia/nager-salida.txt`)
+- [ ] Con MESA_URL https real: demostrar la integración MCP en línea. NO probado: `MESA_URL` es `http://` en localhost y el servidor no respondió (`RuntimeError`), así que `elegir_mesa` cayó a stdio con `en_linea` False (`diseno/evidencia/mesa-salida.txt`). Falta un servidor `mesa` por HTTPS (o por lo menos uno corriendo en la URL) para marcarla.
 
 ## Cómo se comprueba
 `cd backend && uv run pytest -q` (sin red). Corrida local sin Gemini: `uv run python -m ariadna.consola` con una llave falsa solo para armar los objetos y comandos locales (`/estado`, `/correos`, `/expirar`).
@@ -29,7 +29,8 @@ BR-9 (la consola no muestra el contacto ni repite texto de excepciones), BR-12 (
 - **H2.** `/estado` no muestra el contacto; `Salida.escribir` oculta los valores de `GOOGLE_API_KEY`, `MESA_TOKEN` y `LANGSMITH_API_KEY` (de 6 caracteres o más) en TODA salida, incluido el eco del guion. De una excepción inesperada solo se cita la clase.
 - **H3.** `/expirar` con reloj real solo cierra lo vencido (≥ 24 h): en una sesión sale «0 avisos». Demostrar un vencimiento real exige las pruebas con reloj fijo (`test_consola.py`) o esperar un día. No se agregó un reloj adelantado.
 - **H4.** Con Gemini real, un 429 hace dormir hasta 10, 30 y 60 s sin imprimir nada (esperas de `ESPERAS_MODELO`).
-- **H5.** Nager.Date: la prueba `en_linea` falló aquí con `403 Forbidden (agent proxy: no rule or network setting allows this host)`: límite de red del entorno de la sesión. **No verificado.**
+- **H5.** Nager.Date: la prueba `en_linea` falló aquí con `403 Forbidden (agent proxy: no rule or network setting allows this host)`: límite de red del entorno de la sesión. **No verificado en ese entorno. Verificado el 2026-12-06 en Windows con red: la prueba pasó** (`diseno/evidencia/nager-salida.txt`).
+- **H6 (hallazgo 2026-12-06, abierto).** En la 1.ª corrida real de la sesión de la Figura 9, el Enrutador real leyó la frase «Me bloquea el trabajo de todo el equipo de ventas» como escalamiento de tipo `perdida` (cita literal válida, criterio null) y el grafo transfirió con motivo `escalamiento`, sin llegar a aprobación (`sesion-consola-salida-1-escalamiento.txt`). Es 1 corrida: no generaliza. Posible falso positivo del prompt del Enrutador (H7 de agentes-gemini); el escalamiento no se desactiva (BR-18), así que corregirlo toca BR-18/FR-47 y sería SDD. Para completar la Figura 9 se quitó esa frase del guion (decisión de Keff, opción A). Decidir en P9 si el prompt necesita ajuste.
 
 ## Evidencia (prueba, traza o salida)
 - Pruebas nuevas: `test_composicion.py`, `test_consola.py`, `test_higiene_secretos.py`, más una prueba en `test_agentes_gemini.py` para `api_key`.

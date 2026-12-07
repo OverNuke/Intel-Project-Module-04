@@ -1,0 +1,14 @@
+Prueba en línea del Enrutador (ODD agentes-gemini) · 2026-12-06 · modelo principal gemini-3.1-flash-lite
+NOTA: esta salida está TRANSCRITA a mano de la terminal (las corridas no se guardaron en el momento). Se puede volver
+a producir con el comando de abajo; cuesta 1 llamada del modelo principal.
+
+Comando (desde backend/): uv run --env-file .env pytest -m en_linea tests/test_agentes_gemini_en_linea.py -q
+
+Corrida 1 (antes de activar el prepago del proyecto de Google Cloud): 1 failed in 5.48s
+  ServicioNoDisponible: servicio no disponible (codigo 402)
+Corrida 2 (mismo comando, con script de diagnóstico que repite la llamada y muestra solo clase y código):
+  eslabon 0: ariadna.agentes.contratos.ServicioNoDisponible {}
+  eslabon 1: langchain_google_genai.chat_models.ChatGoogleGenerativeAIError {}
+  eslabon 2: google.genai.errors.ClientError {'code': 402, 'status': 'RESOURCE_EXHAUSTED', 'response.status_code': 402}
+Causa (dicha por Keff): el proyecto de Google Cloud requería nivel de prepago; Keff lo activó.
+Corrida 3 (después del prepago): 1 passed in 4.53s

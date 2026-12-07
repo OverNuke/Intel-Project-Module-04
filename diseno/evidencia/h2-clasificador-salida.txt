@@ -1,0 +1,6 @@
+modelo principal: gemini-3.1-flash-lite
+RESULTADO: Gemini ACEPTO herramienta y esquema en la misma llamada
+llamadas al modelo: 2
+respuesta de cada llamada pidio herramienta: [True, False]
+consultas a consultar_catalogo: 1 ['TI']
+salida: {'categoria': 'Redes', 'subcategoria': 'VPN', 'impacto': None, 'urgencia': None}

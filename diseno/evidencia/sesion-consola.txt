@@ -1,5 +1,8 @@
 # Sesión de consola para la Figura 9: una solicitud de VPN sintética, completa, de punta a punta.
-# NO se ha ejecutado con agentes reales (Gemini). Cuesta de 4 a 5 llamadas al modelo: Enrutador 1, Validador 1,
+# Historial: la 1.ª corrida real (sesion-consola-salida-1-escalamiento.txt) usaba además la frase «Me bloquea el
+# trabajo de todo el equipo de ventas»; el Enrutador real la leyó como pérdida (escalamiento) y transfirió. Se quitó
+# la frase para poder mostrar el camino de aprobación; el posible falso positivo queda anotado para P9.
+# Cuesta de 4 a 5 llamadas al modelo: Enrutador 1, Validador 1,
 # Clasificador 1 (2 si consulta el catálogo) y Redactor 1. Las tres primeras gastan del modelo PRINCIPAL (20 al día)
 # y el Redactor del suyo. Un reintento de formato o un 429 suma más. Corre esto con tu OK y con cuota disponible.
 #
@@ -13,7 +16,7 @@
 # El correo es SIMULADO: /correos muestra lo guardado en mesa.db, no se envía nada.
 
 # 1. La solicitud, completa en un solo mensaje (sistema, tipo de conexión, error y desde cuándo).
-No puedo conectarme a la VPN desde casa desde esta mañana. Uso Windows 11, la conexión es por la VPN corporativa y me sale el error "tiempo de espera agotado". Me bloquea el trabajo de todo el equipo de ventas.
+No puedo conectarme a la VPN desde casa desde esta mañana. Uso Windows 11, la conexión es por la VPN corporativa y me sale el error "tiempo de espera agotado".
 
 # 2. Qué entendió Ariadna: debe quedar esperando aprobación, sin folio todavía.
 /estado
