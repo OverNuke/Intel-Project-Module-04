@@ -4,6 +4,8 @@ Nunca crea un ticket ni un folio: reanuda el hilo con una decision vacia, que el
 `esperar_aprobacion` interpreta como "expirado".
 """
 
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -26,7 +28,10 @@ class AvisoDeExpiracion:
     respuesta: Respuesta  # el aviso que debe recibir el usuario
 
 
-def expirar_pendientes(ctx: Contexto, ahora: datetime) -> list[AvisoDeExpiracion]:
+def expirar_pendientes(
+    ctx: Contexto, ahora: datetime, *, candado: Callable[[str], AbstractContextManager] = lambda _: nullcontext()
+) -> list[AvisoDeExpiracion]:
+    """`candado(id_hilo)` lo pone el servidor para que nadie mas corra ese hilo a la vez (spec 006 §7)."""
     empresa_id = ctx.config.empresa_id
     avisos: list[AvisoDeExpiracion] = []
     for pendiente in ctx.registro.aprobaciones_pendientes(empresa_id):
@@ -34,11 +39,12 @@ def expirar_pendientes(ctx: Contexto, ahora: datetime) -> list[AvisoDeExpiracion
             continue
         id_hilo = pendiente["id_hilo"]
         config = configuracion_de_hilo(id_hilo)
-        try:
-            if not esta_esperando_aprobacion(ctx.grafo.get_state(config)):
-                continue  # la aprobacion y el hilo no coinciden: no se toca (no se inventa un cierre)
-        except HiloInterrumpido:
-            continue  # un hilo a medias no debe impedir que expiren los demas
-        ctx.grafo.invoke(Command(resume={"decision": None}), config)
-        avisos.append(AvisoDeExpiracion(empresa_id, id_hilo, leer_respuesta(ctx.grafo.get_state(config))))
+        with candado(id_hilo):
+            try:
+                if not esta_esperando_aprobacion(ctx.grafo.get_state(config)):
+                    continue  # la aprobacion y el hilo no coinciden: no se toca (no se inventa un cierre)
+            except HiloInterrumpido:
+                continue  # un hilo a medias no debe impedir que expiren los demas
+            ctx.grafo.invoke(Command(resume={"decision": None}), config)
+            avisos.append(AvisoDeExpiracion(empresa_id, id_hilo, leer_respuesta(ctx.grafo.get_state(config))))
     return avisos

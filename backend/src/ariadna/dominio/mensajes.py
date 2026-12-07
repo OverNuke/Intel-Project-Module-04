@@ -140,10 +140,15 @@ _ESCALAMIENTO = {
 }
 
 
-def escalamiento(*, tipo: str, avisado: bool = True) -> str:
+def destino_de_escalamiento(tipo: str) -> tuple[str, str]:
+    """(que describe el caso, area que lo atiende). Lo usan el texto al usuario y el aviso fijo de la web."""
     if tipo not in _ESCALAMIENTO:
         raise ValueError(f"tipo de escalamiento desconocido: {tipo!r}")
-    descripcion, area = _ESCALAMIENTO[tipo]
+    return _ESCALAMIENTO[tipo]
+
+
+def escalamiento(*, tipo: str, avisado: bool = True) -> str:
+    descripcion, area = destino_de_escalamiento(tipo)
     return (
         _con_aviso(
             avisado,

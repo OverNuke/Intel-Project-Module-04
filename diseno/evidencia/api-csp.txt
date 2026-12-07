@@ -1,0 +1,8 @@
+CSP del servidor sobre frontend/dist en Chromium, 2026-12-07 10:50.
+El frontend de esta rama usa su API simulada: esto NO prueba la integracion con la API.
+
+/: HTTP 200 · texto 1308 caracteres · fuentes cargadas 4 · violaciones CSP 0 · errores 0
+/chat/nuevo: HTTP 200 · texto 100 caracteres · fuentes cargadas 3 · violaciones CSP 0 · errores 0
+/mesa/solicitudes: HTTP 200 · texto 1308 caracteres · fuentes cargadas 4 · violaciones CSP 0 · errores 0
+
+Codigo de salida: 0

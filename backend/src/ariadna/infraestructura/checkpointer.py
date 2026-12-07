@@ -7,7 +7,9 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 
 
 def abrir_checkpointer(ruta: str | Path) -> SqliteSaver:
-    conexion = sqlite3.connect(str(ruta), check_same_thread=False)
+    # Entre hilos del servidor lo protege el candado de `SqliteSaver`, y `setup()` activa WAL. `timeout` es el
+    # `busy_timeout`: cuanto espera si otro proceso esta escribiendo (spec 006 §7).
+    conexion = sqlite3.connect(str(ruta), check_same_thread=False, timeout=5.0)
     saver = SqliteSaver(conexion)
     saver.setup()
     return saver

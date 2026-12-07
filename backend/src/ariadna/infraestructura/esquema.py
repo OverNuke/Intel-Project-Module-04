@@ -21,6 +21,13 @@ COLUMNAS_TICKET = (
     "aprobado_en", "recibido_en", "registrado_en",
 )
 
+# Columnas que se agregaron despues (spec 006). Una base ya creada no se rehace: se le agrega solo lo que falte.
+# Las bases nuevas pasan por el mismo camino, asi hay una sola fuente de estas columnas.
+COLUMNAS_NUEVAS = {
+    "mensajes_recibidos": ("texto_enmascarado", "resultado"),
+    "aprobaciones": ("id_solicitud", "referencia", "resumen", "categoria", "prioridad"),
+}
+
 DDL = """
 CREATE TABLE IF NOT EXISTS mensajes_recibidos (
     empresa_id TEXT NOT NULL, id_mensaje TEXT NOT NULL,
@@ -80,5 +87,8 @@ CREATE TABLE IF NOT EXISTS medicion (
 CREATE TABLE IF NOT EXISTS auditoria (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     empresa_id TEXT, id_hilo TEXT, veredicto TEXT NOT NULL, motivo TEXT, hora TEXT
+);
+CREATE TABLE IF NOT EXISTS referencias (
+    empresa_id TEXT PRIMARY KEY, ultimo INTEGER NOT NULL
 );
 """

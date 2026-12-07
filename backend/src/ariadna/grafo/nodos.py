@@ -344,6 +344,10 @@ def crear_nodos(
             empresa_id, id_hilo, solicitada.isoformat(),
             (solicitada + _VIGENCIA_DE_LA_APROBACION).isoformat(),
         )
+        registro.describir_aprobacion(
+            empresa_id, id_hilo,
+            resumen=estado["resumen"], categoria=estado["categoria"], prioridad=estado["prioridad"],
+        )
         asunto, cuerpo = mensajes.correo_aprobacion(
             empresa_id=empresa_id, mesa=config.mesa, id_hilo=id_hilo,
             categoria=estado["categoria"], subcategoria=estado["subcategoria"],

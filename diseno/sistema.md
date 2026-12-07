@@ -50,6 +50,25 @@ Keff aprobó Gmail, Nager.Date y el MCP propio. El docente confirmó que se nece
 ## Aprobación en V1
 Gmail solo avisa. El agente de TI decide con un comando local (`aprobar <hilo>` / `rechazar <hilo>`); después, una pantalla web. Así no se necesita un servidor público. Limitación a declarar: quien tenga acceso a la PC puede aprobar.
 
+## API HTTP y servidor web (SDD 006)
+
+Contrato, errores y riesgos: `sdd/cambios/006-api-http/spec.md`. Evidencia: `diseno/evidencia/api-pytest.txt`, `api-humo.txt`, `api-csp.txt` y las dos corridas con Gemini: `api-gemini.txt` (se detuvo en una pregunta) y `api-gemini-2.txt` (hasta el folio).
+
+- `backend/src/ariadna/api/` solo traduce HTTP. Las vistas para la web viven en `aplicacion/vista_hilo.py` (los estados del hilo) y `aplicacion/mesa.py`; las reglas siguen en `dominio/` y `grafo/`.
+- Un solo proceso sirve `/api` y el frontend compilado (`frontend/dist`).
+- No hay ruta que registre un ticket: el folio nace en el grafo tras una aprobación (BR-11). El chat es abierto; la mesa pide HTTP Basic y el rol del aprobador sale de la configuración.
+- Endpoints síncronos en 100 hilos de trabajo, un candado por conversación y otro por `id_mensaje`; `mesa.db` y `estado.db` en modo WAL.
+- Cambio de comportamiento: emergencia y escalamiento se evalúan también en hilos cerrados o a medias (BR-13, BR-18), sin reabrirlos.
+
+```bash
+cd backend
+uv run --env-file .env uvicorn ariadna.api:crear_app --factory --host 0.0.0.0 --port 8080
+```
+
+Variables: `MESA_APROBADOR_USUARIO` y `MESA_APROBADOR_CLAVE` (12 caracteres o más; sin ellas no arranca), `ARIADNA_CONTACTO_SOLICITANTE` y `ARIADNA_AGENTES` (`gemini` por omisión; `simulados` solo para diagnóstico).
+
+`MESA_TOKEN` y `MESA_APROBADOR_CLAVE` se generan una vez, sin mostrarse, con `uv run python -m scripts.generar_secretos` desde `backend/` (`--rotar` para reemplazarlos).
+
 ## Datos y privacidad
 - El contacto del solicitante se guarda en una tabla aparte, fuera del estado del grafo.
 - El texto original no entra al grafo.

@@ -101,6 +101,11 @@ class Registro(Protocol):
     ) -> str:
         """Abre la aprobacion (repetirla es inocua) y devuelve el `vence_en` GUARDADO (spec 004 N-1)."""
         ...
+    def describir_aprobacion(
+        self, empresa_id: str, id_hilo: str, *, resumen: str, categoria: str, prioridad: str
+    ) -> None:
+        """Lo que la mesa ve en su lista (spec 006). Sale del estado, ya enmascarado (BR-9)."""
+        ...
     def cerrar_aprobacion(
         self, empresa_id: str, id_hilo: str, estado: str, decidida_en: str, aprobador_rol: str | None
     ) -> None: ...
