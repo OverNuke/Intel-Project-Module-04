@@ -27,7 +27,7 @@ from pathlib import Path
 ESTE = Path(__file__).resolve()
 BACKEND = ESTE.parents[2] / "backend"
 MENSAJE = (
-    "Desde esta mañana la VPN no conecta desde casa en mi laptop con Windows 11; aparece el error "
+    "Desde esta mañana la VPN no conecta desde casa por Wi-Fi en mi laptop con Windows 11; aparece el error "
     "«tiempo de espera agotado». Solo me pasa a mí, no puedo entrar a los sistemas internos y ya reinicié."
 )
 NOMBRES_SECRETOS = ("GOOGLE_API_KEY", "MESA_TOKEN", "LANGSMITH_API_KEY", "MESA_URL")

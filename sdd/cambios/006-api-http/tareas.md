@@ -12,7 +12,7 @@ Cada tarea: prueba que falla → implementación → prueba que pasa → commit.
 - [x] **T8** Estáticos, cabeceras, fábrica `crear_app`, modos de agentes y variables (spec §9, §10; A21).
 - [x] **T9** Suite completa y evidencia `diseno/evidencia/api-pytest.txt`.
 - [x] **T10** Humo con agentes simulados: `diseno/evidencia/api-humo.txt`.
-- [ ] **T11** Una corrida real con Gemini.
+- [x] **T11** Una corrida real con Gemini.
 - [x] **T12** `diseno/sistema.md` y estado final de este archivo.
 
 ## Evidencia
@@ -27,7 +27,7 @@ Cada tarea: prueba que falla → implementación → prueba que pasa → commit.
 | T6–T8 | `f85d1c4`, `b3400c9` | `ModuleNotFoundError: ariadna.api` (rojo por módulo ausente, no regla por regla) | 1624 passed |
 | T9 | cierre | — | `diseno/evidencia/api-pytest.txt`: 1624 passed, 2 deselected; 146 nuevas |
 | T10 | cierre | — | `diseno/evidencia/api-humo.txt`: todo OK |
-| T11 | cierre | — | **Incompleta**, ver abajo: `diseno/evidencia/api-gemini.txt` |
+| T11 | cierre | — | Completa en la segunda corrida: `diseno/evidencia/api-gemini-2.txt` (todo OK) |
 | T12 | cierre | — | `diseno/sistema.md` |
 
 Desviaciones:
@@ -36,7 +36,7 @@ Desviaciones:
 - Las pruebas de simultaneidad pasaron a la primera; se validan quitando cada candado (apartados 3 y 4 de la evidencia).
 - Las corridas de humo usan `MESA_TRANSPORT=stdio` y el trazado de LangSmith apagado.
 
-**T11, corrida real con Gemini (una sola).** Arrancó en modo `gemini`, el mensaje respondió en 23.7 s con 4 llamadas del modelo principal y Ariadna preguntó el tipo de conexión (Wi-Fi o cable): el mensaje de prueba no lo decía. No fue cuota ni red. No se contestó, porque pasaba del tope de 5 llamadas. **Con Gemini no quedaron probados** el borrador en la mesa, la aprobación ni el folio por HTTP.
+**T11, corridas reales con Gemini.** La primera (`api-gemini.txt`) no llegó a la aprobación: Ariadna preguntó el tipo de conexión porque el mensaje de prueba no lo decía (4 llamadas del modelo principal; no fue cuota ni red). Keff autorizó una segunda con «por Wi-Fi» (`api-gemini-2.txt`): respuesta en 19.5 s con 4 llamadas del modelo principal y 1 del redactor, borrador de cinco líneas, 403 desde otro sitio, un folio, `ya_decidida` al repetir y un solo ticket en `mesa.db`. Sigue sin probar la mesa MCP en línea (se usó stdio local).
 
 CSP: probada en Chromium con el frontend compilado de esta rama (`diseno/evidencia/api_csp.py`, salida en `api-csp.txt`): 0 violaciones y 0 errores. Ese frontend usa su API simulada: **no prueba la integración**.
 
