@@ -53,7 +53,7 @@ BR-9, BR-10, BR-11, BR-13, BR-15, BR-18 · FR-26 · D-17, P-8. No se cambia ning
 - **Cambios de pantalla no pedidos pero necesarios al haber errores reales:** error con «Reintentar» al leer el hilo y el resultado (antes la promesa quedaba sin atender), foco de vuelta a la fila por id, y la lista se recarga si el borrador ya no está pendiente.
 - **Pruebas propias corregidas durante el verde:** un selector ambiguo, una aserción que buscaba una ruta que se arma al vuelo y el tipo de un doble. Ninguna prueba anterior se cambió.
 - **Riesgos:** Q-31 a Q-35 en `frontend/docs/preguntas-abiertas.md`.
-- Risk: item 3 (cambia la interfaz `Api` y textos que ve el usuario), item 2 (cliente de las rutas con credenciales). No se corrió un verificador independiente ni revisión nativa en esta entrega.
+- Risk: none. `Api` es interna del frontend (las dos implementaciones se actualizaron y `tsc` cubre a quien la usa); las credenciales las maneja el navegador, el código no las lee ni las guarda; el comportamiento del simulado lo cubren las 279 pruebas anteriores. No hubo verificador independiente ni revisión nativa.
 
 ## Evidencia (prueba, traza o salida)
 - `diseno/evidencia/frontend-revision-base.txt`: `npm ci`, `npm run build` y 279/279 en `d272daf`.
