@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Frontend web de Ariadna: aprobación de la mesa y estados del chat (datos simulados).",
+  "description": "Frontend web de Ariadna: aprobación de la mesa y estados del chat (API real; datos simulados solo en desarrollo).",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -1,5 +1,5 @@
 # Preguntas abiertas y supuestos — frontend de Ariadna
-**Fecha:** 2026-12-06 · **Cambio:** `odd/tasks/frontend-v1.md` · **Estado de las entradas:** *Bloquea* = una etapa no puede cerrarse sin la respuesta. *Aviso* = se sigue con el supuesto escrito y Keff lo corrige si no le sirve.
+**Fecha:** 2026-12-07 · **Cambios:** `odd/tasks/frontend-v1.md`, `odd/tasks/frontend-conectar.md` (Q-31 a Q-35) · **Estado de las entradas:** *Bloquea* = una etapa no puede cerrarse sin la respuesta. *Aviso* = se sigue con el supuesto escrito y Keff lo corrige si no le sirve.
 | ID | Qué | Evidencia | Estado | Qué se hace mientras tanto |
 | --- | --- | --- | --- | --- |
 | Q-01 | ~~Faltan los tableros de la Mesa y `canvas.json`.~~ **Resuelta el 2026-12-06:** Keff entregó la carpeta completa del canvas (32 tableros, `canvas.json`, `ds/`) | `frontend/docs/inventario.md` §1 y §2 | Cerrada | — |
@@ -32,3 +32,25 @@
 | Q-28 | **Texto de «No pudimos registrar tu decisión».** El canvas no trae el error al aprobar o rechazar | `src/screens/mesa.ts` | Aviso (supuesto) | Se muestra en el pie de la ventana, con el mismo formato del error de la lista: «No pudimos registrar tu decisión. Revisa tu conexión e inténtalo de nuevo.» (texto inferido). La ventana sigue abierta y nada se decide |
 | Q-29 | **Destino de «Volver» en el chat.** El canvas no dice adónde vuelve ese botón y el chat es de la persona usuaria, no de la mesa | `B-*.dc.html` | Aviso (supuesto) | Marcador de posición: navega a `/mesa/solicitudes`. Hay que definirlo con el portal que lo contenga |
 | Q-30 | **El tablero A2-Usuario no trae el botón «Volver»** que sí tienen los demás tableros del chat (su sprite ni siquiera incluye `arrow-left`) | `A2-Usuario.dc.html` | Aviso | La app muestra «Volver» también en `/chat/borrador`, por coherencia con el resto del chat. La prueba de textos lo descuenta solo en ese tablero y lo declara |
+| Q-31 | **Textos nuevos de los controles desactivados**, que no están en el canvas: «Desactivado por privacidad» (Adjuntar) y «No se puede detener una respuesta en curso» (Detener). Solo con el cliente real. El primero es corto porque uno más largo desbordaba la página a 320 px | `src/domain/composer.ts` | **Pendiente de aprobación** | Se muestran así; no forman parte del diseño |
+| Q-32 | **Aviso fijo cuando el aviso a la persona falla.** El canvas dice siempre «ya avisé» / «lo pasé de inmediato», lo que choca con D-17 y P-8 (spec 006, diferencia 8). Con `datos.avisado=false` se usa la frase del backend «No pude avisar a una persona del área; comunícate directamente con la mesa de TI.». El mismo texto llega además como mensaje de Ariadna | `src/domain/textos.ts` | **Pendiente de aprobación** | Manda el SRS sobre el canvas; el 911 y la extensión se muestran siempre |
+| Q-33 | **Errores de carga que el canvas no tiene:** «No pudimos cargar la conversación.» y «No pudimos cargar el resultado.», con el detalle y «Reintentar» que ya existían | `src/screens/chat.ts`, `mesa-resultado.ts` | **Pendiente de aprobación** | Se reutiliza el componente de alerta; no hay pantalla nueva |
+| Q-34 | **Mensaje de más de 4000 caracteres.** La API responde 422 y se ve el aviso genérico «Inténtalo de nuevo», que no va a funcionar | spec 006 §2.1 | Abierta | No se recorta el texto en silencio; falta un texto que lo explique |
+| Q-35 | **Esperas largas.** (1) El navegador podría cortar por su cuenta una petición de varios minutos: no se comprobó. (2) Si se recarga la página durante una espera, la pantalla queda sin conversación hasta que el servidor responde y se pierde el `id_mensaje` en memoria. (3) Si el envío falla, el texto que se haya escrito durante la espera se reemplaza por el mensaje que falló (comportamiento que ya tenía) | `src/screens/chat.ts`, `src/api/http-api.ts` | Abierta | Probar en P16 |
+
+## Estado al conectar el backend (2026-12-07)
+
+| ID | ¿Sigue abierta? | ¿Afecta a la conexión? |
+| --- | --- | --- |
+| Q-04 backend | No: es Python con FastAPI (spec 006) | Resuelta al conectar |
+| Q-13 adjuntos | Sí | Sí: desactivados |
+| Q-21 transiciones del hilo | Solo para el simulado | No: el cliente real pinta el `estado` de la API |
+| Q-22 borradores parciales | Solo para el simulado | No |
+| Q-23 supuestos varios | Sí | En parte: sin «Detener»; «ya decidida» usa el texto del servidor; `/chat/borrador` es solo del simulado |
+| Q-24 A2-Compacto | Sí (aviso) | No |
+| Q-25 límites de la prueba visual | Sí (aviso) | No |
+| Q-26 foco inicial | Sí (aviso) | No |
+| Q-27 texto de fallo al enviar | Sí | Sí: ahora se ve con errores reales (ver Q-34) |
+| Q-28 texto de fallo al decidir | Sí | Sí: cubre también 401, 403, 409 y 429 |
+| Q-29 destino de «Volver» | Sí | Sí: lleva a la mesa, que ahora pide clave |
+| Q-30 «Volver» en A2-Usuario | Sí (aviso) | No |
