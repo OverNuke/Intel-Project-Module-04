@@ -52,7 +52,7 @@ Gmail solo avisa. El agente de TI decide con un comando local (`aprobar <hilo>` 
 
 ## API HTTP y servidor web (SDD 006)
 
-Contrato, errores y riesgos: `sdd/cambios/006-api-http/spec.md`. Evidencia: `diseno/evidencia/api-pytest.txt`, `api-humo.txt` y `api-gemini.txt`.
+Contrato, errores y riesgos: `sdd/cambios/006-api-http/spec.md`. Evidencia: `diseno/evidencia/api-pytest.txt`, `api-humo.txt`, `api-csp.txt` y `api-gemini.txt` (esta última no llegó a la aprobación).
 
 - `backend/src/ariadna/api/` solo traduce HTTP. Las vistas para la web viven en `aplicacion/vista_hilo.py` (los estados del hilo) y `aplicacion/mesa.py`; las reglas siguen en `dominio/` y `grafo/`.
 - Un solo proceso sirve `/api` y el frontend compilado (`frontend/dist`).

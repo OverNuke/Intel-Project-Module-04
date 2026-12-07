@@ -20,7 +20,7 @@ BR-5, BR-7, BR-9, BR-10, BR-11, BR-12, BR-13, BR-14, BR-15, BR-16, BR-18 · FR-1
 - Todo `{id}` es un UUID `8-4-4-4-12` validado con expresión regular (se acepta en mayúsculas y se pasa a minúsculas). Cualquier otro valor: **404**.
 - Errores: el cuerpo es **siempre** `{"error": "<codigo>"}`. Sin textos de excepción, sin trazas, sin datos del usuario.
 - **No existen** `registrar`, `detener` ni `adjuntar`. El único camino a `registrar_ticket` es el nodo del grafo tras una aprobación (BR-11, D-03).
-- Fechas: ISO 8601 con zona.
+- Fechas: ISO 8601 con zona; pueden llevar microsegundos (`2026-12-08T10:38:44.440206-06:00`).
 
 | Código HTTP | `error` | Cuándo |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ BR-5, BR-7, BR-9, BR-10, BR-11, BR-12, BR-13, BR-14, BR-15, BR-16, BR-18 · FR-1
 | 404 | `no_existe` | `{id}` que no es UUID, solicitud inexistente o ya no pendiente, ruta inexistente |
 | 404 | `sin_decision` | `GET …/resultado` de una solicitud que sigue pendiente |
 | 405 | `metodo_no_permitido` | Método no admitido |
-| 409 | `hilo_interrumpido` | Un nodo falló antes y el hilo quedó a medias |
+| 409 | `hilo_interrumpido` | Un nodo falló antes y el hilo quedó a medias. Un mensaje de emergencia o escalamiento no lo recibe: se atiende (§6) |
 | 409 | `id_mensaje_en_otro_hilo` | Ese `id_mensaje` ya se usó en otro hilo |
 | 409 | `no_espera_aprobacion` | La fila está pendiente pero el hilo no espera aprobación (inconsistencia) |
 | 422 | `entrada_invalida` | Cuerpo que no es el esperado, `texto` vacío (o solo espacios) o de más de 4000 caracteres, campos extra |

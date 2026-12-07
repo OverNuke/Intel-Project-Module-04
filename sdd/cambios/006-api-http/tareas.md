@@ -38,7 +38,7 @@ Desviaciones:
 
 **T11, corrida real con Gemini (una sola).** Arrancó en modo `gemini`, el mensaje respondió en 23.7 s con 4 llamadas del modelo principal y Ariadna preguntó el tipo de conexión (Wi-Fi o cable): el mensaje de prueba no lo decía. No fue cuota ni red. No se contestó, porque pasaba del tope de 5 llamadas. **Con Gemini no quedaron probados** el borrador en la mesa, la aprobación ni el folio por HTTP.
 
-CSP: comprobada en Chromium con el frontend compilado de esta rama (`/`, `/chat/nuevo`, `/mesa/solicitudes`): 0 violaciones y 0 errores. Ese frontend usa su API simulada: **no prueba la integración**. La comprobación no se guardó como archivo.
+CSP: probada en Chromium con el frontend compilado de esta rama (`diseno/evidencia/api_csp.py`, salida en `api-csp.txt`): 0 violaciones y 0 errores. Ese frontend usa su API simulada: **no prueba la integración**.
 
 Pendiente de Keff: pegar en `backend/.env.example` (una regla de permisos impide editarlo):
 
