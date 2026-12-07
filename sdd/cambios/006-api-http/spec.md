@@ -207,11 +207,11 @@ Casos que no tienen estado propio:
 
 ### 5. Datos nuevos en `mesa.db`
 
-- `aprobaciones`: `id_solicitud`, `referencia`, `resumen`, `categoria`, `prioridad`, escritas al abrir la aprobación.
+- `aprobaciones`: `id_solicitud` y `referencia` (se escriben al abrir la aprobación) y `resumen`, `categoria`, `prioridad` (justo después, en el mismo nodo). La lista de la mesa solo muestra filas ya completas.
 - `referencias (empresa_id, ultimo)`: consecutivo de `PROV-NNNN` (cuatro dígitos como mínimo, por empresa). **No es un folio.**
 - `mensajes_recibidos`: `texto_enmascarado` y `resultado`, para reconstruir la conversación. Solo texto enmascarado.
 - **Migración idempotente:** `ALTER TABLE … ADD COLUMN` solo si la columna falta; las bases en disco no se rehacen. Las aprobaciones abiertas antes de la migración no tienen `id_solicitud` y **no aparecen en la web** (se pueden decidir por consola; vencen en 24 h).
-- Cambios mínimos fuera de `api/`: el puerto `abrir_aprobacion` acepta `resumen`, `categoria` y `prioridad`; el nodo `avisar_aprobador` los pasa; `enviar_mensaje` guarda el texto enmascarado y el resultado; `expirar_pendientes` acepta un candado por hilo. La forma del grafo y el contrato del estado **no** cambian.
+- Cambios mínimos fuera de `api/`: el puerto gana `describir_aprobacion(empresa_id, id_hilo, resumen, categoria, prioridad)` y el nodo `avisar_aprobador` lo llama justo después de `abrir_aprobacion` (la firma de esta no cambia, para no romper los dobles de prueba que ya existen); `enviar_mensaje` guarda el texto enmascarado y el resultado; `expirar_pendientes` acepta un candado por hilo. La forma del grafo y el contrato del estado **no** cambian.
 
 ### 6. Emergencia y escalamiento en un hilo cerrado o a medias (choque con el SRS)
 
