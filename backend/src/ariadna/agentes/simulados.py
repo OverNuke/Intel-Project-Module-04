@@ -92,3 +92,41 @@ class AgenteObediente(_Registro):
         )
         return bruta
 
+
+
+_SALIDAS_DE_DIAGNOSTICO = {
+    "enrutador": {"ruta": "incidente", "area": "TI"},
+    "validador": {
+        "categoria_candidata": "Red y VPN",
+        "campos": {
+            "sistema_operativo": "Windows 11",
+            "tipo_conexion": "casa",
+            "mensaje_error": "tiempo de espera agotado",
+            "desde_cuando": "desde esta mañana",
+        },
+        "faltantes": [],
+        "pregunta": None,
+    },
+    "clasificador": {"categoria": "Red y VPN", "subcategoria": "VPN", "impacto": "Medio", "urgencia": "Media"},
+    "redactor": {
+        "resumen": "[Red y VPN] Solicitud de diagnóstico — sin modelo",
+        "descripcion": (
+            "Qué ocurre: respuesta fija de diagnóstico\nDónde: No indicado\nDesde cuándo: No indicado\n"
+            "Impacto: No indicado\nYa intentó: No indicado"
+        ),
+    },
+}
+
+
+class AgenteDeDiagnostico:
+    """Siempre la misma salida valida, para pruebas de carga y diagnostico (spec 006, `ARIADNA_AGENTES=simulados`).
+
+    Sin guion que se agote y sin guardar nada: el servidor puede vivir mucho y atender varios hilos a la vez.
+    NO entiende el mensaje.
+    """
+
+    def __init__(self, nombre: str) -> None:
+        self._salida = json.dumps(_SALIDAS_DE_DIAGNOSTICO[nombre], ensure_ascii=False)
+
+    def __call__(self, entrada: object) -> Any:
+        return json.loads(self._salida)  # una copia nueva cada vez
