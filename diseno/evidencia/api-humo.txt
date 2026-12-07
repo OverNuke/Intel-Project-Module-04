@@ -1,0 +1,118 @@
+Corrida de humo de la API con ARIADNA_AGENTES=simulados, 2026-12-07 10:38.
+Servidor (desde backend/): uv run --env-file .env uvicorn ariadna.api:crear_app --factory --host 127.0.0.1 --port <puerto>
+Entorno de la corrida: MESA_TRANSPORT=stdio, trazado de LangSmith apagado, correo simulado.
+La clave de la mesa es aleatoria y no se escribe. Datos sintéticos.
+
+$ curl -X GET /api/salud
+  HTTP 200
+  content-type: application/json
+  cache-control: no-store
+  {"estado":"ok","agentes":"simulados"}
+  [OK] salud responde y dice agentes=simulados
+
+# Cuerpo del mensaje (sintético): {"id_mensaje": "1f0a5c32-c91c-4842-bb36-92d1d6d001fc", "texto": "Desde esta mañana la VPN no conecta desde casa en mi laptop con Windows 11; aparece el error «tiempo de espera agotado». Solo me pasa a mí, no puedo entrar a los sistemas internos y ya reinicié."}
+$ curl -X POST /api/hilos/ca59fb10-a12f-4d6c-b358-e5c85cd61208/mensajes
+  HTTP 200
+  content-type: application/json
+  cache-control: no-store
+  {"id":"ca59fb10-a12f-4d6c-b358-e5c85cd61208","estado":"en_revision","mensajes":[{"id":"1f0a5c32-c91c-4842-bb36-92d1d6d001fc:usuario","autor":"usuario","contenido":["Desde esta mañana la VPN no conecta desde casa en mi laptop con Windows 11; aparece el error «tiempo de espera agotado». Solo me pasa a mí, no puedo entrar a los sistemas internos y ya reinicié."]},{"id":"1f0a5c32-c91c-4842-bb36-92d1d6d001fc:ariadna","autor":"ariadna","contenido":["Tu solicitud está completa. Un agente de TI la revisará y te aviso el resultado."]}],"opciones":[],"datos":{"extensionEmergencias":"100","referencia":"PROV-0001","borradorEnChat":false}}
+  tiempo de respuesta: 0.1 s
+  [OK] el mensaje queda en_revision
+  [OK] antes de aprobar no hay folio, solo la referencia provisional
+$ curl -X GET (sin credenciales) /api/mesa/solicitudes
+  HTTP 401
+  www-authenticate: Basic realm="Mesa de TI", charset="UTF-8"
+  content-type: application/json
+  cache-control: no-store
+  {"error":"no_autorizado"}
+  [OK] la lista de la mesa sin credenciales da 401
+$ curl -X GET (con credenciales) /api/mesa/solicitudes
+  HTTP 200
+  content-type: application/json
+  cache-control: no-store
+  [{"id":"31964a45-9148-4f86-8350-7283e060e38f","referencia":"PROV-0001","resumen":"[Red y VPN] Solicitud de diagnóstico — sin modelo","categoria":"Red y VPN","prioridad":"Media","venceEn":"2026-12-08T10:38:44.440206-06:00"}]
+  [OK] con credenciales la lista trae la solicitud
+$ curl -X GET (con credenciales) /api/mesa/solicitudes/31964a45-9148-4f86-8350-7283e060e38f
+  HTTP 200
+  content-type: application/json
+  cache-control: no-store
+  {"id":"31964a45-9148-4f86-8350-7283e060e38f","referencia":"PROV-0001","categoria":"Red y VPN","subcategoria":"VPN","impacto":"Medio","urgencia":"Media","prioridad":"Media","fechaLimite":"2026-12-10T10:38:00-06:00","resumen":"[Red y VPN] Solicitud de diagnóstico — sin modelo","descripcion":[{"etiqueta":"Qué ocurre","valor":["respuesta fija de diagnóstico"]},{"etiqueta":"Dónde","valor":null},{"etiqueta":"Desde cuándo","valor":null},{"etiqueta":"Impacto","valor":null},{"etiqueta":"Ya intentó","valor":null}],"venceEn":"2026-12-08T10:38:44.440206-06:00"}
+  [OK] el borrador trae las cinco líneas
+$ curl -X POST (con credenciales) -H 'Sec-Fetch-Site: cross-site' /api/mesa/solicitudes/31964a45-9148-4f86-8350-7283e060e38f/aprobar
+  HTTP 403
+  content-type: application/json
+  cache-control: no-store
+  {"error":"origen_no_permitido"}
+  [OK] aprobar desde otro sitio se niega
+$ curl -X POST (con credenciales) /api/mesa/solicitudes/31964a45-9148-4f86-8350-7283e060e38f/aprobar
+  HTTP 200
+  content-type: application/json
+  cache-control: no-store
+  {"tipo":"aprobada","folio":"ALFA-TI-2026-000001"}
+  [OK] aprobar devuelve el folio
+$ curl -X POST (con credenciales) /api/mesa/solicitudes/31964a45-9148-4f86-8350-7283e060e38f/aprobar
+  HTTP 200
+  content-type: application/json
+  cache-control: no-store
+  {"tipo":"ya_decidida","decision":"aprobada","folio":"ALFA-TI-2026-000001","cuando":"Hoy · 10:38, desde la mesa de TI"}
+  [OK] la segunda aprobación responde ya_decidida con el mismo folio
+$ curl -X GET /api/hilos/ca59fb10-a12f-4d6c-b358-e5c85cd61208
+  HTTP 200
+  content-type: application/json
+  cache-control: no-store
+  {"id":"ca59fb10-a12f-4d6c-b358-e5c85cd61208","estado":"aprobada","mensajes":[{"id":"1f0a5c32-c91c-4842-bb36-92d1d6d001fc:usuario","autor":"usuario","contenido":["Desde esta mañana la VPN no conecta desde casa en mi laptop con Windows 11; aparece el error «tiempo de espera agotado». Solo me pasa a mí, no puedo entrar a los sistemas internos y ya reinicié."]},{"id":"1f0a5c32-c91c-4842-bb36-92d1d6d001fc:ariadna","autor":"ariadna","contenido":["Tu solicitud está completa. Un agente de TI la revisará y te aviso el resultado."]},{"id":"ca59fb10-a12f-4d6c-b358-e5c85cd61208:decision","autor":"ariadna","contenido":["Listo, registré tu solicitud. Folio: ALFA-TI-2026-000001. Prioridad: Media. Fecha límite de atención: jueves 10 de diciembre de 2026 a las 10:38. Un agente de TI la atenderá."]}],"opciones":[],"datos":{"extensionEmergencias":"100","referencia":"PROV-0001","folio":"ALFA-TI-2026-000001","prioridad":"Media","fechaLimite":"2026-12-10T10:38:00-06:00","borradorEnChat":false}}
+  [OK] el chat ve el folio
+$ SELECT folio FROM tickets WHERE id_hilo = 'ca59fb10-a12f-4d6c-b358-e5c85cd61208'  ->  ['ALFA-TI-2026-000001']
+  [OK] en mesa.db hay exactamente un ticket y un folio de ese hilo
+
+# El mismo servidor entrega el frontend compilado (si existe frontend/dist)
+$ curl -X GET /
+  HTTP 200
+  content-type: text/html; charset=utf-8
+  <!doctype html>
+<html lang="es" data-theme="azul">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" conte ...
+  [OK] / entrega la página
+$ curl -X GET (sin credenciales) /mesa/solicitudes
+  HTTP 401
+  www-authenticate: Basic realm="Mesa de TI", charset="UTF-8"
+  content-type: application/json
+  {"error":"no_autorizado"}
+  [OK] /mesa/solicitudes sin credenciales da 401
+$ curl -X GET (con credenciales) /mesa/solicitudes
+  HTTP 200
+  content-type: text/html; charset=utf-8
+  <!doctype html>
+<html lang="es" data-theme="azul">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" conte ...
+  [OK] /mesa/solicitudes con credenciales entrega la página
+
+# Salida del servidor
+*** AVISO: ARIADNA_AGENTES=simulados. Respuestas FIJAS, sin Gemini, sin mesa MCP y sin festivos. Solo para pruebas de carga y diagnóstico. ***
+  empresa: ALFA
+  agentes: inyectados (no se comprobó mesa ni Gemini)
+  correo: SIMULADO (NotificadorSimulado); el diseño no decidió Gmail ni SMTP, no se envía nada real
+  frontend: compilado servido en / (los cambios necesitan reiniciar)
+INFO:     Started server process [33908]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:62766 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56398 - "GET /api/salud HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56399 - "GET /api/salud HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56400 - "POST /api/hilos/ca59fb10-a12f-4d6c-b358-e5c85cd61208/mensajes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56401 - "GET /api/mesa/solicitudes HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56402 - "GET /api/mesa/solicitudes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56403 - "GET /api/mesa/solicitudes/31964a45-9148-4f86-8350-7283e060e38f HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56404 - "POST /api/mesa/solicitudes/31964a45-9148-4f86-8350-7283e060e38f/aprobar HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:56405 - "POST /api/mesa/solicitudes/31964a45-9148-4f86-8350-7283e060e38f/aprobar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56406 - "POST /api/mesa/solicitudes/31964a45-9148-4f86-8350-7283e060e38f/aprobar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56407 - "GET /api/hilos/ca59fb10-a12f-4d6c-b358-e5c85cd61208 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56408 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56409 - "GET /mesa/solicitudes HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56410 - "GET /mesa/solicitudes HTTP/1.1" 200 OK
+
+RESULTADO: todo OK

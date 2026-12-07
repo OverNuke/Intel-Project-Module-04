@@ -1,0 +1,77 @@
+Corrida de humo de la API con ARIADNA_AGENTES=gemini, 2026-12-07 10:38.
+Servidor (desde backend/): uv run --env-file .env python ../diseno/evidencia/api_humo.py servidor <puerto>
+Entorno de la corrida: MESA_TRANSPORT=stdio, trazado de LangSmith apagado, correo simulado.
+La clave de la mesa es aleatoria y no se escribe. Datos sintéticos.
+
+$ curl -X GET /api/salud
+  HTTP 200
+  content-type: application/json
+  cache-control: no-store
+  {"estado":"ok","agentes":"gemini"}
+  [OK] salud responde y dice agentes=gemini
+
+# Cuerpo del mensaje (sintético): {"id_mensaje": "d9670dc9-7eb0-4854-8cd2-f70231f431f0", "texto": "Desde esta mañana la VPN no conecta desde casa en mi laptop con Windows 11; aparece el error «tiempo de espera agotado». Solo me pasa a mí, no puedo entrar a los sistemas internos y ya reinicié."}
+$ curl -X POST /api/hilos/0684df3b-b5de-4e4d-b9e0-39aeb68bcbce/mensajes
+  HTTP 200
+  content-type: application/json
+  cache-control: no-store
+  {"id":"0684df3b-b5de-4e4d-b9e0-39aeb68bcbce","estado":"seguimiento","mensajes":[{"id":"d9670dc9-7eb0-4854-8cd2-f70231f431f0:usuario","autor":"usuario","contenido":["Desde esta mañana la VPN no conecta desde casa en mi laptop con Windows 11; aparece el error «tiempo de espera agotado». Solo me pasa a mí, no puedo entrar a los sistemas internos y ya reinicié."]},{"id":"d9670dc9-7eb0-4854-8cd2-f70231f431f0:ariadna","autor":"ariadna","contenido":["¿Cuál es el tipo de conexión que utilizas, Wi-Fi o cable Ethernet?"]}],"opciones":[],"datos":{"extensionEmergencias":"100","borradorEnChat":false}}
+  tiempo de respuesta: 23.7 s
+  [FALLA] el mensaje queda en_revision
+  Se detiene aquí: no se manda otro mensaje (no se gastan más llamadas).
+
+# El mismo servidor entrega el frontend compilado (si existe frontend/dist)
+$ curl -X GET /
+  HTTP 200
+  content-type: text/html; charset=utf-8
+  <!doctype html>
+<html lang="es" data-theme="azul">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" conte ...
+  [OK] / entrega la página
+$ curl -X GET (sin credenciales) /mesa/solicitudes
+  HTTP 401
+  www-authenticate: Basic realm="Mesa de TI", charset="UTF-8"
+  content-type: application/json
+  {"error":"no_autorizado"}
+  [OK] /mesa/solicitudes sin credenciales da 401
+$ curl -X GET (con credenciales) /mesa/solicitudes
+  HTTP 200
+  content-type: text/html; charset=utf-8
+  <!doctype html>
+<html lang="es" data-theme="azul">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" conte ...
+  [OK] /mesa/solicitudes con credenciales entrega la página
+
+# Salida del servidor
+[12/07/26 10:38:52] INFO     Starting MCP server 'mesa' with   transport.py:241
+                             transport 'stdio'                                 
+  empresa: ALFA
+  mesa (stdio local): responde; herramientas: consultar_catalogo
+  la integración MCP en línea NO está demostrada en esta ejecución
+  modelos: principal=gemini-3.1-flash-lite · redactor=gemini-3.5-flash · respaldo=gemini-3.5-flash-lite
+  festivos: Nager.Date con 2 reintentos (1 y 3 s); si fallan, el SLA se calcula sin festivos
+  correo: SIMULADO (NotificadorSimulado); el diseño no decidió Gmail ni SMTP, no se envía nada real
+  frontend: compilado servido en / (los cambios necesitan reiniciar)
+INFO:     Started server process [26820]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56411 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56437 - "GET /api/salud HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56438 - "GET /api/salud HTTP/1.1" 200 OK
+CONTEO llamada 1: gemini-3.1-flash-lite
+CONTEO llamada 2: gemini-3.1-flash-lite
+CONTEO llamada 3: gemini-3.1-flash-lite
+Warning: there are non-text parts in the response: ['function_call'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+[12/07/26 10:39:16] INFO     Starting MCP server 'mesa' with   transport.py:241
+                             transport 'stdio'                                 
+CONTEO llamada 4: gemini-3.1-flash-lite
+INFO:     127.0.0.1:56439 - "POST /api/hilos/0684df3b-b5de-4e4d-b9e0-39aeb68bcbce/mensajes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56759 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56760 - "GET /mesa/solicitudes HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56761 - "GET /mesa/solicitudes HTTP/1.1" 200 OK
+
+RESULTADO: FALLÓ: el mensaje queda en_revision

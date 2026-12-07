@@ -318,6 +318,7 @@ TLS; identidad del usuario del chat; varios aprobadores o roles; `detener`; adju
 7. Sin tiempo límite por llamada al modelo (§8). El tamaño total del cuerpo HTTP no se limita antes de leerlo.
 8. Un hilo a medias no se recupera: hay que abrir otro.
 9. El correo sigue **simulado**.
+10. La clave de las páginas `/mesa/…` solo se pide cuando el navegador las carga del servidor; la navegación dentro del frontend no pasa por él. Lo que protege los datos es la autenticación de `/api/mesa/*`.
 
 ## Requisito nuevo propuesto al SRS (no se edita: manda él)
 
