@@ -1,0 +1,40 @@
+Ariadna · consola · empresa ALFA · hilo consola-080b282f
+  empresa: ALFA
+  mesa: el servidor no respondió (RuntimeError); se usa stdio local (MESA_TRANSPORT=stdio, MESA_EMPRESA_ID=ALFA).
+  mesa (stdio local): responde; herramientas: consultar_catalogo
+  la integración MCP en línea NO está demostrada en esta ejecución
+  modelos: principal=gemini-3.1-flash-lite · redactor=gemini-3.5-flash · respaldo=gemini-3.5-flash-lite
+  festivos: Nager.Date con 2 reintentos (1 y 3 s); si fallan, el SLA se calcula sin festivos
+  correo: SIMULADO (NotificadorSimulado); el diseño no decidió Gmail ni SMTP, no se envía nada real
+Límite declarado: el correo es SIMULADO; /correos muestra lo guardado, no se envía nada.
+Comandos: /estado /aprobar /rechazar /expirar /correos /nuevo /salir
+> No puedo conectarme a la VPN desde casa desde esta mañana. Uso Windows 11, la conexión es por la VPN corporativa y me sale el error "tiempo de espera agotado". Me bloquea el trabajo de todo el equipo de ventas.
+Ariadna> Tu caso describe una posible pérdida económica, así que lo pasé de inmediato a Operaciones. Una persona te contactará. Por favor no compartas datos personales ni confidenciales por este canal.
+[resultado: transferido]
+> /estado
+Hilo consola-080b282f · situación: terminado · resultado: transferido · motivo: escalamiento
+Campos: {}
+Preguntas contestadas: 0
+  [1] No puedo conectarme a la VPN desde casa desde esta mañana. Uso Windows 11, la conexión es por la VPN corporativa y me sale el error "tiempo de espera agotado". Me bloquea el trabajo de todo el equipo de ventas.
+Contacto: guardado en su tabla (no se muestra)
+> /correos
+1 correo(s) simulado(s) guardado(s); no se envió nada real:
+- [perdida] para operaciones@alfa.example · hilo consola-080b282f
+  Asunto: [Ariadna · ESCALAMIENTO · perdida] ALFA consola-080b282f
+    Fecha: domingo 6 de diciembre de 2026 a las 19:38
+    Tipo: perdida
+    Activaciones:
+    - Criterio: (sin criterio) | Evidencia: Me bloquea el trabajo de todo el equipo de ventas | Fuente: enrutador
+    
+    Para ver el detalle completo: ver consola-080b282f
+> /aprobar
+No se aplicó la decisión: ya_decidida
+> /estado
+Hilo consola-080b282f · situación: terminado · resultado: transferido · motivo: escalamiento
+Campos: {}
+Preguntas contestadas: 0
+  [1] No puedo conectarme a la VPN desde casa desde esta mañana. Uso Windows 11, la conexión es por la VPN corporativa y me sale el error "tiempo de espera agotado". Me bloquea el trabajo de todo el equipo de ventas.
+Contacto: guardado en su tabla (no se muestra)
+> /expirar
+0 avisos
+> /salir

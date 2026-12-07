@@ -1,0 +1,8 @@
+stderr de la corrida 2 de la sesión de consola (sesion-consola-salida.txt), sin URLs:
+[12/06/26 19:48:09] INFO     Starting MCP server 'mesa' with   transport.py:241
+                             transport 'stdio'                                 
+Warning: there are non-text parts in the response: ['function_call'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+[12/06/26 19:48:21] INFO     Starting MCP server 'mesa' with   transport.py:241
+                             transport 'stdio'                                 
+CONTEO gemini-3.1-flash-lite: 4 llamada(s), 0 con error
+CONTEO gemini-3.5-flash: 1 llamada(s), 0 con error

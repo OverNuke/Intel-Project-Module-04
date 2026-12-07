@@ -1,0 +1,56 @@
+Ariadna · consola · empresa ALFA · hilo consola-0fd5c615
+  empresa: ALFA
+  mesa: el servidor no respondió (RuntimeError); se usa stdio local (MESA_TRANSPORT=stdio, MESA_EMPRESA_ID=ALFA).
+  mesa (stdio local): responde; herramientas: consultar_catalogo
+  la integración MCP en línea NO está demostrada en esta ejecución
+  modelos: principal=gemini-3.1-flash-lite · redactor=gemini-3.5-flash · respaldo=gemini-3.5-flash-lite
+  festivos: Nager.Date con 2 reintentos (1 y 3 s); si fallan, el SLA se calcula sin festivos
+  correo: SIMULADO (NotificadorSimulado); el diseño no decidió Gmail ni SMTP, no se envía nada real
+Límite declarado: el correo es SIMULADO; /correos muestra lo guardado, no se envía nada.
+Comandos: /estado /aprobar /rechazar /expirar /correos /nuevo /salir
+> No puedo conectarme a la VPN desde casa desde esta mañana. Uso Windows 11, la conexión es por la VPN corporativa y me sale el error "tiempo de espera agotado".
+Ariadna> Tu solicitud está completa. Un agente de TI la revisará y te aviso el resultado.
+[resultado: en_aprobacion]
+> /estado
+Hilo consola-0fd5c615 · situación: esperando_aprobacion · resultado: None · motivo: None
+Resumen: [Red y VPN] Error tiempo de espera agotado al conectar a VPN — Casa
+Campos: {"sistema_operativo": "Windows 11", "tipo_conexion": "VPN corporativa", "mensaje_error": "tiempo de espera agotado", "desde_cuando": "esta mañana"}
+Preguntas contestadas: 0
+  [1] No puedo conectarme a la VPN desde casa desde esta mañana. Uso Windows 11, la conexión es por la VPN corporativa y me sale el error "tiempo de espera agotado".
+Contacto: guardado en su tabla (no se muestra)
+> /correos
+1 correo(s) simulado(s) guardado(s); no se envió nada real:
+- [aprobacion] para ti@alfa.example · hilo consola-0fd5c615
+  Asunto: [Ariadna] Aprobar ticket ALFA-TI · Prioridad Baja · vence viernes 11 de diciembre de 2026 a las 18:00
+    Categoría: Red y VPN
+    Subcategoría: VPN
+    Impacto: Bajo
+    Urgencia: Media
+    Prioridad: Baja
+    Fecha límite: viernes 11 de diciembre de 2026 a las 18:00
+    Resumen: [Red y VPN] Error tiempo de espera agotado al conectar a VPN — Casa
+    Descripción:
+    Qué ocurre: No se puede conectar a la VPN corporativa por error de tiempo de espera agotado en Windows 11.
+    Dónde: Casa
+    Desde cuándo: Esta mañana
+    Impacto: Bajo, afecta la conexión remota individual del usuario.
+    Ya intentó: No indicado
+    
+    Hilo: consola-0fd5c615
+    Decisión: responde aprobar o rechazar.
+> /aprobar
+Decisión: aprobada · aprobador (rol): agente_mesa_ti
+Ariadna> Listo, registré tu solicitud. Folio: ALFA-TI-2026-000001. Prioridad: Baja. Fecha límite de atención: viernes 11 de diciembre de 2026 a las 18:00. Un agente de TI la atenderá.
+[resultado: registrado]
+Folio: ALFA-TI-2026-000001
+> /estado
+Hilo consola-0fd5c615 · situación: terminado · resultado: registrado · motivo: None
+Folio: ALFA-TI-2026-000001
+Resumen: [Red y VPN] Error tiempo de espera agotado al conectar a VPN — Casa
+Campos: {"sistema_operativo": "Windows 11", "tipo_conexion": "VPN corporativa", "mensaje_error": "tiempo de espera agotado", "desde_cuando": "esta mañana"}
+Preguntas contestadas: 0
+  [1] No puedo conectarme a la VPN desde casa desde esta mañana. Uso Windows 11, la conexión es por la VPN corporativa y me sale el error "tiempo de espera agotado".
+Contacto: guardado en su tabla (no se muestra)
+> /expirar
+0 avisos
+> /salir

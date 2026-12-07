@@ -1,0 +1,31 @@
+modelos con generateContent: 26
+  antigravity-preview-05-2026 | Antigravity Agent Preview
+  antigravity-preview-09-2026 | Antigravity Agent Preview
+  antigravity-preview-latest | Antigravity Agent Preview Latest
+  deep-research-max-preview-04-2026 | Deep Research Max Preview (Apr-21-2026)
+  deep-research-preview-04-2026 | Deep Research Preview (Apr-21-2026)
+  gemini-2.5-flash | Gemini 2.5 Flash
+  gemini-2.5-flash-image | Nano Banana
+  gemini-2.5-flash-lite | Gemini 2.5 Flash-Lite
+  gemini-2.5-pro | Gemini 2.5 Pro
+  gemini-3-pro-image | Nano Banana Pro
+  gemini-3.1-flash-image | Nano Banana 2
+  gemini-3.1-flash-lite | Gemini 3.1 Flash Lite
+  gemini-3.1-flash-lite-image | Nano Banana 2 Lite
+  gemini-3.5-flash | Gemini 3.5 Flash
+  gemini-3.5-flash-lite | Gemini 3.5 Flash Lite
+  gemini-3.6-flash | Gemini 3.6 Flash
+  gemini-3.7-flash | Gemini 3.7 Flash
+  gemini-3.8-flash | Gemini 3.8 Flash
+  gemini-4-argon | Gemini 4 Argon
+  gemini-4-carbon | Gemini 4 Carbon
+  gemini-4-hydrogen | Gemini 4 Hydrogen
+  gemini-4-neon | Gemini 4 Neon
+  gemini-nano-banana-2.1 | Nano Banana 2.1
+  gemini-omni-flash-preview | Gemini Omni Flash Preview
+  gemma-4-26b-a4b-it | Gemma 4 26B A4B IT
+  gemma-4-31b-it | Gemma 4 31B IT
+--- IDs hoy en el entorno (no son secretos) ---
+ARIADNA_MODELO_PRINCIPAL = gemini-3.1-flash-lite -> EXISTE
+ARIADNA_MODELO_REDACTOR = gemini-3.5-flash -> EXISTE
+ARIADNA_MODELO_RESPALDO = gemini-3.5-flash-lite -> EXISTE
