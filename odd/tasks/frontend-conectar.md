@@ -1,5 +1,5 @@
 # Conectar el frontend con la API real
-**Estado:** hecha en la rama; pendiente de revisión de Keff · **Fecha:** 2026-12-07 · **Rama:** `odd/frontend-conectar` (desde `main` en `d272daf`) · **Pruebas:** Playwright, desde `frontend/`
+**Estado:** hecha y fusionada en `main` local (sin push); pendiente de revisión de Keff · **Fecha:** 2026-12-07 · **Rama:** `odd/frontend-conectar` (desde `main` en `d272daf`) · **Pruebas:** Playwright, desde `frontend/`
 
 ## Objetivo y límite
 Que el frontend hable con la API de `sdd/cambios/006-api-http/spec.md` (manda sobre `frontend/docs/api-contract.md`) sin rehacer el diseño. Límite: solo `frontend/`, este documento y `diseno/evidencia/frontend-*.txt`. No se toca `backend/`, no se agregan dependencias, no hay push.
@@ -31,7 +31,7 @@ BR-9, BR-10, BR-11, BR-13, BR-15, BR-18 · FR-26 · D-17, P-8. No se cambia ning
 - [x] T4 Cliente real y selección (S1-S5, S7) · inline · `749517e`
 - [x] T5 Pantallas: desactivados, errores de carga, aviso no enviado (S3, S6, S8) · inline · `749517e`
 - [x] T6 Documentos y evidencia
-- [ ] T7 Merge local a `main` y verificación final
+- [x] T7 Merge local a `main` y verificación final · `f1c7b0f`
 
 ## Cómo se comprueba
 `npm run build` (incluye `tsc --noEmit`), `npx playwright test` desde `frontend/`; `uv run pytest -q` desde `backend/` (esperado: 1478 passed, 2 deselected). **Nada se prueba contra el servidor real** (eso es P16): las respuestas se simulan con `page.route` o con un `fetch` falso.
@@ -61,3 +61,4 @@ BR-9, BR-10, BR-11, BR-13, BR-15, BR-18 · FR-26 · D-17, P-8. No se cambia ning
 - `diseno/evidencia/frontend-pruebas-en-rojo.txt`: pruebas nuevas antes de implementar.
 - `diseno/evidencia/frontend-conectar.txt`: `tsc`, compilado, paquete sin el simulado y 331/331.
 - **Probado:** con respuestas simuladas. **No probado:** servidor real, ventana nativa de HTTP Basic, esperas de minutos, otros navegadores y lector de pantalla (P16).
+- `diseno/evidencia/frontend-main-merge.txt`: sobre el merge `f1c7b0f`, 1478 passed y 2 deselected (backend), compilado y 331/331. La fusión que sigue a esa solo agrega este documento y la salida.
