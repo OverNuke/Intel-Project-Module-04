@@ -3,7 +3,7 @@
 export const MOTIVO_VACIO = "Escribe un mensaje para enviar";
 export const MOTIVO_CERRADO = "Hilo cerrado";
 export const MOTIVO_ADJUNTO = "PNG o JPG · hasta 5 MB";
-// Textos que NO están en el canvas: pendientes de aprobación (docs/preguntas-abiertas.md Q-31).
+// Textos que NO están en el canvas: aprobados por Keff (docs/preguntas-abiertas.md Q-31).
 export const MOTIVO_SIN_ADJUNTOS = "Desactivado por privacidad";
 export const MOTIVO_SIN_DETENER = "No se puede detener una respuesta en curso";
 export const MAX_ADJUNTO_BYTES = 5 * 1024 * 1024;
