@@ -1,6 +1,7 @@
 // A3 «Resultado de la decisión» (`/mesa/solicitudes/:id/resultado`). Cuatro situaciones:
 // aprobada, rechazada, llegó tarde y ya decidida (nadie decide dos veces).
 import type { Api } from "../api/api.ts";
+import { alerta } from "../components/alerta.ts";
 import { boton } from "../components/boton.ts";
 import { filasDatos } from "../components/fila-datos.ts";
 import { pastilla } from "../components/pastilla.ts";
@@ -54,14 +55,27 @@ export function montarResultado(contenedor: HTMLElement, params: Parametros, api
   const region = contenedor.querySelector<HTMLElement>('[data-region="resultado"]') as HTMLElement;
   contenedor.querySelector<HTMLElement>("[data-titulo]")?.focus();
 
-  void api.leerResultado(id).then((r) => {
-    if (!vivo) return;
-    // Sin decisión registrada no hay resultado que mostrar: se vuelve a la lista (Q-20).
-    if (!r) return navegar("/mesa/solicitudes", { reemplazar: true });
-    region.innerHTML = tarjetaDeResultado(r).valor;
-  });
+  async function cargar(): Promise<void> {
+    region.innerHTML = "";
+    try {
+      const r = await api.leerResultado(id);
+      if (!vivo) return;
+      // Sin decisión registrada no hay resultado que mostrar: se vuelve a la lista (Q-20).
+      if (!r) return navegar("/mesa/solicitudes", { reemplazar: true });
+      region.innerHTML = tarjetaDeResultado(r).valor;
+    } catch {
+      if (!vivo) return;
+      // Texto del título pendiente de aprobación (docs/preguntas-abiertas.md Q-33).
+      region.innerHTML = alerta({
+        tono: "error", icono: "octagon-alert", titulo: "No pudimos cargar el resultado.", detalle: "Revisa tu conexión e inténtalo de nuevo.", role: "alert",
+        accion: boton({ variante: "primary", texto: "Reintentar", icono: "rotate-cw", extra: { "data-accion": "reintentar" } }),
+      }).valor;
+    }
+  }
+  void cargar();
 
   const alHacerClic = (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest('[data-accion="reintentar"]')) return void cargar();
     if ((e.target as HTMLElement).closest('[data-accion="volver-lista"]')) navegar("/mesa/solicitudes");
   };
   contenedor.addEventListener("click", alHacerClic);

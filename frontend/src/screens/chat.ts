@@ -3,6 +3,7 @@
 // El aviso fijo de emergencia o escalamiento vive FUERA de `#hilo`: «Ocultar chat» no lo esconde (BR-15).
 import type { Api } from "../api/api.ts";
 import { ErrorDeApi } from "../api/api.ts";
+import { alerta } from "../components/alerta.ts";
 import { avisoFijo } from "../components/aviso-fijo.ts";
 import { ANUNCIO_EVALUANDO, ANUNCIO_LISTO, bandaTareas, type FaseBanda } from "../components/banda-tareas.ts";
 import { boton } from "../components/boton.ts";
@@ -34,7 +35,6 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   let errorDeEnvio = false;
   let desactivarModal: (() => void) | null = null;
   let vivo = true;
-  let primerPintado = true;
 
   contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen">Tu solicitud con Ariadna</h1></header><div class="columna-chat"><div data-region="aviso"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
   const q = <T extends HTMLElement>(sel: string): T => contenedor.querySelector(sel) as T;
@@ -47,7 +47,8 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   const trabajando = (): boolean => (hilo ? vistaDeHilo(hilo).trabajando : false);
   const estadoCompositor = (): EstadoCompositor => {
     const v = hilo ? vistaDeHilo(hilo) : null;
-    return { texto, cerrado: v?.cerrado ?? false, trabajando: v?.trabajando ?? false, chatOculto, adjunto };
+    const { adjuntar: puedeAdjuntar, detener: puedeDetener } = api.capacidades;
+    return { texto, cerrado: v?.cerrado ?? false, trabajando: v?.trabajando ?? false, chatOculto, adjunto, puedeAdjuntar, puedeDetener };
   };
 
   function pintarHilo(): void {
@@ -141,7 +142,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   }
 
   function detener(): void {
-    if (!trabajando() || !control) return;
+    if (!api.capacidades.detener || !trabajando() || !control) return;
     const c = control;
     control = null;
     c.abort();
@@ -187,6 +188,8 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     if (opcion) return void enviar(opcion);
     const accion = objetivo.closest<HTMLElement>("[data-accion]");
     switch (accion?.dataset.accion) {
+      case "reintentar-hilo":
+        return void cargarHilo();
       case "volver":
         return navegar("/mesa/solicitudes");
       case "abrir-borrador":
@@ -234,7 +237,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     if (entrada.id !== "archivo") return;
     const archivo = entrada.files?.[0];
     entrada.value = "";
-    if (!archivo) return;
+    if (!archivo || !api.capacidades.adjuntar) return;
     const r = validarAdjunto(archivo);
     if (!r.ok) return anunciar(r.motivo);
     void api.adjuntar(idHilo, archivo).then((a) => {
@@ -250,16 +253,27 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   // El archivo se elige con un input oculto fuera del flujo visual.
   contenedor.insertAdjacentHTML("beforeend", '<input id="archivo" type="file" accept="image/png,image/jpeg" hidden tabindex="-1">');
 
-  void api.leerHilo(idHilo).then((h) => {
-    if (!vivo) return;
-    hilo = h;
+  async function cargarHilo(): Promise<void> {
+    regionHilo.innerHTML = "";
+    try {
+      const h = await api.leerHilo(idHilo);
+      if (!vivo) return;
+      hilo = h;
+    } catch {
+      if (!vivo) return;
+      // Texto del título pendiente de aprobación (docs/preguntas-abiertas.md Q-33).
+      regionHilo.innerHTML = alerta({
+        tono: "error", icono: "octagon-alert", titulo: "No pudimos cargar la conversación.", detalle: "Revisa tu conexión e inténtalo de nuevo.", role: "alert",
+        accion: boton({ variante: "primary", texto: "Reintentar", icono: "rotate-cw", extra: { "data-accion": "reintentar-hilo" } }),
+      }).valor;
+      return;
+    }
     // Un hilo que llega «procesando» muestra la banda de tareas desde el principio.
-    if (vistaDeHilo(h).trabajando) iniciarReloj();
+    if (vistaDeHilo(hilo).trabajando) iniciarReloj();
     pintarHilo();
     pintarCompositorCompleto();
-    primerPintado = false;
-  });
-  void primerPintado;
+  }
+  void cargarHilo();
 
   return {
     desmontar() {

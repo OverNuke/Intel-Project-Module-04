@@ -1,5 +1,5 @@
-// Contrato del frontend con el backend (ver docs/api-contract.md). Hoy lo implementa `mock-api.ts`;
-// cuando exista el backend, solo cambia la implementación de esta interfaz.
+// Contrato del frontend con el backend (ver docs/api-contract.md). Lo implementan `http-api.ts` (el cliente real,
+// el único en producción) y `mock-api.ts` (doble de prueba, solo en desarrollo).
 import type { Borrador, Hilo, Resultado, Solicitud } from "../domain/index.ts";
 
 export interface ArchivoAdjunto {
@@ -15,7 +15,16 @@ export interface OpcionesDeEnvio {
   signal?: AbortSignal;
 }
 
+export interface Capacidades {
+  detener: boolean;
+  adjuntar: boolean;
+  /** El id del hilo debe ser un UUID: una URL con otra cosa abre un hilo nuevo. */
+  hiloConUuid: boolean;
+}
+
 export interface Api {
+  /** Lo que este cliente puede hacer: la pantalla desactiva el resto. */
+  readonly capacidades: Capacidades;
   /** Borradores que esperan decisión, el que vence antes primero. */
   listarPorAprobar(): Promise<Solicitud[]>;
   /** `null` si el borrador no existe. */
