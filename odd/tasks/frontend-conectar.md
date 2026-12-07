@@ -1,0 +1,50 @@
+# Conectar el frontend con la API real
+**Estado:** en curso · **Fecha:** 2026-12-07 · **Rama:** `odd/frontend-conectar` (desde `main` en `d272daf`) · **Pruebas:** Playwright, desde `frontend/`
+
+## Objetivo y límite
+Que el frontend hable con la API de `sdd/cambios/006-api-http/spec.md` (manda sobre `frontend/docs/api-contract.md`) sin rehacer el diseño. Límite: solo `frontend/`, este documento y `diseno/evidencia/frontend-*.txt`. No se toca `backend/`, no se agregan dependencias, no hay push.
+
+Pedido de Keff (literal, lo que fija comportamiento):
+- «producción usa el real; el simulado se queda para las pruebas y para `?escenario=...` solo en desarrollo (`import.meta.env.DEV`)»
+- «Un 401 desde la API se muestra con el estado de error que ya existe, sin pantallas nuevas.»
+- «No pongas un tiempo límite de cliente menor a lo que diga la spec»
+- «el cliente genera `crypto.randomUUID()` para el id del hilo y para cada `id_mensaje`»
+- ««Adjuntar» queda DESACTIVADO [...] con `aria-disabled="true"` y su motivo en el tooltip [...] «Detener» también queda desactivado»
+- «No guardes texto del usuario en `localStorage` ni `sessionStorage`»
+
+## Requisitos que cubre (BR/FR/NFR)
+BR-9, BR-10, BR-11, BR-13, BR-15, BR-18 · FR-26 · D-17, P-8. No se cambia ningún BR. La aprobación y el registro viven en el backend (spec 006, SDD de otra sesión); aquí solo hay un cliente HTTP.
+
+- **S1** `src/api/http-api.ts` implementa `Api` con las rutas de la spec §2, `fetch` y `credentials: "same-origin"`.
+- **S2** Producción usa el cliente real; el simulado no entra al paquete de producción.
+- **S3** Errores 401, 403, 404, 409, 422, 429, 500 y de red caen en estados que ya existen; el texto del usuario se conserva.
+- **S4** Ids: hilo y `id_mensaje` son UUID; reintentar el mismo texto repite el `id_mensaje`.
+- **S5** Sin tiempo límite de cliente (spec §8: no cortar antes de 10 minutos).
+- **S6** «Adjuntar» y «Detener» desactivados con motivo.
+- **S7** «Nadie decide dos veces»: doble clic envía una sola petición; la respuesta del `POST` se muestra en el resultado (spec, diferencia 3).
+- **S8** Con `datos.avisado=false` el aviso fijo no dice «ya avisé» (D-17, P-8; spec, diferencia 8).
+
+## Pasos
+- [x] T1 Revisión de partida (S2) · inline
+- [x] T2 Fusión de `odd/frontend-v1` · ya estaba en `main` (PR #3, `d272daf`)
+- [ ] T3 Pruebas que fallan (S1-S8) · inline
+- [ ] T4 Cliente real y selección (S1-S5, S7) · inline
+- [ ] T5 Pantallas: desactivados, errores de carga, aviso no enviado (S3, S6, S8) · inline
+- [ ] T6 Documentos y evidencia
+- [ ] T7 Merge local a `main` y verificación final
+
+## Cómo se comprueba
+`npm run build` (incluye `tsc --noEmit`), `npx playwright test` desde `frontend/`; `uv run pytest -q` desde `backend/` (esperado: 1478 passed, 2 deselected). **Nada se prueba contra el servidor real** (eso es P16): las respuestas se simulan con `page.route` o con un `fetch` falso.
+
+## Decisiones y hallazgos mientras se hacía
+- **Supuesto A-1 (carpeta):** el encargo pide trabajar en la carpeta principal, pero ahí había otra sesión activa en `sdd/api-http` con cambios sin commit y un `pytest` corriendo. Cambiar de rama habría movido su HEAD. Se trabaja en el worktree hermano `Intel-Project-Module-04-worktrees/frontend-conectar`. No se movió ni borró nada de la carpeta principal.
+- **Hallazgo:** `odd/frontend-v1` no vive solo en local: `main` y `origin/main` ya lo contienen (PR #3). `git diff odd/frontend-v1 main -- frontend` no da diferencias.
+- **Hallazgo (chip):** «Datos de ejemplo» no se pinta en ningún caso, ni con el cliente simulado (Q-03). Nunca llega a producción.
+- **Hallazgo (tokens):** sin colores literales fuera de `ds/`; medidas literales solo en `@media` (CSS no admite `var()` ahí) y en `tokens-ext.css` (960 px y 140 px, pendientes de aprobación); un `style="width:%"` del esqueleto.
+- **Hallazgo (paquete de partida):** el compilado de producción incluía los datos de ejemplo del simulado (era el único cliente).
+- **Spec leída:** `sdd/api-http` en `f85d1c4`.
+- **Diferencia con `odd/README.md`:** el protocolo ODD de la herramienta pide secciones `Specs`, `Tasks` y `Log`; se siguió `odd/PLANTILLA.md`, como pide el encargo.
+
+## Evidencia (prueba, traza o salida)
+- `diseno/evidencia/frontend-revision-base.txt`: `npm ci`, `npm run build` y 279/279 en `d272daf`.
+- Backend en `d272daf` (worktree): 1478 passed, 2 deselected.
