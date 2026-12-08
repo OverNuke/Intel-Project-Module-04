@@ -16,6 +16,7 @@ client_secret*.json
 .atl/
 
 prompts/
+banco-contexto/
 banco-contexto/fuentes/DECISIONES.md
 
 banco-contexto/curso/*.pdf

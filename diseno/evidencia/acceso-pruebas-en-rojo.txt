@@ -1,0 +1,28 @@
+# Spec 007 - pruebas nuevas en rojo (antes de implementar). 2026-12-07
+# Comando: pytest -q <8 archivos nuevos>   (entorno: venv fuera del repo, Python 3.13)
+# Razón del fallo: no existen aún ariadna.aplicacion.acceso, ariadna.infraestructura.acceso_db ni leer_claves.
+________________ ERROR collecting tests/test_acceso_cuentas.py _________________
+E   ModuleNotFoundError: No module named 'ariadna.aplicacion.acceso'
+________________ ERROR collecting tests/test_acceso_sesiones.py ________________
+E   ImportError: cannot import name 'acceso' from 'ariadna.aplicacion' (/sessions/rcw-01q6umpgw8sw3ju2o1ilqzhr/mnt/Intel-Project-Module-04/backend/src/ariadna/aplicacion/__init__.py)
+________________ ERROR collecting tests/test_acceso_entorno.py _________________
+E   ImportError: cannot import name 'leer_claves' from 'ariadna.api.acceso' (/sessions/rcw-01q6umpgw8sw3ju2o1ilqzhr/mnt/Intel-Project-Module-04/backend/src/ariadna/api/acceso.py)
+__________________ ERROR collecting tests/test_api_sesion.py ___________________
+E   ModuleNotFoundError: No module named 'ariadna.aplicacion.acceso'
+___________________ ERROR collecting tests/test_api_roles.py ___________________
+E   ModuleNotFoundError: No module named 'ariadna.aplicacion.acceso'
+______________ ERROR collecting tests/test_api_hilos_con_dueno.py ______________
+E   ModuleNotFoundError: No module named 'ariadna.aplicacion.acceso'
+______________ ERROR collecting tests/test_api_mis_solicitudes.py ______________
+E   ModuleNotFoundError: No module named 'ariadna.aplicacion.acceso'
+_____________ ERROR collecting tests/test_api_privacidad_acceso.py _____________
+E   ModuleNotFoundError: No module named 'ariadna.aplicacion.acceso'
+ERROR tests/test_acceso_cuentas.py
+ERROR tests/test_acceso_sesiones.py
+ERROR tests/test_acceso_entorno.py
+ERROR tests/test_api_sesion.py
+ERROR tests/test_api_roles.py
+ERROR tests/test_api_hilos_con_dueno.py
+ERROR tests/test_api_mis_solicitudes.py
+ERROR tests/test_api_privacidad_acceso.py
+8 errors in 5.06s

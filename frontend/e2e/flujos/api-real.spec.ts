@@ -31,6 +31,8 @@ const hiloEnRevision = {
   datos: { extensionEmergencias: "100", referencia: "PROV-0001", borradorEnChat: false },
 };
 
+const SESION_DE_TI = { cuerpo: { nombre: "Luis Herrera", correo: "luis.herrera@alfa.example", rol: "ti", expiraEn: "2099-01-01T00:00:00-06:00" } };
+
 interface Peticion {
   metodo: string;
   ruta: string;
@@ -47,8 +49,10 @@ async function servidor(page: Page, rutas: Record<string, Respuesta | Respuesta[
     async (route: Route) => {
       const r = route.request();
       const ruta = new URL(r.url()).pathname;
-      peticiones.push({ metodo: r.method(), ruta, cuerpo: r.postData() });
-      const definida = rutas[`${r.method()} ${ruta}`];
+      // La consulta de sesión al arrancar (SDD 007) no es lo que miden estas pruebas: no entra en la lista de peticiones.
+      if (!(r.method() === "GET" && ruta === "/api/sesion")) peticiones.push({ metodo: r.method(), ruta, cuerpo: r.postData() });
+      // Desde el SDD 007 todo `/api/*` pide sesión: si la prueba no define `GET /api/sesion`, hay una cuenta de TI vigente.
+      const definida = rutas[`${r.method()} ${ruta}`] ?? (r.method() === "GET" && ruta === "/api/sesion" ? SESION_DE_TI : undefined);
       const respuesta: Respuesta = Array.isArray(definida)
         ? ((definida.length > 1 ? definida.shift() : definida[0]) as Respuesta)
         : (definida ?? { estado: 404, cuerpo: { error: "no_existe" } });
@@ -124,14 +128,19 @@ test.describe("Cliente real · mesa", () => {
     await expect(page.locator(`.vista-tabla [data-abrir="${SOLICITUD}"]`)).toBeFocused();
   });
 
-  test("401 en la lista: el error que ya existe, y «Reintentar» vuelve a pedir", async ({ page }) => {
-    await servidor(page, {
-      [lista]: [{ estado: 401, cuerpo: { error: "no_autorizado" }, cabeceras: { "WWW-Authenticate": 'Basic realm="Mesa de TI"' } }, { cuerpo: SOLICITUDES }],
-    });
+  // S4 (aprobado por Keff, ODD frontend-prototipo-completo): 401 → «Tu sesión expiró» en «Inicia sesión»; 403 → «Sin acceso».
+  test("401 en la lista: la sesión terminó y «Inicia sesión» lo explica", async ({ page }) => {
+    await servidor(page, { [lista]: { estado: 401, cuerpo: { error: "sin_sesion" } } });
     await abrirMesa(page);
-    await expect(page.getByRole("alert")).toContainText("No pudimos cargar las solicitudes por aprobar.");
-    await page.getByRole("button", { name: "Reintentar" }).click();
-    await expect(page.locator(".vista-tabla").getByText("PROV-0001", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/acceso\?api=real$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Tu sesión expiró" })).toBeVisible();
+  });
+
+  test("403 en la lista: «Sin acceso»", async ({ page }) => {
+    await servidor(page, { [lista]: { estado: 403, cuerpo: { error: "sin_acceso" } } });
+    await abrirMesa(page);
+    await expect(page).toHaveURL(/\/sin-acceso\?api=real$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Sin acceso" })).toBeVisible();
   });
 
   test("error de red en la lista: el mismo estado de error", async ({ page }) => {
@@ -156,7 +165,18 @@ test.describe("Cliente real · mesa", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
-  for (const estado of [401, 403, 404, 409, 422, 429, "red"] as const) {
+  for (const [estado, ruta, titulo] of [[401, /\/acceso\?api=real$/, "Tu sesión expiró"], [403, /\/sin-acceso\?api=real$/, "Sin acceso"]] as const) {
+    test(`${estado} al aprobar: no se decide y se explica (S4)`, async ({ page }) => {
+      await servidor(page, { [lista]: { cuerpo: SOLICITUDES }, [detalle]: { cuerpo: BORRADOR }, [aprobar]: { estado, cuerpo: { error: "x" } } });
+      await abrirBorrador(page);
+      await page.getByRole("button", { name: "Aprobar" }).click();
+      await expect(page).toHaveURL(ruta);
+      await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    });
+  }
+
+  for (const estado of [404, 409, 422, 429, "red"] as const) {
     test(`${estado} al aprobar: no se decide y la ventana sigue abierta`, async ({ page }) => {
       await servidor(page, { [lista]: { cuerpo: SOLICITUDES }, [detalle]: { cuerpo: BORRADOR }, [aprobar]: estado === "red" ? "red" : { estado, cuerpo: { error: "x" } } });
       await abrirBorrador(page);
@@ -174,8 +194,15 @@ test.describe("Cliente real · mesa", () => {
     await expect(page).toHaveURL(/\/mesa\/solicitudes\?api=real$/);
   });
 
-  test("401 al leer el resultado: error con «Reintentar»", async ({ page }) => {
-    await servidor(page, { [resultado]: [{ estado: 401, cuerpo: { error: "no_autorizado" } }, { cuerpo: { tipo: "rechazada" } }] });
+  test("401 al leer el resultado: la sesión terminó y «Inicia sesión» lo explica", async ({ page }) => {
+    await servidor(page, { [resultado]: { estado: 401, cuerpo: { error: "sin_sesion" } } });
+    await page.goto(`/mesa/solicitudes/${SOLICITUD}/resultado?api=real`);
+    await expect(page).toHaveURL(/\/acceso\?api=real$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Tu sesión expiró" })).toBeVisible();
+  });
+
+  test("500 al leer el resultado: error con «Reintentar»", async ({ page }) => {
+    await servidor(page, { [resultado]: [{ estado: 500, cuerpo: { error: "interno" } }, { cuerpo: { tipo: "rechazada" } }] });
     await page.goto(`/mesa/solicitudes/${SOLICITUD}/resultado?api=real`);
     await expect(page.getByRole("alert")).toContainText("No pudimos cargar el resultado.");
     await page.getByRole("button", { name: "Reintentar" }).click();
@@ -208,7 +235,16 @@ test.describe("Cliente real · chat", () => {
     expect(await page.evaluate(() => ({ local: { ...localStorage }, sesion: { ...sessionStorage } }))).toEqual({ local: {}, sesion: {} });
   });
 
-  for (const estado of [401, 404, 409, 422, 500, "red"] as const) {
+  test("401 al enviar: la sesión terminó, se explica y no queda texto del usuario en el navegador (S4, BR-9)", async ({ page }) => {
+    await servidor(page, { [leerHilo]: { cuerpo: hiloVacio }, [mandar]: { estado: 401, cuerpo: { error: "sin_sesion" } } });
+    await page.goto(`/chat/${HILO}?api=real`);
+    await escribirYEnviar(page, "No conecta la VPN");
+    await expect(page).toHaveURL(/\/acceso\?api=real$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Tu sesión expiró" })).toBeVisible();
+    expect(await page.evaluate(() => ({ local: { ...localStorage }, sesion: { ...sessionStorage } }))).toEqual({ local: {}, sesion: {} });
+  });
+
+  for (const estado of [404, 409, 422, 500, "red"] as const) {
     test(`${estado} al enviar: el texto se conserva, se avisa y el reintento repite el id_mensaje`, async ({ page }) => {
       const falla: Respuesta = estado === "red" ? "red" : { estado, cuerpo: { error: "x" } };
       const p = await servidor(page, { [leerHilo]: { cuerpo: hiloVacio }, [mandar]: [falla, { cuerpo: hiloEnRevision }] });
@@ -304,7 +340,12 @@ test("el paquete de producción usa el cliente real y no trae el simulado ni sus
   const todo = textuales.map((r) => readFileSync(r, "utf-8")).join("\n");
   // Las rutas se arman al vuelo: se buscan las piezas que solo escribe `http-api.ts`.
   for (const pieza of ["/api/", "same-origin", "id_mensaje"]) expect(todo).toContain(pieza);
-  for (const marca of ["PROV-0039", "ALFA-TI-2026-", "ya-decidida", "Datos de ejemplo", "Sale humo del cuarto de servidores", "api=real"]) {
+  for (const marca of ["PROV-0039", "ALFA-TI-2026-", "ya-decidida", "Sale humo del cuarto de servidores", "api=real"]) {
     expect(todo, `el paquete contiene «${marca}»`).not.toContain(marca);
   }
+  // «Datos de ejemplo» ya no está prohibido a secas (decisión de Keff, opción A, 2026-12-07): las pantallas
+  // «Fuera de V1» (TI, Supervisor, Mi equipo) lo llevan en producción por diseño aprobado. Solo puede aparecer
+  // dentro de ese rótulo; los datos del simulado (PROV-0039, ALFA-TI-2026-…) siguen prohibidos arriba.
+  const rotulado = todo.split("Fuera de V1 · Datos de ejemplo").join("");
+  expect(rotulado, "«Datos de ejemplo» fuera del rótulo «Fuera de V1»").not.toContain("Datos de ejemplo");
 });

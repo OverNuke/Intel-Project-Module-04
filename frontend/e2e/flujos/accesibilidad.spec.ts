@@ -123,3 +123,28 @@ test("prefers-reduced-motion: las duraciones pasan a la del sistema (solo desvan
   const reducido = await leer();
   expect(reducido.micro).toBe(reducido.reducida);
 });
+
+// ODD frontend-prototipo-completo: las pantallas nuevas no deben desbordar horizontalmente a ningún ancho de referencia.
+const PANTALLAS_NUEVAS = [
+  ["/?rol=ninguno", "h1"],
+  ["/acceso?rol=ninguno", "h1"],
+  ["/inicio?rol=usuario", "article"],
+  ["/tickets?rol=usuario", "article"],
+  ["/tickets/aprobada?rol=usuario", "h1"],
+  ["/necesitas?rol=usuario", "article"],
+  ["/equipo?rol=usuario", "article"],
+  ["/ti?rol=ti", "table"],
+  ["/supervisor?rol=supervisor", "table"],
+  ["/no-existe?rol=usuario", "h1"],
+] as const;
+for (const ancho of [320, 390, 1024, 1440]) {
+  for (const [ruta, listo] of PANTALLAS_NUEVAS) {
+    test(`pantallas nuevas sin desbordamiento horizontal a ${ancho} px: ${ruta}`, async ({ page }) => {
+      await page.setViewportSize({ width: ancho, height: ancho < 600 ? 700 : 900 });
+      await page.goto(ruta);
+      await page.locator(listo).first().waitFor();
+      const exceso = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(exceso).toBeLessThanOrEqual(0);
+    });
+  }
+}

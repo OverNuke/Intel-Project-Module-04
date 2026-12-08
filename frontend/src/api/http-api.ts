@@ -1,15 +1,20 @@
 // Cliente real de la Api. La fuente de verdad de rutas, JSON y códigos es `sdd/cambios/006-api-http/spec.md`.
-// El servidor sirve la web y la API desde el mismo origen; HTTP Basic de la mesa lo resuelve el navegador.
+// El servidor sirve la web y la API desde el mismo origen. La identidad es una cookie de sesión HttpOnly (SDD 007):
+// el código no la lee ni la guarda; solo manda `credentials: "same-origin"`.
 //
 // Sin tiempo límite a propósito: un mensaje puede tardar minutos si el modelo falla (spec §8: no cortar antes de
 // 10 minutos). Tampoco se pasa `signal` a `fetch`: cortar la petición no cancela el trabajo del servidor.
 import type { Borrador, Hilo, Resultado, Solicitud } from "../domain/index.ts";
 import { nuevoUuid } from "../core/uuid.ts";
-import type { Api } from "./api.ts";
-import { ErrorDeApi } from "./api.ts";
+import type { Api, Sesion, SolicitudPropia } from "./api.ts";
+import { ErrorDeAcceso, ErrorDeApi } from "./api.ts";
 
 export interface OpcionesApiHttp {
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
+  /** Se llama cuando una ruta que no es de inicio de sesión responde 401: la sesión terminó. */
+  alSinSesion?: () => void;
+  /** Se llama cuando la API responde 403: la cuenta no tiene acceso a eso. */
+  alSinAcceso?: () => void;
 }
 
 export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
@@ -29,6 +34,14 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
   }
 
   async function json<T>(respuesta: Response): Promise<T> {
+    if (respuesta.status === 401) {
+      opciones.alSinSesion?.();
+      throw new ErrorDeAcceso(`La API respondió ${respuesta.status}`, "sin_sesion");
+    }
+    if (respuesta.status === 403) {
+      opciones.alSinAcceso?.();
+      throw new ErrorDeAcceso(`La API respondió ${respuesta.status}`, "sin_acceso");
+    }
     if (!respuesta.ok) throw new ErrorDeApi(`La API respondió ${respuesta.status}`);
     try {
       return (await respuesta.json()) as T;
@@ -88,6 +101,36 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
     },
     async adjuntar() {
       throw new ErrorDeApi("El servidor no recibe adjuntos");
+    },
+    async iniciarSesion(correo, clave) {
+      const respuesta = await pedir("sesion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ correo, clave }),
+      });
+      // Aquí un 401 es «correo o clave incorrectos», no «la sesión terminó»: no se avisa a nadie.
+      if (respuesta.status === 401) throw new ErrorDeAcceso("Correo o clave incorrectos", "credenciales_invalidas");
+      if (respuesta.status === 429) {
+        const espera = respuesta.headers.get("Retry-After") ?? "";
+        throw new ErrorDeAcceso("Demasiados intentos", "demasiados_intentos", /^\d+$/.test(espera) ? Number(espera) : undefined);
+      }
+      return json<Sesion>(respuesta);
+    },
+    async sesionActual() {
+      const respuesta = await pedir("sesion");
+      return respuesta.status === 401 ? null : json<Sesion>(respuesta);
+    },
+    async renovarSesion() {
+      return json<Sesion>(await pedir("sesion/renovar", { method: "POST" }));
+    },
+    async cerrarSesion() {
+      const respuesta = await pedir("sesion", { method: "DELETE" });
+      // 401: ya no había sesión; el resultado que se quería es el mismo.
+      if (respuesta.status === 401 || respuesta.status === 204) return;
+      if (!respuesta.ok) throw new ErrorDeApi(`La API respondió ${respuesta.status}`);
+    },
+    async listarMisSolicitudes() {
+      return json<SolicitudPropia[]>(await pedir("hilos"));
     },
   };
 }

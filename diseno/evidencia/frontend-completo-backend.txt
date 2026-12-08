@@ -1,0 +1,25 @@
+# Evidencia frontend-prototipo-completo · backend (2026-12-07)
+# Suite completa en 4 tandas por archivo (xdist no sirve: ids de parametrización con direcciones de memoria en test_grafo_aprobacion).
+# Comando por tanda: uv run --offline pytest -q -p no:cacheprovider <archivos>   (desde backend/; marca en_linea excluida por addopts)
+
+## tanda 0
+...................................................                      [100%]
+411 passed in 104.64s (0:01:44)
+rc=0
+
+## tanda 1
+....................                                                     [100%]
+380 passed, 1 deselected in 106.03s (0:01:46)
+rc=0
+
+## tanda 2
+.........                                                                [100%]
+513 passed, 1 deselected in 126.97s (0:02:06)
+rc=0
+
+## tanda 3
+.....................................................................    [100%]
+501 passed in 83.93s (0:01:23)
+rc=0
+
+Total: 411 + 380 + 513 + 501 = 1805 pasan; 2 excluidas (en_linea). Línea base anterior: 1797.

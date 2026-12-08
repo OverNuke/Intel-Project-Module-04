@@ -1,27 +1,15 @@
 """La API HTTP (spec 006 §1 a §3): rutas, errores, idempotencia, quien aprueba y que no se filtra nada."""
 
-import json
 import logging
 from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
-from ariadna.api.acceso import leer_credenciales
-from ariadna.composicion import ConfiguracionDeEntorno
-
 from ayudas import armar_contexto, guion_vpn
-from ayudas_api import CLAVE, FUEGO, SOLICITUDES, USUARIO, app_de, basic, mensaje, nuevo_id
+from ayudas_api import FUEGO, SOLICITUDES, app_de, iniciar_sesion, mensaje, nuevo_id
 
 MARCADOR = "zzmarcadorzz"
-
-
-class Segundos:
-    def __init__(self):
-        self.ahora = 1000.0
-
-    def __call__(self):
-        return self.ahora
 
 
 @pytest.fixture
@@ -35,6 +23,7 @@ def abrir(tmp_path):
         banco = armar_contexto(carpeta, guiones=veces)
         cliente = TestClient(app_de(banco, **opciones))
         cliente.__enter__()
+        iniciar_sesion(cliente, "ti")  # spec 007: TI escribe en el chat (sus hilos) y decide en la mesa
         abiertos.append((banco, cliente))
         return banco, cliente
 
@@ -47,7 +36,7 @@ def abrir(tmp_path):
 def _una_pendiente(cliente):
     hilo = nuevo_id()
     assert mensaje(cliente, hilo).status_code == 200
-    return hilo, cliente.get(SOLICITUDES, headers=basic()).json()[0]
+    return hilo, cliente.get(SOLICITUDES).json()[0]
 
 
 # --- Chat
@@ -95,8 +84,8 @@ def test_un_id_que_no_es_uuid_es_404(abrir, malo):
     for respuesta in (
         cliente.get(f"/api/hilos/{malo}"),
         mensaje(cliente, malo),
-        cliente.get(f"{SOLICITUDES}/{malo}", headers=basic()),
-        cliente.post(f"{SOLICITUDES}/{malo}/aprobar", headers=basic()),
+        cliente.get(f"{SOLICITUDES}/{malo}"),
+        cliente.post(f"{SOLICITUDES}/{malo}/aprobar"),
     ):
         assert (respuesta.status_code, respuesta.json()) == (404, {"error": "no_existe"})
 
@@ -169,7 +158,7 @@ def test_no_existen_registrar_detener_ni_adjuntar(abrir):
         "/api/tickets", f"{SOLICITUDES}/{hilo}/registrar",
     )
     for ruta in rutas:
-        assert cliente.post(ruta, headers=basic(), json={}).status_code in (404, 405)
+        assert cliente.post(ruta, json={}).status_code in (404, 405)
     assert cliente.get("/api/inexistente").json() == {"error": "no_existe"}
     for apagada in ("/docs", "/redoc", "/openapi.json"):
         assert cliente.get(apagada).status_code == 404
@@ -187,15 +176,15 @@ def test_aprobar_da_un_folio_una_vez_y_el_chat_lo_muestra(abrir):
     banco, cliente = abrir()
     hilo, solicitud = _una_pendiente(cliente)
     base = f"{SOLICITUDES}/{solicitud['id']}"
-    assert cliente.get(base, headers=basic()).json()["referencia"] == "PROV-0001"
-    assert cliente.get(f"{base}/resultado", headers=basic()).json() == {"error": "sin_decision"}
+    assert cliente.get(base).json()["referencia"] == "PROV-0001"
+    assert cliente.get(f"{base}/resultado").json() == {"error": "sin_decision"}
 
-    assert cliente.post(f"{base}/aprobar", headers=basic()).json() == {"tipo": "aprobada", "folio": "ALFA-TI-2026-000001"}
-    repetida = cliente.post(f"{base}/aprobar", headers=basic()).json()
+    assert cliente.post(f"{base}/aprobar").json() == {"tipo": "aprobada", "folio": "ALFA-TI-2026-000001"}
+    repetida = cliente.post(f"{base}/aprobar").json()
     assert (repetida["tipo"], repetida["decision"]) == ("ya_decidida", "aprobada")
-    assert cliente.get(f"{base}/resultado", headers=basic()).json()["tipo"] == "aprobada"
-    assert cliente.get(base, headers=basic()).status_code == 404
-    assert cliente.get(SOLICITUDES, headers=basic()).json() == []
+    assert cliente.get(f"{base}/resultado").json()["tipo"] == "aprobada"
+    assert cliente.get(base).status_code == 404
+    assert cliente.get(SOLICITUDES).json() == []
     chat = cliente.get(f"/api/hilos/{hilo}").json()
     assert (chat["estado"], chat["datos"]["folio"]) == ("aprobada", "ALFA-TI-2026-000001")
     assert len(banco.tickets()) == 1
@@ -205,7 +194,7 @@ def test_rechazar_no_crea_ticket_y_el_rol_lo_pone_el_codigo(abrir):
     banco, cliente = abrir()
     hilo, solicitud = _una_pendiente(cliente)
     respuesta = cliente.post(
-        f"{SOLICITUDES}/{solicitud['id']}/rechazar", headers=basic(), json={"aprobador_rol": "director"}
+        f"{SOLICITUDES}/{solicitud['id']}/rechazar", json={"aprobador_rol": "director"}
     )
     assert respuesta.json() == {"tipo": "rechazada"}
     assert banco.db.leer_aprobacion("ALFA", hilo)["aprobador_rol"] == "agente_mesa_ti"
@@ -217,9 +206,9 @@ def test_listar_expira_lo_vencido(abrir):
     banco, cliente = abrir()
     hilo, solicitud = _una_pendiente(cliente)
     banco.reloj.avanzar(timedelta(hours=24))
-    assert cliente.get(SOLICITUDES, headers=basic()).json() == []
+    assert cliente.get(SOLICITUDES).json() == []
     assert banco.db.leer_aprobacion("ALFA", hilo)["estado"] == "expirada"
-    assert cliente.post(f"{SOLICITUDES}/{solicitud['id']}/aprobar", headers=basic()).json() == {"tipo": "llego_tarde"}
+    assert cliente.post(f"{SOLICITUDES}/{solicitud['id']}/aprobar").json() == {"tipo": "llego_tarde"}
 
 
 def test_leer_un_hilo_vencido_deja_el_aviso_de_las_24_horas(abrir):
@@ -244,10 +233,10 @@ def test_la_api_nunca_devuelve_el_contacto_ni_datos_sin_enmascarar(abrir):
     hilo = nuevo_id()
     texto = "Soy Ana López, correo ana.lopez@alfa.example, ext. 4521. No conecta la VPN."
     cuerpos = [mensaje(cliente, hilo, texto).text, cliente.get(f"/api/hilos/{hilo}").text]
-    lista = cliente.get(SOLICITUDES, headers=basic())
+    lista = cliente.get(SOLICITUDES)
     cuerpos.append(lista.text)
     base = f"{SOLICITUDES}/{lista.json()[0]['id']}"
-    cuerpos += [cliente.get(base, headers=basic()).text, cliente.post(f"{base}/aprobar", headers=basic()).text]
+    cuerpos += [cliente.get(base).text, cliente.post(f"{base}/aprobar").text]
     cuerpos.append(cliente.get(f"/api/hilos/{hilo}").text)
     for dato in ("Ana López", "ana.lopez@alfa.example", "4521", "contacto-secreto"):
         assert all(dato not in cuerpo for cuerpo in cuerpos), dato
@@ -259,46 +248,7 @@ def test_la_emergencia_llega_con_su_aviso(abrir):
     assert (cuerpo["estado"], cuerpo["avisoFijo"]) == ("emergencia", "emergencia")
 
 
-# --- Quien aprueba
-
-
-@pytest.mark.parametrize(
-    "cabeceras",
-    [{}, basic(clave="otra-clave-cualquiera"), basic(usuario="otro"), {"Authorization": "Basic no-es-base64!"},
-     {"Authorization": "Bearer algo"}],
-)
-def test_sin_credenciales_buenas_la_mesa_responde_401(abrir, cabeceras):
-    banco, cliente = abrir()
-    hilo, solicitud = _una_pendiente(cliente)
-    base = f"{SOLICITUDES}/{solicitud['id']}"
-    for respuesta in (
-        cliente.get(SOLICITUDES, headers=cabeceras),
-        cliente.get(base, headers=cabeceras),
-        cliente.post(f"{base}/aprobar", headers=cabeceras),
-    ):
-        assert (respuesta.status_code, respuesta.json()) == (401, {"error": "no_autorizado"})
-        assert respuesta.headers["www-authenticate"].startswith('Basic realm="Mesa de TI"')
-        cliente.app.state.portero.olvidar()  # aqui se prueba el 401, no el limite
-    assert banco.db.leer_aprobacion("ALFA", hilo)["estado"] == "pendiente" and banco.tickets() == []
-
-
-def test_cinco_fallos_bloquean_la_ip_durante_un_minuto(abrir):
-    segundos = Segundos()
-    _, cliente = abrir(reloj_de_intentos=segundos)
-    for _ in range(5):
-        assert cliente.get(SOLICITUDES, headers=basic(clave="mala-mala-mala")).status_code == 401
-    bloqueada = cliente.get(SOLICITUDES, headers=basic())  # tambien la buena: si no, el limite no sirve
-    assert (bloqueada.status_code, bloqueada.json()) == (429, {"error": "demasiados_intentos"})
-    assert bloqueada.headers["retry-after"] == "60"
-    segundos.ahora += 61
-    assert cliente.get(SOLICITUDES, headers=basic()).status_code == 200
-
-
-def test_pedir_sin_credenciales_no_cuenta_como_intento(abrir):
-    _, cliente = abrir()
-    for _ in range(20):
-        assert cliente.get(SOLICITUDES).status_code == 401
-    assert cliente.get(SOLICITUDES, headers=basic()).status_code == 200
+# --- Quien aprueba (spec 007: con sesion; los casos de roles, origen y atribucion estan en test_api_roles.py)
 
 
 @pytest.mark.parametrize(
@@ -306,11 +256,11 @@ def test_pedir_sin_credenciales_no_cuenta_como_intento(abrir):
     [{"sec-fetch-site": "cross-site"}, {"sec-fetch-site": "same-site"}, {"origin": "http://otro.example"},
      {"origin": "null"}],
 )
-def test_aprobar_desde_otro_sitio_se_niega_aunque_las_credenciales_sean_buenas(abrir, extra):
+def test_aprobar_desde_otro_sitio_se_niega_aunque_la_sesion_sea_buena(abrir, extra):
     banco, cliente = abrir()
     _, solicitud = _una_pendiente(cliente)
     for accion in ("aprobar", "rechazar"):
-        respuesta = cliente.post(f"{SOLICITUDES}/{solicitud['id']}/{accion}", headers={**basic(), **extra})
+        respuesta = cliente.post(f"{SOLICITUDES}/{solicitud['id']}/{accion}", headers=extra)
         assert (respuesta.status_code, respuesta.json()) == (403, {"error": "origen_no_permitido"})
     assert banco.tickets() == []
 
@@ -322,28 +272,5 @@ def test_aprobar_desde_otro_sitio_se_niega_aunque_las_credenciales_sean_buenas(a
 def test_desde_el_mismo_sitio_si_se_aprueba(abrir, extra):
     _, cliente = abrir()
     _, solicitud = _una_pendiente(cliente)
-    respuesta = cliente.post(f"{SOLICITUDES}/{solicitud['id']}/aprobar", headers={**basic(), **extra})
+    respuesta = cliente.post(f"{SOLICITUDES}/{solicitud['id']}/aprobar", headers=extra)
     assert respuesta.json()["tipo"] == "aprobada"
-
-
-@pytest.mark.parametrize(
-    ("entorno", "variable"),
-    [
-        ({"MESA_APROBADOR_CLAVE": CLAVE}, "MESA_APROBADOR_USUARIO"),
-        ({"MESA_APROBADOR_USUARIO": USUARIO}, "MESA_APROBADOR_CLAVE"),
-        ({"MESA_APROBADOR_USUARIO": USUARIO, "MESA_APROBADOR_CLAVE": "corta-12345"}, "MESA_APROBADOR_CLAVE"),
-        ({"MESA_APROBADOR_USUARIO": "a:b", "MESA_APROBADOR_CLAVE": CLAVE}, "MESA_APROBADOR_USUARIO"),
-    ],
-)
-def test_sin_las_variables_de_la_mesa_no_hay_credenciales_y_no_se_citan_valores(entorno, variable):
-    with pytest.raises(ConfiguracionDeEntorno) as problema:
-        leer_credenciales(entorno)
-    assert variable in str(problema.value)
-    for valor in entorno.values():
-        assert valor not in str(problema.value)
-
-
-def test_las_credenciales_no_se_muestran_al_imprimirlas():
-    credenciales = leer_credenciales({"MESA_APROBADOR_USUARIO": USUARIO, "MESA_APROBADOR_CLAVE": CLAVE})
-    assert CLAVE not in repr(credenciales) and CLAVE not in str(credenciales)
-    assert json.dumps(str(credenciales))

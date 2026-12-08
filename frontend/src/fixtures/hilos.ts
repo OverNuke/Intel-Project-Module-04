@@ -1,5 +1,6 @@
 // Hilos de ejemplo: una situación del canvas por hilo (`/chat/en-revision`, `/chat/emergencia`, ...).
 // Los textos son los de los tableros, copiados literalmente (la prueba textos-literales los compara).
+import type { SolicitudPropia } from "../api/api.ts";
 import type { Fragmento, Hilo, Mensaje } from "../domain/index.ts";
 import { DATOS_POR_OMISION, mensajeAprobada, TEXTO } from "../domain/index.ts";
 import { FECHA_LIMITE_DE_EJEMPLO } from "./solicitudes.ts";
@@ -51,4 +52,17 @@ export function hilosDeEjemplo(): Map<string, Hilo> {
     base("hilo-cerrado", "hilo_cerrado", [usuario("Quiero agregar un dato a mi solicitud anterior."), ariadna(TEXTO.hiloCerrado)]),
   ];
   return new Map(lista.map((h) => [h.id, h]));
+}
+
+const HORA_MS = 3_600_000;
+
+/** `GET /api/hilos` del simulado: la más reciente primero. Los ids son los de `hilosDeEjemplo`, para que el detalle abra. */
+export function misSolicitudesDeEjemplo(ahoraMs: number): SolicitudPropia[] {
+  const hace = (horas: number) => new Date(ahoraMs - horas * HORA_MS).toISOString();
+  return [
+    { id: "seguimiento", estado: "seguimiento", resumen: null, actualizadoEn: hace(0.2) },
+    { id: "en-revision", estado: "en_revision", referencia: REFERENCIA_DE_EJEMPLO, resumen: "Sin acceso a la carpeta compartida de Finanzas", actualizadoEn: hace(2) },
+    { id: "aprobada", estado: "aprobada", referencia: REFERENCIA_DE_EJEMPLO, folio: FOLIO_DE_EJEMPLO, resumen: "No puedo conectarme a la VPN desde casa", actualizadoEn: hace(30) },
+    { id: "rechazada", estado: "rechazada", referencia: "PROV-0041", resumen: "Pedir una laptop nueva", actualizadoEn: hace(96) },
+  ];
 }

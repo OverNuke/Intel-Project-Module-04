@@ -42,6 +42,7 @@ export function coincidir(rutas: readonly Ruta[], ruta: string): { ruta: Ruta; p
 }
 
 let rutasActuales: readonly Ruta[] = [];
+let rutaNoEncontrada: Ruta | null = null;
 let contenedorActual: HTMLElement | null = null;
 let montada: { clave: string; pantalla: PantallaMontada } | null = null;
 let version = 0;
@@ -67,9 +68,11 @@ export function volver(): void {
 async function resolver(): Promise<void> {
   if (!contenedorActual) return;
   const miVersion = ++version;
-  const encontrada = coincidir(rutasActuales, location.pathname);
+  const encontrada = coincidir(rutasActuales, location.pathname) ?? (rutaNoEncontrada ? { ruta: rutaNoEncontrada, params: {} } : null);
   if (!encontrada) {
-    navegar("/mesa/solicitudes", { reemplazar: true });
+    montada?.pantalla.desmontar();
+    montada = null;
+    contenedorActual.replaceChildren();
     return;
   }
   const { ruta, params } = encontrada;
@@ -88,9 +91,38 @@ async function resolver(): Promise<void> {
   montada = { clave: ruta.clave, pantalla };
 }
 
-export function iniciarRouter(contenedor: HTMLElement, rutas: readonly Ruta[]): void {
+/** Una pantalla con datos descubre que lo pedido no existe (p. ej. el ticket de otra cuenta): muestra el 404. */
+export async function mostrarNoEncontrada(): Promise<void> {
+  if (!contenedorActual || !rutaNoEncontrada) return;
+  const miVersion = ++version;
+  montada?.pantalla.desmontar();
+  montada = null;
+  contenedorActual.replaceChildren();
+  const pantalla = await rutaNoEncontrada.montar(contenedorActual, {});
+  if (miVersion !== version) {
+    pantalla.desmontar();
+    return;
+  }
+  montada = { clave: rutaNoEncontrada.clave, pantalla };
+}
+
+/** `noEncontrada` se monta cuando ninguna ruta coincide (la pantalla 404). Sin ella, la página queda vacía. */
+/** Un clic en un enlace interno (`href="/..."`) navega sin recargar; Ctrl, Mayús, clic central y `target` no se tocan. */
+export function instalarEnlaces(): void {
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const enlace = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
+    const destino = enlace?.getAttribute("href") ?? "";
+    if (!enlace || enlace.target || enlace.hasAttribute("download") || !destino.startsWith("/") || destino.startsWith("//")) return;
+    e.preventDefault();
+    navegar(destino);
+  });
+}
+
+export function iniciarRouter(contenedor: HTMLElement, rutas: readonly Ruta[], noEncontrada?: Ruta): void {
   contenedorActual = contenedor;
   rutasActuales = rutas;
+  rutaNoEncontrada = noEncontrada ?? null;
   if (history.state?.[ESTADO_HISTORIAL] !== true) history.replaceState({ [ESTADO_HISTORIAL]: true, indice: 0 }, "", location.href);
   window.addEventListener("popstate", () => void resolver());
   void resolver();

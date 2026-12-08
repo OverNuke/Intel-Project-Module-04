@@ -56,7 +56,7 @@ Contrato, errores y riesgos: `sdd/cambios/006-api-http/spec.md`. Evidencia: `dis
 
 - `backend/src/ariadna/api/` solo traduce HTTP. Las vistas para la web viven en `aplicacion/vista_hilo.py` (los estados del hilo) y `aplicacion/mesa.py`; las reglas siguen en `dominio/` y `grafo/`.
 - Un solo proceso sirve `/api` y el frontend compilado (`frontend/dist`).
-- No hay ruta que registre un ticket: el folio nace en el grafo tras una aprobación (BR-11). El chat es abierto; la mesa pide HTTP Basic y el rol del aprobador sale de la configuración.
+- No hay ruta que registre un ticket: el folio nace en el grafo tras una aprobación (BR-11). El rol del aprobador sale de la configuración. *(Desde el SDD 007 el chat y la mesa exigen sesión; ver abajo.)*
 - Endpoints síncronos en 100 hilos de trabajo, un candado por conversación y otro por `id_mensaje`; `mesa.db` y `estado.db` en modo WAL.
 - Cambio de comportamiento: emergencia y escalamiento se evalúan también en hilos cerrados o a medias (BR-13, BR-18), sin reabrirlos.
 
@@ -65,9 +65,9 @@ cd backend
 uv run --env-file .env uvicorn ariadna.api:crear_app --factory --host 0.0.0.0 --port 8080
 ```
 
-Variables: `MESA_APROBADOR_USUARIO` y `MESA_APROBADOR_CLAVE` (12 caracteres o más; sin ellas no arranca), `ARIADNA_CONTACTO_SOLICITANTE` y `ARIADNA_AGENTES` (`gemini` por omisión; `simulados` solo para diagnóstico).
+Variables: `ARIADNA_CLAVE_USUARIO`, `ARIADNA_CLAVE_TI` y `ARIADNA_CLAVE_SUPERVISOR` (12 caracteres o más; sin ellas no arranca; ver SDD 007), `ARIADNA_CONTACTO_SOLICITANTE` y `ARIADNA_AGENTES` (`gemini` por omisión; `simulados` solo para diagnóstico).
 
-`MESA_TOKEN` y `MESA_APROBADOR_CLAVE` se generan una vez, sin mostrarse, con `uv run python -m scripts.generar_secretos` desde `backend/` (`--rotar` para reemplazarlos).
+`MESA_TOKEN` y las tres `ARIADNA_CLAVE_*` se generan una vez, sin mostrarse, con `uv run python -m scripts.generar_secretos` desde `backend/` (`--rotar` para reemplazarlos).
 
 ## Datos y privacidad
 - El contacto del solicitante se guarda en una tabla aparte, fuera del estado del grafo.
@@ -142,3 +142,16 @@ Son 3 normales, 3 límite y 3 de error. Los ataques (por ejemplo instrucción oc
 | Error | E1 Nager.Date caído (T-18) · E2 429 del modelo con reintentos (T-17) · E3 Gmail rechaza el aviso de emergencia (T-38; registro D18) |
 
 El ID del SRS (T-xx) es el canónico en pruebas, metadatos de LangSmith y trazabilidad; N1 a E3 son solo la columna de presentación del reporte. La correspondencia completa, con los ataques, está en `casos.md`.
+
+## Cuentas, sesiones y roles (SDD 007)
+
+Spec, plan y tareas: `sdd/cambios/007-sesiones-y-roles/`. Evidencia: `diseno/evidencia/acceso-pytest.txt` (suite y mutaciones) y `acceso-pruebas-en-rojo.txt`. **Estado: implementado y probado con pruebas automáticas; no probado en navegador real ni en Cloud Run.**
+
+- La identidad se añade **alrededor** del grafo. `grafo/`, `dominio/`, `agentes/` y el estado no cambian.
+- Cuentas en `acceso.db` (aparte de `mesa.db`): correo, rol (`usuario`, `ti`, `supervisor`) y hash scrypt. Las claves iniciales vienen de `ARIADNA_CLAVE_*`; la base guarda solo el hash y al arrancar se siembran o se rotan.
+- Sesión en el servidor: cookie `ariadna_sesion` (HttpOnly, SameSite=Strict, `Secure` en https). La base guarda solo el SHA-256 del identificador. Vence a los 30 min sin actividad o a las 8 h en total; `GET /api/sesion` no cuenta como actividad.
+- Límite de intentos en memoria: 5 fallos por IP en 60 s y 5 por cuenta (también para correos que no existen) con bloqueo de 15 min; responde 429 con `Retry-After`.
+- Orden de la puerta: origen (POST/PUT/DELETE bajo `/api`) → rutas públicas (`POST /api/sesion`, `/api/salud`) → sesión (401) → empresa y rol (403; `/api/mesa/*` solo `ti`) → actividad.
+- Cada hilo tiene dueño (tabla `hilos`). Uno ajeno responde 404, igual que uno inexistente. `GET /api/hilos` lista los del usuario.
+- La aprobación registra la cuenta que decidió (`aprobador_cuenta_id`). Solo `ti` aprueba; BR-11 sigue intacto.
+- Límites declarados: los contadores y el disco de Cloud Run no sobreviven a un reinicio; detrás de un proxy la IP puede ser compartida.

@@ -48,6 +48,28 @@ const PANTALLAS: Array<{ nombre: string; ruta: string; listo: string; antes?: (p
     nombre: "Chat A2-Usuario (borrador abierto)", ruta: "/chat/borrador", listo: "textarea",
     antes: async (p) => { await p.getByRole("button", { name: "Abrir borrador" }).click(); await p.getByRole("dialog").waitFor(); },
   },
+  // ODD frontend-prototipo-completo: armazón, acceso, pantallas del Usuario, «Fuera de V1» y 404.
+  { nombre: "Landing", ruta: "/?rol=ninguno", listo: "h1" },
+  { nombre: "Inicia sesión", ruta: "/acceso?rol=ninguno", listo: "h1" },
+  {
+    nombre: "Inicia sesión con errores", ruta: "/acceso?rol=ninguno", listo: "h1",
+    antes: async (p) => { await p.getByRole("button", { name: "Iniciar sesión" }).click(); await p.getByRole("alert").waitFor(); },
+  },
+  { nombre: "Sesión cerrada", ruta: "/sesion-cerrada?rol=ninguno", listo: "h1" },
+  { nombre: "Sin acceso (rol)", ruta: "/mesa/solicitudes?rol=usuario", listo: "h1" },
+  { nombre: "Aviso de sesión", ruta: "/inicio?rol=usuario&vida=121", listo: "role=dialog" },
+  { nombre: "Inicio con datos", ruta: "/inicio?rol=usuario", listo: "article" },
+  { nombre: "Inicio vacío", ruta: "/inicio?rol=usuario&escenario=vacia", listo: ".empty" },
+  { nombre: "Inicio con error", ruta: "/inicio?rol=usuario&escenario=error", listo: "role=alert" },
+  { nombre: "Inicio cargando", ruta: "/inicio?rol=usuario&escenario=lento", listo: "role=status" },
+  { nombre: "Mis tickets", ruta: "/tickets?rol=usuario", listo: "article" },
+  { nombre: "Mis tickets con error", ruta: "/tickets?rol=usuario&escenario=error", listo: "role=alert" },
+  { nombre: "Detalle del ticket", ruta: "/tickets/aprobada?rol=usuario", listo: "h1" },
+  { nombre: "¿Qué necesitas?", ruta: "/necesitas?rol=usuario", listo: "article" },
+  { nombre: "Mi equipo", ruta: "/equipo?rol=usuario", listo: "article" },
+  { nombre: "TI · Seguimiento", ruta: "/ti?rol=ti", listo: "table" },
+  { nombre: "Supervisor · Seguimiento del agente", ruta: "/supervisor?rol=supervisor", listo: "table" },
+  { nombre: "404", ruta: "/no-existe?rol=usuario", listo: "h1" },
 ];
 
 for (const modo of ["claro", "oscuro"] as const) {

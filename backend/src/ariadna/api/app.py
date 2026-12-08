@@ -2,7 +2,9 @@
 
 Reglas de este modulo:
 - Las rutas son `def` (sincronas): el grafo es sincrono y FastAPI las corre en un grupo de hilos.
-- Todo lo que toca un hilo de conversacion pasa por su candado. Orden fijo: `mensaje:` y despues `hilo:`.
+- Todo lo que toca un hilo de conversacion pasa por su candado. Orden fijo: `mensaje:` y despues `hilo:`. `AccesoDB`
+  es una hoja: nunca se sostiene mientras se espera un candado (spec 007).
+- Quien es la persona sale SIEMPRE de la sesion del servidor (cookie), nunca del cuerpo ni de una cabecera (spec 007 §3).
 - Un error es `{"error": codigo}`. Nunca el texto de una excepcion (puede citar la solicitud): a la salida solo va
   su clase (BR-9). Se escribe por `consola.Salida`; ningun mensaje de este modulo lleva valores (Figura 12).
 - No hay ninguna ruta que registre un ticket: solo el grafo, tras una aprobacion (BR-11, D-03).
@@ -24,12 +26,13 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.exceptions import HTTPException as ErrorHttp
 
-from ariadna.api.acceso import DESAFIO, VENTANA_S, Credenciales, Portero, origen_permitido
+from ariadna.api.acceso import COOKIE, POR_CUENTA, POR_IP, LimiteDeIntentos, origen_permitido
 from ariadna.api.candados import CandadosPorLlave
 from ariadna.api.estaticos import TIPOS, buscar, listar_dist
 from ariadna.aplicacion import mesa
+from ariadna.aplicacion.acceso import Acceso, Cuenta, SesionActiva
 from ariadna.aplicacion.contexto import Contexto
-from ariadna.aplicacion.enviar_mensaje import HiloInterrumpido, enviar_mensaje
+from ariadna.aplicacion.enviar_mensaje import HiloInterrumpido, configuracion_de_hilo, enviar_mensaje
 from ariadna.aplicacion.expirar_pendientes import expirar_pendientes
 from ariadna.aplicacion.vista_hilo import ver_hilo
 from ariadna.consola import Salida
@@ -37,6 +40,8 @@ from ariadna.consola import Salida
 CONTACTO_SINTETICO = "solicitante@alfa.example"  # BR-12: nunca un correo real
 CANAL = "web"
 TEXTO_MAXIMO = 4000
+LISTA_MAXIMA = 50  # `GET /api/hilos`: las solicitudes mas recientes de la cuenta
+LARGO_DE_CLAVE_MAXIMO = 256
 HILOS_DE_TRABAJO = 100  # AnyIO trae 40: con el modelo lento, 40 peticiones en espera dejarian a las demas sin hilo
 
 _UUID = r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -69,6 +74,19 @@ class EntradaMensaje(BaseModel):
         return texto
 
 
+class EntradaSesion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    correo: str = Field(max_length=254)
+    clave: str = Field(max_length=LARGO_DE_CLAVE_MAXIMO)
+
+    @field_validator("correo", "clave")
+    @classmethod
+    def _se_puede_guardar(cls, valor: str) -> str:
+        valor.encode("utf-8")  # un sustituto suelto no se puede procesar: mejor 422
+        return valor
+
+
 def _uuid_de_ruta(id: str) -> str:  # noqa: A002 - es el nombre del parametro de la ruta
     if not re.match(_UUID, id):
         raise HTTPException(404)
@@ -78,18 +96,32 @@ def _uuid_de_ruta(id: str) -> str:  # noqa: A002 - es el nombre del parametro de
 Id = Annotated[str, Depends(_uuid_de_ruta)]
 
 
+def _cuenta_de_la_sesion(request: Request) -> Cuenta:
+    return request.state.cuenta  # la puso `_puerta`: sin sesion valida la peticion no llega a la ruta
+
+
+Quien = Annotated[Cuenta, Depends(_cuenta_de_la_sesion)]
+
+
 def _error(estado: int, codigo: str, cabeceras: dict[str, str] | None = None) -> JSONResponse:
     return JSONResponse({"error": codigo}, status_code=estado, headers=cabeceras)
 
 
+def _es_de_la_api(ruta: str) -> bool:
+    return ruta == "/api" or ruta.startswith("/api/")
+
+
 def _es_de_la_mesa(ruta: str) -> bool:
-    return any(ruta == base or ruta.startswith(base + "/") for base in ("/mesa", "/api/mesa"))
+    return ruta == "/api/mesa" or ruta.startswith("/api/mesa/")
+
+
+_PUBLICAS = {("POST", "/api/sesion"), ("GET", "/api/salud"), ("HEAD", "/api/salud")}
 
 
 def construir_app(
     ctx: Contexto,
     *,
-    credenciales: Credenciales,
+    acceso: Acceso,
     contacto: str = CONTACTO_SINTETICO,
     agentes: str = "gemini",
     dist: Path | None = None,
@@ -99,7 +131,8 @@ def construir_app(
 ) -> FastAPI:
     anotar = anotar or Salida(sys.stderr, {}).escribir
     candados = CandadosPorLlave()
-    portero = Portero(credenciales, reloj=reloj_de_intentos)
+    por_ip = LimiteDeIntentos(**POR_IP, reloj=reloj_de_intentos)
+    por_cuenta = LimiteDeIntentos(**POR_CUENTA, reloj=reloj_de_intentos)
     archivos = listar_dist(dist)
 
     def candado_de_hilo(id_hilo: str):
@@ -124,7 +157,7 @@ def construir_app(
 
     # Sin /docs ni /openapi.json: no se publica el esquema y la CSP no los dejaria funcionar.
     app = FastAPI(lifespan=vida, docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.portero = portero
+    app.state.acceso = acceso
 
     # --- Errores y cabeceras
 
@@ -140,18 +173,29 @@ def construir_app(
         return _error(error.status_code, _CODIGOS_HTTP.get(error.status_code, "interno"), error.headers)
 
     def _puerta(request: Request) -> Response | None:
-        """La mesa entera, tambien lo que no existe, pide credenciales."""
-        ruta = request.scope["path"]
-        if not _es_de_la_mesa(ruta):
+        """Orden fijo (spec 007 plan): origen -> ruta publica -> sesion (401) -> empresa y rol (403) -> actividad.
+
+        Las paginas del frontend (tambien `/mesa/...`) entregan el indice sin sesion: lo que protege los datos es la API.
+        Una ruta desconocida de `/api` sin sesion tambien es 401: no se confirma cual existe.
+        """
+        ruta, metodo = request.scope["path"], request.method
+        if not _es_de_la_api(ruta):
             return None
-        ip = request.client.host if request.client else ""
-        negado = portero.revisar(ip, request.headers.get("authorization"))
-        if negado == 429:
-            return _error(429, "demasiados_intentos", {"Retry-After": str(VENTANA_S)})
-        if negado:
-            return _error(401, "no_autorizado", {"WWW-Authenticate": DESAFIO})
-        if request.method not in ("GET", "HEAD") and not origen_permitido(request.headers):
+        if metodo not in ("GET", "HEAD") and not origen_permitido(request.headers):
             return _error(403, "origen_no_permitido")
+        if (metodo, ruta) in _PUBLICAS:
+            return None
+        # Leer la sesion no cuenta como actividad: si no, el aviso de expiracion se renovaria solo.
+        sesion = acceso.sesion(request.cookies.get(COOKIE), tocar=(metodo, ruta) != ("GET", "/api/sesion"))
+        if sesion is None:
+            return _error(401, "sin_sesion")
+        request.state.cuenta, request.state.sesion = sesion.cuenta, sesion
+        if ruta == "/api/sesion" or ruta.startswith("/api/sesion/"):
+            return None
+        if sesion.cuenta.empresa_id != ctx.config.empresa_id:  # FR-39, P-24: antes de tocar el grafo o las tablas
+            return _error(403, "sin_acceso")
+        if _es_de_la_mesa(ruta) and sesion.cuenta.rol != "ti":
+            return _error(403, "sin_acceso")
         return None
 
     @app.middleware("http")
@@ -166,28 +210,96 @@ def construir_app(
             respuesta.headers["Cache-Control"] = "no-store"
         return respuesta
 
-    # --- Chat (abierto: no puede aprobar ni leer borradores)
+    # --- La sesion
+
+    def _vista_de_sesion(sesion: SesionActiva) -> dict[str, str]:
+        cuenta = sesion.cuenta  # nunca el hash ni el id interno
+        zona = ctx.reloj.ahora().tzinfo
+        return {
+            "nombre": cuenta.nombre, "correo": cuenta.correo, "rol": cuenta.rol,
+            "expiraEn": sesion.expira_en.astimezone(zona).isoformat(),
+        }
+
+    def _con_cookie(respuesta: Response, request: Request, token: str | None) -> Response:
+        atributos = {"path": "/", "httponly": True, "samesite": "strict", "secure": request.url.scheme == "https"}
+        if token is None:
+            respuesta.delete_cookie(COOKIE, **atributos)
+        else:  # sin `max_age`: el vencimiento lo manda el servidor, no el navegador
+            respuesta.set_cookie(COOKIE, token, **atributos)
+        return respuesta
+
+    @app.post("/api/sesion")
+    def entrar(cuerpo: EntradaSesion, request: Request):
+        ip = request.client.host if request.client else ""
+        llave = cuerpo.correo.strip().lower()  # tambien si no existe: asi el bloqueo no delata quien tiene cuenta
+        espera = max(por_ip.espera(ip), por_cuenta.espera(llave))
+        if espera:
+            return _error(429, "demasiados_intentos", {"Retry-After": str(espera)})
+        resultado = acceso.iniciar_sesion(cuerpo.correo, cuerpo.clave)
+        if resultado is None:  # clave mala y correo inexistente: la misma respuesta
+            por_ip.fallo(ip)
+            por_cuenta.fallo(llave)
+            return _error(401, "credenciales_invalidas")
+        por_cuenta.acierto(llave)
+        token, sesion = resultado
+        return _con_cookie(JSONResponse(_vista_de_sesion(sesion)), request, token)
+
+    @app.get("/api/sesion")
+    def sesion_actual(request: Request):
+        return _vista_de_sesion(request.state.sesion)
+
+    @app.post("/api/sesion/renovar")
+    def renovar(request: Request):
+        sesion = acceso.renovar(request.cookies.get(COOKIE))
+        if sesion is None:
+            return _error(401, "sin_sesion")
+        return _vista_de_sesion(sesion)
+
+    @app.delete("/api/sesion")
+    def salir(request: Request):
+        acceso.cerrar(request.cookies.get(COOKIE))
+        return _con_cookie(Response(status_code=204), request, None)
+
+    # --- Chat y mis solicitudes (cada cuenta ve solo lo suyo)
+
+    def _no_es_suyo(cuenta: Cuenta, id_hilo: str) -> bool:
+        """Ajeno, o anterior a este cambio (sin dueno pero con historia): nadie lo lee por la web (spec 007 §4)."""
+        dueno = acceso.dueno(ctx.config.empresa_id, id_hilo)
+        if dueno is not None:
+            return dueno != cuenta.id
+        estado = ctx.grafo.get_state(configuracion_de_hilo(id_hilo))
+        return bool(estado.values) or bool(ctx.registro.conversacion(ctx.config.empresa_id, id_hilo))
 
     @app.post("/api/hilos/{id}/mensajes")
-    def mandar(id_hilo: Id, cuerpo: EntradaMensaje):
+    def mandar(id_hilo: Id, cuerpo: EntradaMensaje, cuenta: Quien):
+        if _no_es_suyo(cuenta, id_hilo):
+            return _error(404, "no_existe")  # igual que un hilo que nunca existio: no se revela cual es
         id_mensaje = cuerpo.id_mensaje.lower()
+        empresa_id = ctx.config.empresa_id
         # El candado del mensaje evita que el mismo id corra a la vez en dos hilos (BR-7).
         with candados.tomar(f"mensaje:{id_mensaje}"):
-            previo = ctx.registro.buscar_mensaje(ctx.config.empresa_id, id_mensaje)
+            previo = ctx.registro.buscar_mensaje(empresa_id, id_mensaje)
             if previo is not None and previo["id_hilo"] != id_hilo:
                 return _error(409, "id_mensaje_en_otro_hilo")
+            # El dueno nace con el primer mensaje, de forma atomica y ANTES de correr el grafo: si dos cuentas llegan a
+            # la vez con el mismo UUID nuevo, una gana y a la otra no se le procesa nada.
+            if not acceso.reclamar_hilo(empresa_id, id_hilo, cuenta.id, ctx.reloj.ahora()):
+                return _error(404, "no_existe")
             with candado_de_hilo(id_hilo):
                 try:
                     enviar_mensaje(
-                        ctx, empresa_id=ctx.config.empresa_id, id_hilo=id_hilo, id_mensaje=id_mensaje,
+                        ctx, empresa_id=empresa_id, id_hilo=id_hilo, id_mensaje=id_mensaje,
                         canal=CANAL, texto=cuerpo.texto, contacto=contacto,
                     )
                 except HiloInterrumpido:
                     return _error(409, "hilo_interrumpido")
+                acceso.actualizar_hilo(empresa_id, id_hilo, ctx.reloj.ahora())
                 return ver_hilo(ctx, id_hilo=id_hilo)
 
     @app.get("/api/hilos/{id}")
-    def leer_hilo(id_hilo: Id):
+    def leer_hilo(id_hilo: Id, cuenta: Quien):
+        if _no_es_suyo(cuenta, id_hilo):
+            return _error(404, "no_existe")
         ficha = ctx.registro.ficha_de_aprobacion(ctx.config.empresa_id, id_hilo)
         if ficha and ficha["estado"] == "pendiente" and _vencida(ficha):
             expirar()  # antes de tomar el candado: la expiracion toma el suyo
@@ -197,45 +309,77 @@ def construir_app(
     def _vencida(ficha: dict[str, Any]) -> bool:
         return ctx.reloj.ahora() >= datetime.fromisoformat(ficha["vence_en"])
 
-    # --- La mesa (protegida por `_puerta`)
+    @app.get("/api/hilos")
+    def mis_solicitudes(cuenta: Quien):
+        """Las solicitudes de la cuenta, la mas reciente primero. Nunca el texto de los mensajes ni el contacto."""
+        expirar()
+        empresa_id = ctx.config.empresa_id
+        zona = ctx.reloj.ahora().tzinfo
+        salida = []
+        for fila in acceso.mis_hilos(empresa_id, cuenta.id, LISTA_MAXIMA):
+            id_hilo = fila["id_hilo"]
+            with candado_de_hilo(id_hilo):
+                hilo = ver_hilo(ctx, id_hilo=id_hilo)
+                ficha = ctx.registro.ficha_de_aprobacion(empresa_id, id_hilo)
+            item: dict[str, Any] = {"id": id_hilo, "estado": hilo["estado"]}
+            for clave in ("referencia", "folio"):  # el folio solo existe tras aprobar (BR-11)
+                if hilo["datos"].get(clave):
+                    item[clave] = hilo["datos"][clave]
+            item["resumen"] = ficha["resumen"] if ficha else None  # el del borrador, ya enmascarado
+            item["actualizadoEn"] = fila["actualizado_en"].astimezone(zona).isoformat()
+            salida.append(item)
+        return salida
+
+    # --- La mesa (solo TI: lo decide `_puerta`)
 
     @app.get("/api/mesa/solicitudes")
     def listar():
         expirar()
         return mesa.listar_solicitudes(ctx)
 
-    def _con_solicitud(id_solicitud: str, hacer: Callable[[], Any]) -> Any:
-        """Busca la solicitud y corre `hacer` con el candado de su hilo."""
+    def _con_solicitud(id_solicitud: str, hacer: Callable[[dict[str, Any]], Any]) -> Any:
+        """Busca la solicitud y corre `hacer(ficha)` con el candado de su hilo."""
         ficha = mesa.buscar_solicitud(ctx, id_solicitud)
         if ficha is None:
             return _error(404, "no_existe")
         with candado_de_hilo(ficha["id_hilo"]):
             try:
-                return hacer()
+                return hacer(ficha)
             except HiloInterrumpido:
                 return _error(409, "hilo_interrumpido")
             except mesa.NoEsperaAprobacion:
                 return _error(409, "no_espera_aprobacion")
 
+    def _decidir(id_solicitud: str, decision: bool, cuenta: Cuenta) -> Any:
+        def hacer(ficha: dict[str, Any]) -> dict[str, Any]:
+            # Con el candado del hilo ya tomado: solo la decision que de verdad se aplica queda atribuida (D-52, O-3).
+            ctx.registro.anotar_aprobador(ctx.config.empresa_id, ficha["id_hilo"], cuenta.id)
+            try:
+                return mesa.decidir_solicitud(ctx, id_solicitud, decision)
+            finally:
+                ctx.registro.soltar_aprobador(ctx.config.empresa_id, ficha["id_hilo"])  # llego tarde o se interrumpio
+
+        return _con_solicitud(id_solicitud, hacer)
+
     @app.get("/api/mesa/solicitudes/{id}")
     def borrador(id_solicitud: Id):
         return _con_solicitud(
-            id_solicitud, lambda: mesa.leer_borrador(ctx, id_solicitud) or _error(404, "no_existe")
+            id_solicitud, lambda _: mesa.leer_borrador(ctx, id_solicitud) or _error(404, "no_existe")
         )
 
     @app.get("/api/mesa/solicitudes/{id}/resultado")
     def resultado(id_solicitud: Id):
         return _con_solicitud(
-            id_solicitud, lambda: mesa.leer_resultado(ctx, id_solicitud) or _error(404, "sin_decision")
+            id_solicitud, lambda _: mesa.leer_resultado(ctx, id_solicitud) or _error(404, "sin_decision")
         )
 
     @app.post("/api/mesa/solicitudes/{id}/aprobar")
-    def aprobar(id_solicitud: Id):
-        return _con_solicitud(id_solicitud, lambda: mesa.decidir_solicitud(ctx, id_solicitud, True))
+    def aprobar(id_solicitud: Id, cuenta: Quien):
+        return _decidir(id_solicitud, True, cuenta)
 
     @app.post("/api/mesa/solicitudes/{id}/rechazar")
-    def rechazar(id_solicitud: Id):
-        return _con_solicitud(id_solicitud, lambda: mesa.decidir_solicitud(ctx, id_solicitud, False))
+    def rechazar(id_solicitud: Id, cuenta: Quien):
+        return _decidir(id_solicitud, False, cuenta)
 
     @app.get("/api/salud")
     def salud():

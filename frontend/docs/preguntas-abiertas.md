@@ -54,3 +54,18 @@
 | Q-28 texto de fallo al decidir | Sí | Sí: cubre también 401, 403, 409 y 429 |
 | Q-29 destino de «Volver» | Sí | Sí: lleva a la mesa, que ahora pide clave |
 | Q-30 «Volver» en A2-Usuario | Sí (aviso) | No |
+
+## Producto completo con sesiones y roles (2026-12-07)
+
+**Cambio:** `odd/tasks/frontend-prototipo-completo.md`. Las decisiones de Keff sobre este ODD están allí; aquí solo quedan las que siguen abiertas o son supuestos del frontend.
+
+| ID | Qué | Estado | Qué se hace mientras tanto |
+| --- | --- | --- | --- |
+| Q-36 | **Pruebas de `api-real.spec.ts` que contradicen S4 (6, sin tocar).** Piden que un 401 o 403 en aprobar, rechazar o enviar mensaje se vea como un error genérico y que el chat conserve el texto; S4 aprobado manda 401 → «Sesión expirada» y 403 → «Sin acceso», y sin sesión no puede guardarse el texto (nada del usuario en el navegador). Líneas `:131`, `:164` (×2), `:181`, `:216` | **Decisión de Keff pendiente** | Se dejaron rojas, sin cambiar. Hay que decidir si esas pruebas se reescriben al comportamiento de S4 |
+| Q-37 | **Prueba de producción (`api-real.spec.ts:302`)** prohíbe el texto «Datos de ejemplo» en el paquete de producción; las pantallas «Fuera de V1 · Datos de ejemplo» (TI, Supervisor, Mi equipo) lo llevan por diseño aprobado. Opción A: relajar la guarda para esos rótulos. Opción B: pantallas solo en desarrollo | **Decisión de Keff pendiente** | Se dejó roja, sin cambiar |
+| Q-38 | **Agrupación de los 17 estados en cuatro situaciones** (A-5): conversación (procesando, seguimiento); en revisión (en_revision, sin_respuesta_24h y los atendidos por una persona: emergencia, escalamiento, prioridad_critica, preguntas_agotadas, pidio_persona, confidencial, falla_modelo, con la pastilla «Atiende una persona»); registrada (aprobada); no registrada (rechazada y los «Cerrada»: area_distinta, fuera_de_alcance, bloqueado, hilo_cerrado) | Aviso (supuesto) | Es solo presentación; el estado real lo calcula el backend |
+| Q-39 | **Destino tras iniciar sesión:** `/inicio` para todos los roles; antes `/` llevaba a la mesa (A-4). La entrada a la mesa queda en el riel para `ti` | Aviso (supuesto) | `mesa.spec.ts` cambió su primera aserción (`/` con sesión → `/inicio`) |
+| Q-40 | **«Mi equipo» para todos los roles con datos de ejemplo** y sin API | Aviso (supuesto) | Rótulo «Fuera de V1 · Datos de ejemplo» |
+| Q-41 | **Cerrar un ticket y el correo C6** del prototipo no se implementan: tocarían acciones irreversibles y envío externo (serían SDD) | Fuera de alcance | No hay controles para ello; las tablas de ejemplo son de solo lectura |
+| Q-42 | **Un mensaje del chat sin enviar se pierde si la sesión vence** (no se guarda texto del usuario en el navegador; BR-9, P-2) | Aviso | Comportamiento esperado de S4 |
+| Q-43 | **Desbordamiento de temporizadores:** una sesión con vencimiento a más de 2^31-1 ms (~24,8 días) hacía que el aviso y el cierre se dispararan al instante. Encontrado con una prueba; corregido en `core/vigilancia.ts` | Cerrada | Prueba en `acceso.spec.ts` («Sesión con vencimiento muy lejano») |

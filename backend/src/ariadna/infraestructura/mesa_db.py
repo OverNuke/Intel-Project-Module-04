@@ -267,6 +267,24 @@ class MesaDB:
         )
 
     @_serializado
+    def anotar_aprobador(self, empresa_id: str, id_hilo: str, cuenta_id: str) -> None:
+        """La cuenta que esta decidiendo (spec 007 §6). Solo sobre una aprobacion pendiente: quien llega despues de que
+        se decidio no reescribe a quien decidio."""
+        self.conexion.execute(
+            "UPDATE aprobaciones SET aprobador_cuenta_id = ? WHERE empresa_id = ? AND id_hilo = ? AND estado = 'pendiente'",
+            (cuenta_id, empresa_id, id_hilo),
+        )
+
+    @_serializado
+    def soltar_aprobador(self, empresa_id: str, id_hilo: str) -> None:
+        """Quita la cuenta si la aprobacion NO termino decidida (llego tarde, se interrumpio): nadie decidio nada."""
+        self.conexion.execute(
+            "UPDATE aprobaciones SET aprobador_cuenta_id = NULL "
+            "WHERE empresa_id = ? AND id_hilo = ? AND estado NOT IN ('aprobada', 'rechazada')",
+            (empresa_id, id_hilo),
+        )
+
+    @_serializado
     def aprobaciones_pendientes(self, empresa_id: str) -> list[dict[str, Any]]:
         cursor = self.conexion.execute(
             "SELECT id_hilo, vence_en FROM aprobaciones "

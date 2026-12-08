@@ -20,7 +20,7 @@ from ariadna.aplicacion.contexto import Contexto
 from ariadna.grafo.construir import construir_grafo
 
 from ayudas import AGENTES, armar_contexto
-from ayudas_api import SOLICITUDES, app_de, basic, mensaje, nuevo_id
+from ayudas_api import SOLICITUDES, app_de, iniciar_sesion, mensaje, nuevo_id
 
 
 class Doble:
@@ -57,6 +57,7 @@ def servidor(app):
     limites = httpx.Limits(max_connections=100, max_keepalive_connections=100)
     try:
         with httpx.Client(base_url=f"http://127.0.0.1:{puerto}", timeout=30, limits=limites, trust_env=False) as c:
+            iniciar_sesion(c)  # spec 007: todas las peticiones de estas pruebas van con la misma sesion (TI)
             yield c
     finally:
         uno.should_exit = True
@@ -94,7 +95,7 @@ def test_muchos_hilos_a_la_vez_corren_de_verdad_en_paralelo(banco, cuantos):
         assert {r.json()["estado"] for r in respuestas} == {"en_revision"}
         referencias = sorted(r.json()["datos"]["referencia"] for r in respuestas)
         assert referencias == [f"PROV-{n:04d}" for n in range(1, cuantos + 1)]
-        assert len(cliente.get(SOLICITUDES, headers=basic()).json()) == cuantos
+        assert len(cliente.get(SOLICITUDES).json()) == cuantos
 
 
 def test_cinco_veces_el_mismo_mensaje_a_la_vez_dan_una_sola_respuesta(banco):
@@ -117,13 +118,13 @@ def _pendiente_y_registro_lento(banco, cliente):
         return real(ticket)
 
     banco.db.registrar_ticket = lento
-    return f"{SOLICITUDES}/{cliente.get(SOLICITUDES, headers=basic()).json()[0]['id']}"
+    return f"{SOLICITUDES}/{cliente.get(SOLICITUDES).json()[0]['id']}"
 
 
 def test_dos_aprobaciones_a_la_vez_dan_un_ticket_un_folio_y_un_ya_decidida(banco):
     with servidor(app_de(banco)) as cliente:
         base = _pendiente_y_registro_lento(banco, cliente)
-        respuestas = _a_la_vez(*[lambda: cliente.post(f"{base}/aprobar", headers=basic())] * 2)
+        respuestas = _a_la_vez(*[lambda: cliente.post(f"{base}/aprobar")] * 2)
     assert [r.status_code for r in respuestas] == [200, 200]
     cuerpos = sorted((r.json() for r in respuestas), key=lambda c: c["tipo"])
     assert [c["tipo"] for c in cuerpos] == ["aprobada", "ya_decidida"]
@@ -136,8 +137,8 @@ def test_aprobar_y_rechazar_a_la_vez_dejan_una_sola_decision(banco):
     with servidor(app_de(banco)) as cliente:
         base = _pendiente_y_registro_lento(banco, cliente)
         respuestas = _a_la_vez(
-            lambda: cliente.post(f"{base}/aprobar", headers=basic()),
-            lambda: cliente.post(f"{base}/rechazar", headers=basic()),
+            lambda: cliente.post(f"{base}/aprobar"),
+            lambda: cliente.post(f"{base}/rechazar"),
         )
     cuerpos = [r.json() for r in respuestas]
     ganador = next(c for c in cuerpos if c["tipo"] != "ya_decidida")
@@ -160,7 +161,7 @@ def test_un_hilo_lento_no_bloquea_a_los_demas(banco):
         assert dentro.wait(timeout=20)
         rapido = mensaje(cliente, nuevo_id())  # termina mientras el otro sigue detenido
         assert rapido.status_code == 200 and not lento.done()
-        assert cliente.get(SOLICITUDES, headers=basic()).status_code == 200
+        assert cliente.get(SOLICITUDES).status_code == 200
         soltar.set()
         assert lento.result(timeout=20).json()["estado"] == "en_revision"
 

@@ -99,3 +99,27 @@ La lista del encargo tenía además `arrow-up`; **ya está en el sistema** y no 
 2. Valores escritos a mano en los tableros de A (el marcado de B no tiene): `max-width:960px` (ventana modal, 4 tableros), `.kv{grid-template-columns:140px minmax(0,1fr)}`, `minmax(260px,1fr)` (3 tableros) y `flex:1 1 260px`, `minmax(420px,1fr)` (1 tablero), y anchos `96px`, `120px`, `140px` en las filas esqueleto de A1-Cargando. Tratamiento (T2): `420px` equivale a `--size-island-panel`; `260px` se sustituye por `--size-card-min` (240 px; mismo número de columnas en el ancho del modal); los anchos del esqueleto pasan a porcentajes; los dos valores sin equivalente (modal 960 px y etiqueta `kv` 140 px) van a un archivo de tokens de extensión `src/styles/tokens-ext.css`, marcado «pendiente de aprobación del sistema de diseño», como `oscuro.css`.
 3. Los estilos viajan como atributos `style="..."` con tokens. Se pasan a clases del proyecto.
 4. Los tableros usan `style="background:var(--tint);color:var(--ink)"` sobre `.alert.tone-warning`: esas variables las define `.tone-*` de `bundle.css`; funciona sin duplicar estilos.
+
+## 8. Pantallas del producto completo (ODD `frontend-prototipo-completo`, 2026-12-07)
+
+Además de los 32 tableros de §3 y §4, la aplicación tiene estas pantallas. Su fuente es el prototipo v1.5 y el sistema de diseño v1.5.2, no un tablero del canvas. Todas se prueban con axe (claro y oscuro) y con reflujo a 320, 390, 1024 y 1440 px.
+
+| Pantalla | Ruta | Acceso | Datos |
+| --- | --- | --- | --- |
+| Landing | `/` | pública (con sesión va a `/inicio`) | — |
+| Inicia sesión | `/acceso` | pública (con sesión va a `/inicio`) | `POST /api/sesion` |
+| Sesión cerrada | `/sesion-cerrada` | pública | — |
+| Inicio | `/inicio` | cualquier sesión | `GET /api/hilos` (con datos, vacía, cargando, error) |
+| Mis tickets | `/tickets` | cualquier sesión | `GET /api/hilos` |
+| Detalle del ticket | `/tickets/:id` | cualquier sesión | `GET /api/hilos` (50 más recientes); si no está, 404 |
+| ¿Qué necesitas? | `/necesitas` | cualquier sesión | — (enlaces al chat con id nuevo) |
+| Mi equipo | `/equipo` | cualquier sesión | **Ejemplo** (sin API) |
+| TI · Seguimiento | `/ti` | `ti` | **Ejemplo** (sin API) |
+| Supervisor · Seguimiento del agente | `/supervisor` | `supervisor` | **Ejemplo** (sin API) |
+| Sin acceso | (dentro del armazón) | rol equivocado o 403 | — |
+| Aviso de sesión | (ventana) | 2 min antes del vencimiento | `POST /api/sesion/renovar` |
+| 404 | cualquier ruta desconocida | pública | — |
+
+El servidor entrega `index.html` para cualquier ruta de página desconocida (decisión D-1, opción A, en `backend/src/ariadna/api/estaticos.py`); el 404 de la aplicación lo pinta el frontend. Solo `assets/*` o una ruta con punto en el último segmento dan 404 del servidor.
+
+**Iconos:** no se agregaron símbolos nuevos en esta etapa; los pendientes de aprobación siguen siendo los 12 de §6 (`src/icons/simbolos-pendientes.ts`).

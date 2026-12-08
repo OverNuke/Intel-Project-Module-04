@@ -1,6 +1,6 @@
 """`crear_app`: lee el entorno, arma la aplicacion y devuelve la app para `uvicorn --factory` (spec 006 §10).
 
-Comprueba las credenciales ANTES de abrir nada. Los mensajes nombran variables, nunca sus valores.
+Comprueba las claves iniciales de las cuentas ANTES de abrir nada. Los mensajes nombran variables, nunca sus valores.
 """
 
 import os
@@ -12,12 +12,14 @@ from typing import Any
 from fastapi import FastAPI
 
 from ariadna.agentes.simulados import AgenteDeDiagnostico
-from ariadna.api.acceso import leer_credenciales
+from ariadna.api.acceso import leer_claves
 from ariadna.api.app import CONTACTO_SINTETICO, construir_app
 from ariadna.api.estaticos import listar_dist
+from ariadna.aplicacion.acceso import Acceso, ParametrosScrypt
 from ariadna.composicion import ConfiguracionDeEntorno, crear_aplicacion
 from ariadna.consola import Salida
 from ariadna.grafo.puertos import Agentes, ConjuntoAgentes
+from ariadna.infraestructura.acceso_db import AccesoDB
 from ariadna.infraestructura.festivos_simulados import FestivosSimulados
 
 MODOS = ("gemini", "simulados")
@@ -41,10 +43,11 @@ def crear_app(
     carpeta: Path | None = None,
     dist: Path | None = None,
     escribir: Callable[[str], Any] | None = None,
+    costo_de_clave: ParametrosScrypt | None = None,
 ) -> FastAPI:
     entorno = os.environ if entorno is None else entorno
     escribir = escribir or Salida(sys.stdout, entorno).escribir
-    credenciales = leer_credenciales(entorno)
+    claves = leer_claves(entorno)
     modo = (entorno.get("ARIADNA_AGENTES") or "").strip().lower() or "gemini"
     if modo not in MODOS:
         raise ConfiguracionDeEntorno("ARIADNA_AGENTES debe ser gemini o simulados")
@@ -57,6 +60,9 @@ def crear_app(
     else:
         real = crear_aplicacion(entorno, carpeta)
 
+    # Las cuentas de ejemplo se (re)crean en cada arranque: con disco que no persiste (Cloud Run) siguen existiendo.
+    acceso = Acceso(AccesoDB(carpeta / "acceso.db"), reloj=real.ctx.reloj, costo=costo_de_clave)
+    acceso.sembrar(claves, empresa_id=real.ctx.config.empresa_id)
     for linea in real.informe:
         escribir(f"  {linea}")
     dist = dist or DIST
@@ -64,7 +70,12 @@ def crear_app(
         escribir("  frontend/dist no existe: se sirve solo la API (compila con `npm run build` en frontend/).")
     else:
         escribir("  frontend: compilado servido en / (los cambios necesitan reiniciar)")
+
+    def cerrar() -> None:
+        real.cerrar()
+        acceso.cerrar_base()
+
     return construir_app(
-        real.ctx, credenciales=credenciales, contacto=contacto, agentes=modo, dist=dist, al_cerrar=real.cerrar,
+        real.ctx, acceso=acceso, contacto=contacto, agentes=modo, dist=dist, al_cerrar=cerrar,
         anotar=Salida(sys.stderr, entorno).escribir,
     )

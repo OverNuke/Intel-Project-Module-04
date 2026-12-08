@@ -1,0 +1,47 @@
+# Spec 007 - suite completa del backend tras implementar. 2026-12-07
+# Entorno: Python 3.13.18 (uv), venv fuera del repo (UV_PROJECT_ENVIRONMENT), uv sync --frozen. Sin dependencias nuevas.
+# Linea base antes del cambio: 1651 pasan, 2 excluidas (tres tandas, misma forma de correr).
+# Se corre en tres tandas porque cada llamada tiene tope de 3 minutos; juntas son toda la suite.
+
+## Tanda 1: tests/test_a[a-p]*.py
+........................................................................ [ 90%]
+.............................................                            [100%]
+477 passed, 1 deselected in 133.76s (0:02:13)
+
+## Tanda 2: tests/test_a[q-z]*.py tests/test_[b-f]*.py
+........................                                                 [100%]
+312 passed, 1 deselected in 45.27s
+
+## Tanda 3: tests/test_[g-h]*.py tests/test_[i-z]*.py
+........................................................................ [100%]
+1008 passed in 134.59s (0:02:14)
+
+## Total: 477 + 312 + 1008 = 1797 pasan, 2 excluidas (marcadas en_linea). Linea base: 1651.
+
+## Pruebas nuevas por archivo (pytest --collect-only)
+     17 tests/test_acceso_cuentas.py
+     18 tests/test_acceso_entorno.py
+     18 tests/test_acceso_sesiones.py
+      8 tests/test_api_hilos_con_dueno.py
+      9 tests/test_api_mis_solicitudes.py
+      3 tests/test_api_privacidad_acceso.py
+     25 tests/test_api_roles.py
+     57 tests/test_api_sesion.py
+
+## Las pruebas nuevas detectan fallos (mutacion manual, cada una revertida; archivo restaurado y comparado con diff)
+M1 sin comprobar dueno del hilo ............ test_api_hilos_con_dueno.py: 4 fallan
+M2 sin exigir rol TI en la mesa ............ test_api_roles.py: 11 fallan
+M3 sin bloqueo por cuenta .................. test_api_sesion.py: 2 fallan
+M4 reclamar_hilo siempre gana (carrera) .... test_api_hilos_con_dueno.py: 1 falla
+M5 no soltar la cuenta si llego tarde ...... test_api_roles.py: 1 falla (la primera version de la prueba NO la detectaba:
+                                             al abrir un cliente la app ya expira lo vencido; se rehizo la prueba)
+M6 leer la sesion cuenta como actividad .... test_api_sesion.py: 1 falla
+M7 sin control de empresa .................. test_api_roles.py: 1 falla
+M8 sin hash falso para correo inexistente .. test_acceso_sesiones.py: 1 falla
+M9 sin tope absoluto de 8 horas ............ test_acceso_sesiones.py: 1 falla
+
+## Comprobaciones
+- git diff de backend/src/ariadna/grafo, dominio y agentes: vacio (el grafo, el estado y los puertos no cambiaron).
+- Sin retorno de carro ni caracteres invisibles en los archivos nuevos o modificados.
+- ruff --select F,E9,B sobre los archivos tocados: sin avisos (despues de atar dos variables de un ciclo en una prueba).
+- requirements.txt sin cambios: no hay dependencias nuevas (scrypt es de la biblioteca estandar).

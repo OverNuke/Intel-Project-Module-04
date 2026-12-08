@@ -4,6 +4,8 @@
 **Categoría de todo lo de aquí:** **diseñado**. Lo implementado y probado se anota en `tareas.md`.
 **Rama:** `sdd/api-http`, creada desde `main` en `d272daf`. **Otra sesión puede leer este archivo sin cambiar de rama:** `git show sdd/api-http:sdd/cambios/006-api-http/spec.md`.
 
+**Nota (SDD 007, 2026-12-07):** la identidad pasó de HTTP Basic a cuentas con sesión. Esa spec reemplaza los criterios A5, A6, A7, A20 y A21 de aquí; el resto sigue vigente. Detalle en `sdd/cambios/007-sesiones-y-roles/spec.md`.
+
 ## Problema
 
 Ariadna solo se puede usar desde la consola. El frontend ya existe (`frontend/`, contrato en `frontend/docs/api-contract.md`) pero habla con un cliente simulado. Hace falta una API HTTP que lo conecte, que sirva el frontend compilado desde el mismo proceso y que controle quién aprueba. La API se adapta a lo que el frontend pinta; lo que no se puede queda como diferencia.
@@ -233,6 +235,7 @@ FR-27 espera 10 + 30 + 60 = **100 s por llamada de agente**, no por mensaje. Un 
 ### 9. Un solo servidor
 
 - El mismo proceso sirve `frontend/dist`: `/` y las rutas de página `/chat/…` y `/mesa/…` devuelven `index.html` (`/mesa` con la autenticación). Los archivos que existen en `dist` se sirven tal cual. `/api/…` nunca cae al respaldo.
+  *(Actualizado por ODD `frontend-prototipo-completo`, D-1 opción A: cualquier ruta GET de página desconocida devuelve también `index.html`, para que el enrutador del frontend muestre su pantalla 404. Siguen dando 404 de servidor `assets/*` y las rutas cuyo último segmento lleva punto; `/api/…` sin sesión sigue en 401. Desde el SDD 007 las páginas `/mesa/…` ya no piden HTTP Basic.)*
 - Solo se sirven los archivos listados al arrancar (sin recorridos de directorio). Si se recompila el frontend, hay que reiniciar.
 - Sin `frontend/dist`, arranca solo con la API y lo dice en una línea.
 - Cabeceras: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` y una CSP restringida al propio origen (`style-src-attr 'unsafe-inline'` por un `style=` del esqueleto de la mesa; `img-src data:` por el favicon).

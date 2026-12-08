@@ -35,9 +35,17 @@ def listar_dist(dist: Path | None) -> dict[str, Path]:
 
 
 def buscar(archivos: dict[str, Path], ruta: str) -> Path | None:
-    """El archivo de esa ruta; el indice para `/` y las paginas; None para todo lo demas."""
+    """El archivo de esa ruta; si no es un archivo, el indice para que el enrutador del navegador decida.
+
+    Una direccion de pagina (sin extension y fuera de `assets/`) entrega el indice: asi el frontend muestra su
+    propia pantalla 404 y el servidor no confirma que rutas existen. Un archivo que falta (`/assets/x.js`,
+    `/logo.png`) sigue siendo 404 del servidor.
+    """
     if ruta in archivos:
         return archivos[ruta]
     if ruta == "" or ruta.split("/", 1)[0] in PAGINAS:
         return archivos[INDICE]
-    return None
+    primero = ruta.partition("/")[0]
+    if primero == "assets" or "." in ruta.rsplit("/", 1)[-1]:
+        return None
+    return archivos[INDICE]

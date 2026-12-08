@@ -21,11 +21,12 @@ COLUMNAS_TICKET = (
     "aprobado_en", "recibido_en", "registrado_en",
 )
 
-# Columnas que se agregaron despues (spec 006). Una base ya creada no se rehace: se le agrega solo lo que falte.
+# Columnas que se agregaron despues (spec 006; `aprobador_cuenta_id` es de la spec 007: la cuenta que decidio, nunca su
+# correo). Una base ya creada no se rehace: se le agrega solo lo que falte.
 # Las bases nuevas pasan por el mismo camino, asi hay una sola fuente de estas columnas.
 COLUMNAS_NUEVAS = {
     "mensajes_recibidos": ("texto_enmascarado", "resultado"),
-    "aprobaciones": ("id_solicitud", "referencia", "resumen", "categoria", "prioridad"),
+    "aprobaciones": ("id_solicitud", "referencia", "resumen", "categoria", "prioridad", "aprobador_cuenta_id"),
 }
 
 DDL = """

@@ -1,4 +1,4 @@
-"""`scripts/generar_secretos.py`: crea MESA_TOKEN y MESA_APROBADOR_CLAVE con `secrets` y los escribe en el .env.
+"""`scripts/generar_secretos.py`: crea MESA_TOKEN y las claves ARIADNA_CLAVE_* con `secrets` y las escribe en el .env.
 
 Todas las pruebas usan un archivo temporal: NUNCA el .env real.
 """
@@ -7,18 +7,19 @@ import re
 
 import pytest
 
-from ariadna.api.acceso import leer_credenciales
+from ariadna.api.acceso import leer_claves
 from mcp_mesa.servidor import configuracion_http
 from scripts import generar_secretos
 from scripts.generar_secretos import main
 
-NOMBRES = ("MESA_TOKEN", "MESA_APROBADOR_CLAVE")
+NOMBRES = ("MESA_TOKEN", "ARIADNA_CLAVE_USUARIO", "ARIADNA_CLAVE_TI", "ARIADNA_CLAVE_SUPERVISOR")
 PLANTILLA = (
     "# comentario con acento: contraseña\n"
     "GOOGLE_API_KEY=sintetica-no-se-toca\n"
     "MESA_TOKEN=\n"
-    "MESA_APROBADOR_USUARIO=aprobador\n"
-    "MESA_APROBADOR_CLAVE=\n"
+    "ARIADNA_CLAVE_USUARIO=\n"
+    "ARIADNA_CLAVE_TI=\n"
+    "ARIADNA_CLAVE_SUPERVISOR=\n"
     "# MESA_TOKEN=esto es un comentario\n"
 )
 
@@ -43,8 +44,11 @@ def test_llena_los_vacios_con_valores_largos_que_el_servidor_acepta(archivo):
     valores = _valores(ruta.read_text(encoding="utf-8"))
     for nombre in NOMBRES:
         assert re.fullmatch(r"[A-Za-z0-9_-]{32,}", valores[nombre]), nombre
-    assert valores["MESA_TOKEN"] != valores["MESA_APROBADOR_CLAVE"]
-    assert leer_credenciales(valores).clave == valores["MESA_APROBADOR_CLAVE"]
+    assert len({valores[nombre] for nombre in NOMBRES}) == len(NOMBRES)  # ninguna se repite
+    assert leer_claves(valores) == {
+        "usuario": valores["ARIADNA_CLAVE_USUARIO"], "ti": valores["ARIADNA_CLAVE_TI"],
+        "supervisor": valores["ARIADNA_CLAVE_SUPERVISOR"],
+    }
     assert configuracion_http({**valores, "MESA_EMPRESA_ID": "ALFA"})[0] == valores["MESA_TOKEN"]
 
 
@@ -53,15 +57,15 @@ def test_el_resto_del_archivo_queda_igual(archivo):
     main(["--archivo", str(ruta)])
     nuevo = ruta.read_text(encoding="utf-8")
     valores = _valores(nuevo)
-    esperado = PLANTILLA.replace("MESA_TOKEN=\n", f"MESA_TOKEN={valores['MESA_TOKEN']}\n", 1).replace(
-        "MESA_APROBADOR_CLAVE=\n", f"MESA_APROBADOR_CLAVE={valores['MESA_APROBADOR_CLAVE']}\n"
-    )
+    esperado = PLANTILLA
+    for nombre in NOMBRES:
+        esperado = esperado.replace(f"{nombre}=\n", f"{nombre}={valores[nombre]}\n", 1)
     assert nuevo == esperado
 
 
 @pytest.mark.parametrize("rotar", [False, True])
 def test_nunca_muestra_un_valor(archivo, capsys, rotar):
-    ruta = archivo("MESA_TOKEN=valor-anterior-sintetico\nMESA_APROBADOR_CLAVE=\n")
+    ruta = archivo("MESA_TOKEN=valor-anterior-sintetico\nARIADNA_CLAVE_TI=\n")
     main(["--archivo", str(ruta), *(["--rotar"] if rotar else [])])
     salida = capsys.readouterr()
     texto = salida.out + salida.err
@@ -71,14 +75,20 @@ def test_nunca_muestra_un_valor(archivo, capsys, rotar):
 
 
 def test_sin_rotar_no_toca_lo_que_ya_tiene_valor(archivo):
-    ruta = archivo("MESA_TOKEN=valor-anterior-sintetico\nMESA_APROBADOR_CLAVE='otra-anterior-sintetica'\n")
+    ruta = archivo(
+        "MESA_TOKEN=valor-anterior-sintetico\nARIADNA_CLAVE_USUARIO=otra-anterior-sintetica\n"
+        "ARIADNA_CLAVE_TI='una-mas-anterior-sintetica'\nARIADNA_CLAVE_SUPERVISOR=ultima-anterior-sintetica\n"
+    )
     antes = ruta.read_bytes()
     assert main(["--archivo", str(ruta)]) == 0
     assert ruta.read_bytes() == antes
 
 
-def test_rotar_reemplaza_los_dos(archivo):
-    ruta = archivo("MESA_TOKEN=valor-anterior-sintetico\nMESA_APROBADOR_CLAVE=otra-anterior-sintetica\n")
+def test_rotar_reemplaza_todos(archivo):
+    ruta = archivo(
+        "MESA_TOKEN=valor-anterior-sintetico\nARIADNA_CLAVE_USUARIO=otra-anterior-sintetica\n"
+        "ARIADNA_CLAVE_TI=una-mas-anterior-sintetica\nARIADNA_CLAVE_SUPERVISOR=ultima-anterior-sintetica\n"
+    )
     main(["--archivo", str(ruta), "--rotar"])
     texto = ruta.read_text(encoding="utf-8")
     assert "anterior" not in texto
@@ -93,14 +103,14 @@ def test_rotar_reemplaza_los_dos(archivo):
     ],
 )
 def test_las_formas_de_estar_vacio_conservan_el_comentario(archivo, vacio, comentario):
-    ruta = archivo(f"export MESA_TOKEN={vacio}\nMESA_APROBADOR_CLAVE = {vacio}\n")
+    ruta = archivo(f"export MESA_TOKEN={vacio}\nARIADNA_CLAVE_USUARIO = {vacio}\n")
     main(["--archivo", str(ruta)])
     lineas = ruta.read_text(encoding="utf-8").splitlines()
     fin = re.escape(comentario)
     assert re.fullmatch(rf"export MESA_TOKEN=[A-Za-z0-9_-]{{32,}}{fin}", lineas[0])
     # Esa linea ademas tenia un espacio despues del `=`: si hay comentario, se queda como separacion.
     separacion = " ?" if comentario else ""
-    assert re.fullmatch(rf"MESA_APROBADOR_CLAVE=[A-Za-z0-9_-]{{32,}}{separacion}{fin}", lineas[1])
+    assert re.fullmatch(rf"ARIADNA_CLAVE_USUARIO=[A-Za-z0-9_-]{{32,}}{separacion}{fin}", lineas[1])
 
 
 @pytest.mark.parametrize(
@@ -152,7 +162,7 @@ def test_respeta_los_saltos_de_windows_y_la_marca_de_orden(archivo):
     main(["--archivo", str(ruta)])
     crudo = ruta.read_bytes()
     assert crudo.startswith(b"\xef\xbb\xbfMESA_TOKEN=")
-    assert crudo.count(b"\r\n") == 3 and crudo.count(b"\n") == 3  # ninguno suelto
+    assert crudo.count(b"\r\n") == 5 and crudo.count(b"\n") == 5  # ninguno suelto: 2 lineas y 3 agregadas
 
 
 @pytest.mark.parametrize(

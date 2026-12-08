@@ -1,8 +1,8 @@
 # Contrato del frontend con el backend (`Api`)
 
-**Fuente de verdad:** `sdd/cambios/006-api-http/spec.md` (rutas, JSON, códigos de error, autenticación). **Si este documento y la spec difieren, manda la spec.** Aquí solo queda cómo la usa el frontend.
+**Fuente de verdad:** `sdd/cambios/006-api-http/spec.md` (rutas, JSON, códigos de error) y `sdd/cambios/007-sesiones-y-roles/spec.md` (cuentas, sesión por cookie, roles, lista de mis solicitudes). **Si este documento y la spec difieren, manda la spec.** Aquí solo queda cómo la usa el frontend.
 
-**Estado (2026-12-07):** el cliente real (`src/api/http-api.ts`) está **implementado** y **probado con respuestas simuladas** (`page.route` y `fetch` falso). **No se ha probado contra el servidor real.** Las reglas de aprobación, vencimiento y folio (BR-6, BR-7, BR-11, FR-25, D-03) son del backend y de `requisitos/SRS-logica-negocio.md`.
+**Estado (2026-12-07):** el cliente real (`src/api/http-api.ts`) está **implementado** y **probado con respuestas simuladas** (`page.route` y `fetch` falso), incluidas las rutas de sesión y `GET /api/hilos`. **No se ha probado contra el servidor real ni en un navegador contra la cookie `Secure` de Cloud Run.** Las reglas de aprobación, vencimiento y folio (BR-6, BR-7, BR-11, FR-25, D-03) son del backend y de `requisitos/SRS-logica-negocio.md`.
 
 **Qué cliente se usa:**
 
@@ -26,10 +26,28 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 | `enviarMensaje` | `POST /api/hilos/{id}/mensajes` | Cualquiera → se conserva el texto y se avisa |
 | `detener`, `adjuntar` | No existen | Controles desactivados (`capacidades`) |
 
-- `fetch` con `credentials: "same-origin"`. HTTP Basic lo pide el navegador; no hay pantalla de inicio de sesión.
+- `fetch` con `credentials: "same-origin"`. **La sesión es una cookie** (`HttpOnly`, `SameSite=Strict`) que pone el servidor; el frontend nunca la lee ni guarda nada de la sesión en `localStorage` o `sessionStorage`. HTTP Basic **ya no existe** (spec 007 §6): la pantalla «Inicia sesión» (`/acceso`) lo reemplaza.
 - **Sin tiempo límite de cliente** (spec §8).
 - El id del hilo es un UUID: `/chat`, `/chat/nuevo` o un id que no sea UUID abren un hilo nuevo. Cada mensaje lleva `id_mensaje`; reintentar el mismo texto repite el id (solo en memoria: se pierde al recargar).
 - Con `datos.avisado = false`, el aviso fijo no dice «ya avisé» (D-17, P-8).
+
+## Sesión y roles (spec 007)
+
+| Operación `Api` | Ruta | Resultado | Errores |
+| --- | --- | --- | --- |
+| `iniciarSesion(correo, clave)` | `POST /api/sesion` | `Sesion { nombre, correo, rol, expiraEn }` | `ErrorDeAcceso` `credenciales_invalidas` (401) o `demasiados_intentos` (429); la pantalla muestra siempre el mismo texto para credenciales malas |
+| `sesionActual()` | `GET /api/sesion` | `Sesion` o `null` (401) | Otro → `ErrorDeApi` |
+| `renovarSesion()` | `POST /api/sesion/renovar` | `Sesion` con nuevo `expiraEn` | Es el «Seguir conectado» del aviso de expiración |
+| `cerrarSesion()` | `DELETE /api/sesion` | — (204) | — |
+| `listarMisSolicitudes()` | `GET /api/hilos` | `SolicitudPropia[]` (`id`, `estado`, `referencia?`, `folio?`, `resumen \| null`, `actualizadoEn`) | Cualquiera → estado de error con «Reintentar» |
+
+- **El rol sale de la sesión del servidor.** El frontend solo lo usa para decidir qué pantalla pintar (`src/rutas.ts`): `usuario`, `ti` y `supervisor`. Esa tabla es comodidad, **no seguridad**: lo que protege los datos es la API (`401 sin_sesion`, `403 sin_acceso`).
+- **Sin sesión** en una ruta privada: se recuerda el destino en memoria y se va a `/acceso`. Tras iniciar sesión se vuelve al destino o, si no había, a `/inicio`. Con sesión, `/` y `/acceso` llevan a `/inicio`.
+- **Rol equivocado** (p. ej. un Usuario en `/mesa/solicitudes`): tarjeta «Sin acceso» dentro del armazón. Una ruta desconocida muestra la pantalla 404.
+- **Vencimiento:** el cliente calcula el aviso 2 minutos antes de `expiraEn` y el cierre en `expiraEn` (`core/vigilancia.ts`; los temporizadores se parten en tramos porque `setTimeout` desborda a 2^31-1 ms). Al vencer se muestra «Tu sesión expiró» en `/acceso`.
+- **Una respuesta 401 o 403 a mitad de una operación** avisa a la aplicación (`alSinSesion`, `alSinAcceso`) y se lanza `ErrorDeAcceso`; no se reintenta. Como no se guarda texto del usuario en ningún almacenamiento, **un mensaje del chat escrito y no enviado se pierde si la sesión vence** (supuesto S4; ver `odd/tasks/frontend-prototipo-completo.md`).
+- **Lista «Mis tickets»:** agrupa los 17 estados en cuatro situaciones (conversación, en revisión, registrada, no registrada) solo para mostrarlos; no es un ciclo de vida de Remedy y el frontend no calcula nada de negocio. `GET /api/hilos` trae las 50 más recientes; «Detalle del ticket» solo encuentra un ticket dentro de ese conjunto (si no está, es 404).
+- **Mock (solo desarrollo y pruebas):** `?rol=usuario|ti|supervisor|ninguno` (por omisión `ti`) fija la sesión simulada; `?vida=<segundos>` fija cuánto dura. Con `?api=real` se usa el cliente real.
 
 ## Operaciones de la interfaz `Api`
 
@@ -55,6 +73,10 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 - **Datos personales (BR-9, P-2):** el frontend **no** envía ni espera datos personales sin enmascarar. Las marcas llegan como `[NOMBRE]`, `[TEL]`, `[EXT]`, `[CORREO]`, `[EMPLEADO]`, `[RFC]`, `[CURP]`, `[NSS]`, `[CLABE]`, `[TARJETA]`, `[CLAVE]`; el cliente las convierte en chips y nunca intenta recuperar el valor. No se guarda texto del usuario en `localStorage` ni `sessionStorage` (hay una prueba).
 - **El texto del usuario es un dato (BR-10):** siempre se escapa al pintarlo; nunca se interpreta como HTML ni como instrucción.
 - **Adjuntos:** desactivados en el cliente real: la API no los recibe y una imagen puede traer datos personales (Q-13). El cliente simulado los conserva para las pantallas del canvas (PNG o JPG, hasta 5 MB).
+
+## Pantallas con datos de ejemplo («Fuera de V1»)
+
+TI · Seguimiento, Supervisor · Seguimiento del agente y Mi equipo **no tienen API** (spec 007, «Fuera de alcance»). Se pintan con datos sintéticos de `src/ejemplos/fuera-de-v1.ts` (folios `EJEMPLO-000123`…) y llevan el rótulo «Fuera de V1 · Datos de ejemplo». No leen ni escriben nada. Cerrar un ticket y el correo C6 **no están implementados** (tocan acciones irreversibles: serían SDD).
 
 ## Lo que este contrato no define
 

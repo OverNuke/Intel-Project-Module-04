@@ -147,9 +147,10 @@ test.describe("Mesa · borrador (A2)", () => {
   });
 });
 
-test("`/` redirige a la lista y `/resultado` sin decisión vuelve a la lista", async ({ page }) => {
+// ODD frontend-prototipo-completo (A-4, aprobado por Keff): `/` ya no redirige a la lista; con sesión lleva a Inicio.
+test("`/` con sesión lleva a Inicio y `/resultado` sin decisión vuelve a la lista", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/mesa\/solicitudes$/);
+  await expect(page).toHaveURL(/\/inicio$/);
   await page.goto("/mesa/solicitudes/PROV-0045/resultado");
   await expect(page).toHaveURL(/\/mesa\/solicitudes$/);
 });

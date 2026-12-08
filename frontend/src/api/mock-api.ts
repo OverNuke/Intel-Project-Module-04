@@ -7,22 +7,37 @@ import type { Borrador, Hilo, Resultado, Solicitud } from "../domain/index.ts";
 import { hiloVacio, horaDeLaCiudad, TEXTO } from "../domain/index.ts";
 import type { Reloj } from "../core/reloj.ts";
 import { relojReal } from "../core/reloj.ts";
-import type { Api, ArchivoAdjunto, OpcionesDeEnvio } from "./api.ts";
-import { ErrorDeApi } from "./api.ts";
+import type { Api, ArchivoAdjunto, OpcionesDeEnvio, Rol, Sesion, SolicitudPropia } from "./api.ts";
+import { ErrorDeAcceso, ErrorDeApi } from "./api.ts";
+import { CLAVE_DE_EJEMPLO, CUENTAS_DE_EJEMPLO } from "../fixtures/cuentas.ts";
 import { SOLICITUDES_DE_EJEMPLO, detalleDePROV0039, detalleParcial } from "../fixtures/solicitudes.ts";
 import {
-  ariadna, hilosDeEjemplo, OPCIONES_DE_SEGUIMIENTO, usuario, REFERENCIA_DE_EJEMPLO,
+  ariadna, hilosDeEjemplo, misSolicitudesDeEjemplo, OPCIONES_DE_SEGUIMIENTO, usuario, REFERENCIA_DE_EJEMPLO,
 } from "../fixtures/hilos.ts";
 import { DATOS_POR_OMISION, fragmentosDeTexto, type EstadoDeHilo } from "../domain/index.ts";
 
-export type Escenario = "normal" | "vacia" | "error" | "lento" | "tarde" | "ya-decidida";
-export const ESCENARIOS: readonly Escenario[] = ["normal", "vacia", "error", "lento", "tarde", "ya-decidida"];
+// `sin-sesion` y `sin-acceso`: la API responde 401 / 403 en las pantallas de datos. `bloqueada`: el inicio de
+// sesión responde 429 (demasiados intentos, 14 min 0 s de espera).
+export type Escenario = "normal" | "vacia" | "error" | "lento" | "tarde" | "ya-decidida" | "sin-sesion" | "sin-acceso" | "bloqueada";
+export const ESCENARIOS: readonly Escenario[] = ["normal", "vacia", "error", "lento", "tarde", "ya-decidida", "sin-sesion", "sin-acceso", "bloqueada"];
+
+/** Quién tiene sesión al abrir la página (`?rol=`). Por omisión TI: así la mesa abre como antes. */
+export type RolInicial = Rol | "ninguno";
+export const ROLES_INICIALES: readonly RolInicial[] = ["usuario", "ti", "supervisor", "ninguno"];
+const VIDA_DE_SESION_MS = 30 * 60_000;
 
 export interface OpcionesApiSimulada {
   reloj?: Reloj;
   escenario?: Escenario;
   /** Espera simulada por llamada, en ms. Con `lento` se multiplica. */
   latenciaMs?: number;
+  /** Quién tiene sesión al empezar. Por omisión, TI. */
+  rol?: RolInicial;
+  /** Cuánto dura la sesión desde el inicio o la última renovación (por omisión 30 min, como el backend). */
+  vidaDeSesionMs?: number;
+  /** Mismos avisos que el cliente real: el 401 y el 403 de las pantallas de datos. */
+  alSinSesion?: () => void;
+  alSinAcceso?: () => void;
 }
 
 const FOLIO_INICIAL = 123;
@@ -68,6 +83,31 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
   let siguienteFolio = FOLIO_INICIAL;
   let siguienteReferencia = 50;
   const hilos = hilosDeEjemplo();
+  const vida = opciones.vidaDeSesionMs ?? VIDA_DE_SESION_MS;
+  const sesionDe = (rol: Rol): Sesion => {
+    const { nombre, correo } = CUENTAS_DE_EJEMPLO[rol];
+    return { nombre, correo, rol, expiraEn: new Date(reloj.ahora() + vida).toISOString() };
+  };
+  const rolInicial = opciones.rol ?? "ti";
+  let sesion: Sesion | null = rolInicial === "ninguno" ? null : sesionDe(rolInicial);
+
+  /** Como el backend: una sesión que ya pasó de `expiraEn` deja de existir. */
+  const vigente = (): Sesion | null => {
+    if (sesion && reloj.ahora() >= Date.parse(sesion.expiraEn)) sesion = null;
+    return sesion;
+  };
+
+  /** Las pantallas de datos de un escenario de acceso fallan como lo haría la API. */
+  const revisarAcceso = (): void => {
+    if (vigente() === null || escenario === "sin-sesion") {
+      opciones.alSinSesion?.();
+      throw new ErrorDeAcceso("La API respondió 401", "sin_sesion");
+    }
+    if (escenario === "sin-acceso") {
+      opciones.alSinAcceso?.();
+      throw new ErrorDeAcceso("La API respondió 403", "sin_acceso");
+    }
+  };
 
   const yaDecidida = (id: string): Resultado => {
     const decision = decisiones.get(id) ?? "aprobada";
@@ -139,6 +179,7 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
     capacidades: { detener: true, adjuntar: true, hiloConUuid: false },
     async listarPorAprobar() {
       await pausa();
+      revisarAcceso();
       if (escenario === "error") throw new ErrorDeApi("No se pudo cargar la lista");
       if (escenario === "vacia") return [];
       return solicitudes.map((s) => ({ ...s }));
@@ -171,6 +212,37 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
       const nuevo = procesar(actual, texto, opcionesEnvio.adjuntos ?? []);
       hilos.set(id, nuevo);
       return structuredClone(nuevo);
+    },
+    async iniciarSesion(correo, clave) {
+      await pausa();
+      if (escenario === "bloqueada") throw new ErrorDeAcceso("Demasiados intentos", "demasiados_intentos", 840);
+      const cuenta = Object.values(CUENTAS_DE_EJEMPLO).find((c) => c.correo === correo.trim().toLowerCase());
+      if (!cuenta || clave !== CLAVE_DE_EJEMPLO) throw new ErrorDeAcceso("Correo o clave incorrectos", "credenciales_invalidas");
+      sesion = sesionDe(cuenta.rol);
+      return { ...sesion };
+    },
+    async sesionActual() {
+      await pausa();
+      const actual = vigente();
+      return actual ? { ...actual } : null;
+    },
+    async renovarSesion() {
+      await pausa();
+      const actual = vigente();
+      if (actual === null) throw new ErrorDeAcceso("La API respondió 401", "sin_sesion");
+      sesion = sesionDe(actual.rol);
+      return { ...sesion };
+    },
+    async cerrarSesion() {
+      await pausa();
+      sesion = null;
+    },
+    async listarMisSolicitudes(): Promise<SolicitudPropia[]> {
+      await pausa();
+      revisarAcceso();
+      if (escenario === "error") throw new ErrorDeApi("No se pudo cargar la lista");
+      if (escenario === "vacia") return [];
+      return misSolicitudesDeEjemplo(reloj.ahora());
     },
     async detener(id) {
       const actual = hilos.get(id) ?? hiloVacio(id, { ...DATOS_POR_OMISION });

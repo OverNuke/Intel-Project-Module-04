@@ -1,12 +1,13 @@
-"""Genera MESA_TOKEN y MESA_APROBADOR_CLAVE con `secrets` y los escribe en el .env, sin mostrarlos.
+"""Genera MESA_TOKEN y las claves de las cuentas de ejemplo (ARIADNA_CLAVE_*) y las escribe en el .env, sin mostrarlas.
 
     cd backend
     uv run python -m scripts.generar_secretos           # llena solo los que esten vacios o falten
-    uv run python -m scripts.generar_secretos --rotar   # reemplaza los dos
+    uv run python -m scripts.generar_secretos --rotar   # reemplaza todos
 
 Se genera UNA vez y se guarda: el servidor `mesa` y Ariadna son dos procesos que deben leer el MISMO token, por
-eso no se genera al arrancar. Despues de rotar hay que reiniciar los dos. La clave de la mesa web se consulta
-abriendo el .env.
+eso no se genera al arrancar. Despues de rotar hay que reiniciar los dos. Las claves de Ana (usuario), Luis (TI) y
+Sara (supervisor) se consultan abriendo el .env: son las claves INICIALES de las cuentas de ejemplo. La base solo
+guarda su hash; al reiniciar con otra clave, la API actualiza el hash y cierra las sesiones de esa cuenta (spec 007).
 
 De este script solo salen nombres de variables, nunca valores. Ante cualquier duda no escribe nada.
 """
@@ -22,7 +23,7 @@ from pathlib import Path
 
 ARCHIVO = Path(__file__).resolve().parents[1] / ".env"
 # Nombre -> bytes al azar. `token_urlsafe` solo usa letras, numeros, - y _: no necesita comillas en el .env.
-SECRETOS = {"MESA_TOKEN": 32, "MESA_APROBADOR_CLAVE": 32}
+SECRETOS = {"MESA_TOKEN": 32, "ARIADNA_CLAVE_USUARIO": 32, "ARIADNA_CLAVE_TI": 32, "ARIADNA_CLAVE_SUPERVISOR": 32}
 _MARCA_DE_ORDEN = b"\xef\xbb\xbf"  # la que a veces agrega el Bloc de notas
 # Despues del `=`: nada, comillas vacias (o solo con espacios) o solo un comentario.
 _VACIO = re.compile(r"""\s*(?:"\s*"|'\s*')?(?:\s+#.*)?\s*""")
@@ -110,7 +111,7 @@ def generar(ruta: Path, *, rotar: bool) -> dict[str, str]:
 def main(argv: Sequence[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(
         prog="python -m scripts.generar_secretos",
-        description="Genera MESA_TOKEN y MESA_APROBADOR_CLAVE en el .env sin mostrarlos.",
+        description="Genera MESA_TOKEN y ARIADNA_CLAVE_* en el .env sin mostrarlos.",
     )
     analizador.add_argument("--archivo", type=Path, default=ARCHIVO, help="por omisión, backend/.env")
     analizador.add_argument("--rotar", action="store_true", help="reemplazar los valores que ya existan")
