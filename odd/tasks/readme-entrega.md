@@ -18,7 +18,7 @@ Ninguno nuevo. El README cita BR-3, BR-5, BR-9, BR-10, BR-11, BR-12, FR-25 y los
 Ruta: directa (sin delegación): un solo documento y su evidencia.
 - [x] T1 · Reescribir `README.md` (S1, S3) · `8839e50`, `2bcde56`
 - [x] T2 · Probar cada comando desde un clon limpio y guardar la salida (S2, S4) · sobre `2bcde56`
-- [ ] T3 · Commit y merge a `main` sin tocar los cambios sin confirmar (S5, S6)
+- [ ] T3 · Commit y merge a `main` sin tocar los cambios sin confirmar (S5, S6) · commits hechos; **el merge espera** que Keff pase los nombres de `backend/.env.example` (S1)
 
 ## Cómo se comprueba
 Se clona la rama en una carpeta vacía y se ejecutan las órdenes del README. La salida va a `diseno/evidencia/readme-limpio.txt`.

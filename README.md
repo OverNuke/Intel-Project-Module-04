@@ -51,7 +51,7 @@ Entra a <http://localhost:8080/>. La clave de cada cuenta está en `backend/.env
 | Python | 3.13 (`>=3.13,<3.14`) | Backend |
 | `uv` | probado con 0.11.17 | Entorno y órdenes del backend |
 | Node y npm | Node `^20.19.0` o `>=22.12.0`; probado con 24 | Frontend |
-| Google Chrome instalado | cualquiera reciente | Solo las pruebas del frontend |
+| Google Chrome instalado | probado con 158 | Solo las pruebas del frontend |
 | Llave de Gemini | — | Consola y API con agentes reales |
 
 Probado en Windows 11. Las órdenes para Linux y macOS no se han probado.
