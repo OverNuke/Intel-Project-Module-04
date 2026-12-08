@@ -170,7 +170,7 @@ Escucha en `127.0.0.1:8000`; el cliente usa `MESA_TRANSPORT=http` y `MESA_URL=ht
 
 `npm test` levanta `npm run dev` por su cuenta y reutiliza lo que ya esté en el puerto 5173: cierra otros servidores antes de correrlo.
 
-La corrida de estas órdenes desde un clon limpio está en `diseno/evidencia/readme-limpio.txt`.
+**Estado medido el 2026-12-07 desde un clon limpio** (`diseno/evidencia/readme-limpio.txt`): backend, 1805 pruebas pasan y 2 `en_linea` quedan excluidas; frontend, 480 pasan y **26 fallan**, todas comparaciones visuales de `e2e/flujos/visual.spec.ts` contra los tableros de diseño.
 
 ## Límites conocidos
 
@@ -179,6 +179,7 @@ La corrida de estas órdenes desde un clon limpio está en `diseno/evidencia/rea
 | **El correo es simulado** | No se envía nada: los avisos se guardan en la base (`/correos` en la consola). No se decidió Gmail ni SMTP |
 | **MCP en línea no demostrado** | `mesa` se probó por stdio y en `127.0.0.1`. No hay evidencia de un servidor publicado por HTTPS (`diseno/evidencia/verificacion-en-vivo.md`, fila 5) |
 | Sin despliegue demostrado | La web y la API solo se han ejecutado en local |
+| Comparación visual en rojo | 26 casos de `visual.spec.ts` superan el 2 % de diferencia. Causa sin diagnosticar |
 | Modo simulado | No ejercita Gemini, `mesa` ni festivos: no dice nada sobre la calidad de las respuestas |
 | Filtro de privacidad | Por patrones. Pueden pasar datos de salud, nombres fuera de la lista, domicilio, fecha de nacimiento o algunas cuentas (SRS H-6) |
 | Emergencias | Las exclusiones no entienden la negación: «Hay fuego, no es simulacro» no activa la emergencia (SRS H-12) |
