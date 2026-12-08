@@ -32,6 +32,13 @@ _FICHA = (
     "decidida_en, aprobador_rol FROM aprobaciones WHERE empresa_id = ?"
 )
 
+# Lo que la web puede ver de un ticket. Se nombran las columnas para que `contacto_solicitante` (BR-9) y
+# `cerrado_por_cuenta_id` no salgan nunca de la base por una consulta de lectura.
+_TICKET = (
+    "SELECT folio, id_hilo, resumen, descripcion, categoria, prioridad, fecha_limite_sla, registrado_en, "
+    "cerrado_en, solucion FROM tickets WHERE empresa_id = ?"
+)
+
 
 def _serializado[F: Callable[..., Any]](metodo: F) -> F:
     @wraps(metodo)
@@ -137,6 +144,37 @@ class MesaDB:
             (empresa_id, mesa, anio),
         ).fetchone()
         return fila[0] if fila else 0
+
+    # --- Lectura y cierre de tickets (spec 008). El grafo no los usa: por eso no estan en el puerto `Registro`.
+
+    @_serializado
+    def listar_tickets(self, empresa_id: str, limite: int) -> list[dict[str, Any]]:
+        """Los mas recientes primero."""
+        cursor = self.conexion.execute(
+            f"{_TICKET} ORDER BY registrado_en DESC, rowid DESC LIMIT ?", (empresa_id, limite)
+        )
+        return _filas(cursor)
+
+    @_serializado
+    def leer_ticket(self, empresa_id: str, folio: str) -> dict[str, Any] | None:
+        filas = _filas(self.conexion.execute(f"{_TICKET} AND folio = ?", (empresa_id, folio)))
+        return filas[0] if filas else None
+
+    @_serializado
+    def cerrar_ticket(
+        self, empresa_id: str, folio: str, *, cerrado_en: str, cuenta_id: str, solucion: str
+    ) -> bool:
+        """Cierra un ticket abierto. Es irreversible: un solo UPDATE condicionado a que nadie lo haya cerrado.
+
+        True si cambio una fila. False si no existe, es de otra empresa o ya estaba cerrado; en ese caso no se
+        sobrescribe nada.
+        """
+        cursor = self.conexion.execute(
+            "UPDATE tickets SET estado = 'cerrado', cerrado_en = ?, cerrado_por_cuenta_id = ?, solucion = ? "
+            "WHERE empresa_id = ? AND folio = ? AND cerrado_en IS NULL",
+            (cerrado_en, cuenta_id, solucion, empresa_id, folio),
+        )
+        return cursor.rowcount == 1
 
     # --- Contacto del solicitante (FR-19): fuera del estado
 
