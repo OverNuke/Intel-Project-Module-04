@@ -1,0 +1,69 @@
+# Frontend, spec 008 · cerrar ticket (2026-12-08)
+# npm run typecheck: sin errores. npm run build: correcto.
+# Suite completa en el puerto 5199 con una configuración temporal: el 5173 lo ocupaba un proceso ajeno y
+# reuseExistingServer habría probado su código.
+# Incluye el arreglo del foco del campo de mensaje, reportado al probar en local (compositor-foco.spec.ts).
+
+## Línea base (8e09a72, antes del cambio): 480 pasan, 26 fallan (todos en visual.spec.ts)
+## Con el cambio:
+  26 failed
+  551 passed (2.2m)
+
+## Fallos (los mismos de la línea base; mismos porcentajes de diferencia en los 30 casos visuales):
+  1) e2e\flujos\visual.spec.ts:78:3 › Main ↔ /mesa/solicitudes
+  2) e2e\flujos\visual.spec.ts:78:3 › A1-Error ↔ /mesa/solicitudes?escenario=error
+  3) e2e\flujos\visual.spec.ts:78:3 › A2-Detalle ↔ /mesa/solicitudes/PROV-0039
+  4) e2e\flujos\visual.spec.ts:78:3 › A2-Rechazar ↔ /mesa/solicitudes/PROV-0039
+  5) e2e\flujos\visual.spec.ts:78:3 › A1-Medio ↔ /mesa/solicitudes
+  6) e2e\flujos\visual.spec.ts:78:3 › B-ProcesandoOscuro ↔ /chat/procesando?modo=oscuro
+  7) e2e\flujos\visual.spec.ts:78:3 › A1-Compacto ↔ /mesa/solicitudes
+  8) e2e\flujos\visual.spec.ts:78:3 › B-Procesando ↔ /chat/procesando
+  9) e2e\flujos\visual.spec.ts:78:3 › B-Sin24h ↔ /chat/sin-respuesta-24h
+  10) e2e\flujos\visual.spec.ts:78:3 › B-Seguimiento ↔ /chat/seguimiento
+  11) e2e\flujos\visual.spec.ts:78:3 › B-EnRevision ↔ /chat/en-revision
+  12) e2e\flujos\visual.spec.ts:78:3 › B-Rechazada ↔ /chat/rechazada
+  13) e2e\flujos\visual.spec.ts:78:3 › B-Confidencial ↔ /chat/confidencial
+  14) e2e\flujos\visual.spec.ts:78:3 › B-Persona ↔ /chat/pidio-persona
+  15) e2e\flujos\visual.spec.ts:78:3 › B-Aprobada ↔ /chat/aprobada
+  16) e2e\flujos\visual.spec.ts:78:3 › B-Emergencia ↔ /chat/emergencia
+  17) e2e\flujos\visual.spec.ts:78:3 › B-Escalamiento ↔ /chat/escalamiento
+  18) e2e\flujos\visual.spec.ts:78:3 › B-Critica ↔ /chat/prioridad-critica
+  19) e2e\flujos\visual.spec.ts:78:3 › B-Agotadas ↔ /chat/preguntas-agotadas
+  20) e2e\flujos\visual.spec.ts:78:3 › B-FallaModelo ↔ /chat/falla-modelo
+  21) e2e\flujos\visual.spec.ts:78:3 › B-AreaDistinta ↔ /chat/area-distinta
+  22) e2e\flujos\visual.spec.ts:78:3 › B-HiloCerrado ↔ /chat/hilo-cerrado
+  23) e2e\flujos\visual.spec.ts:78:3 › B-Bloqueado ↔ /chat/bloqueado
+  24) e2e\flujos\visual.spec.ts:78:3 › B-FueraAlcance ↔ /chat/fuera-de-alcance
+  25) e2e\flujos\visual.spec.ts:78:3 › B-AprobadaCompacto ↔ /chat/aprobada
+  26) e2e\flujos\visual.spec.ts:78:3 › B-EmergenciaCompacto ↔ /chat/emergencia
+
+DIFF A1-Cargando 1.82%
+DIFF A1-Compacto 15.53%
+DIFF A1-Error 3.58%
+DIFF A1-Medio 7.71%
+DIFF A1-Vacia 1.88%
+DIFF A2-Compacto 1.92%
+DIFF A2-Detalle 3.37%
+DIFF A2-Rechazar 3.06%
+DIFF A2-Usuario 1.79%
+DIFF B-Agotadas 2.83%
+DIFF B-Aprobada 3.29%
+DIFF B-AprobadaCompacto 8.39%
+DIFF B-AreaDistinta 2.93%
+DIFF B-Bloqueado 3.19%
+DIFF B-Confidencial 3.03%
+DIFF B-Critica 2.92%
+DIFF B-Emergencia 4.03%
+DIFF B-EmergenciaCompacto 8.93%
+DIFF B-EnRevision 3.09%
+DIFF B-Escalamiento 4.49%
+DIFF B-FallaModelo 2.98%
+DIFF B-FueraAlcance 3.14%
+DIFF B-HiloCerrado 2.76%
+DIFF B-Persona 2.52%
+DIFF B-Procesando 3.61%
+DIFF B-ProcesandoOscuro 7.80%
+DIFF B-Rechazada 3.21%
+DIFF B-Seguimiento 2.94%
+DIFF B-Sin24h 3.15%
+DIFF Main 4.47%

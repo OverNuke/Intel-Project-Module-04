@@ -243,6 +243,7 @@ En U3 los contactos apuntan al mismo buzón sintético con el tipo en el asunto 
 | FR-33 | El sistema solo deberá permitir el modo autónomo si se cumplen todas estas condiciones: campos obligatorios completos, categoría del catálogo, categoría del modelo coincidente con la regla de palabras clave del catálogo, prioridad no mayor al umbral de la política y nunca crítica, categoría y área no sensibles, área asignada sin ambigüedad (BR-17), sin bandera del Guardian, sin emergencia y sin petición de persona. | Should | Señales deterministas, no la "confianza" del modelo, que en un estudio de 2026 salió mal calibrada (anexo D.4, S3). Si falla una condición, pasa a aprobación o transferencia. Se construye en la Capa 2 (V2). |
 | FR-36 `[CHANGED]` | Cuando la solicitud caiga fuera de las categorías habituales (sin coincidencia en el catálogo o categoría "Otro") o el área siga ambigua tras la pregunta de FR-42, el sistema deberá mostrar al solicitante un resumen de lo que entendió y esperar su confirmación antes de transferir; si corrige, deberá volver a validar. En los demás casos no se pide confirmación. **Una prioridad crítica ya no pide confirmación: se transfiere de inmediato (D-05).** | Should | 🔴 Cambio propuesto: en el v0.7 los críticos también se confirmaban (Q15, Q17). Capa 2. **⚠ Cambio 🔴 sin confirmar (Q33)** |
 | FR-38 | El sistema deberá guardar en cada ticket el modo de registro (autónomo, aprobado, transferido) y la política aplicada. | Must | Base de NFR-11 y NFR-24. |
+| FR-53 | Solo una cuenta con rol TI deberá poder cerrar un ticket registrado, escribiendo la solución y confirmando. El cierre es definitivo y guarda cuándo ocurrió y la referencia interna de la cuenta, nunca su correo. | — (sin prioridad asignada) | Aprobado por Keff el 2026-12-07 (`sdd/cambios/008-cerrar-ticket/spec.md`). La solución se guarda enmascarada (BR-9, con los límites de H-6) y el solicitante la ve. No reabre, no llama a ningún modelo y no envía correo. FR-49 a FR-52 siguen solo como propuestas en las specs 006 y 007; no están en este documento. |
 
 ### 5.6 Transferencia y emergencias
 
@@ -352,7 +353,7 @@ La columna «Mínimo» copia el texto de este SRS. NFR-32 no está en este SRS y
 
 - **Resumen** (≤ 100 caracteres): `[Categoría] Qué ocurre — dónde`.
 - **Descripción**, 5 líneas rotuladas: `Qué ocurre:` · `Dónde:` · `Desde cuándo:` · `Impacto:` · `Ya intentó:`. Sin dato: `No indicado`.
-- **Ticket:** folio, empresa_id, mesa, tipo, resumen, descripcion, categoria, subcategoria, impacto, urgencia, prioridad, sla_horas, fecha_limite_sla, nota_sla, estado (`Nuevo`), canal, id_hilo, id_mensaje, contacto_solicitante, modo_registro, politica_aplicada, aprobador, aprobado_en, recibido_en, registrado_en, reasignaciones.
+- **Ticket:** folio, empresa_id, mesa, tipo, resumen, descripcion, categoria, subcategoria, impacto, urgencia, prioridad, sla_horas, fecha_limite_sla, nota_sla, estado (`Nuevo` o `Cerrado`; en la base, `registrado` o `cerrado`, ver H-13), canal, id_hilo, id_mensaje, contacto_solicitante, modo_registro, politica_aplicada, aprobador, aprobado_en, recibido_en, registrado_en, reasignaciones. Al cerrar (FR-53) se añaden cerrado_en, cerrado_por_cuenta_id y solucion.
 - **Paquete de transferencia:** empresa_id, id_hilo, recibido_en, area_asignada, area_alternativa, motivo, escalamiento, resumen, campos_extraidos, preguntas_y_respuestas, transcripcion_enmascarada, contacto_solicitante.
 
 ## 8. Decisiones
@@ -428,6 +429,7 @@ Q15 y Q17 (confirmar con el solicitante en casos críticos) quedan reemplazadas 
 | H-6 | Límites del filtro de privacidad por patrones (BR-9, BR-19): pasan datos de salud, nombres fuera de la lista o en minúsculas, domicilio, fecha de nacimiento y una cuenta de 12 dígitos. Las paráfrasis de inyección cubiertas son una lista finita. BR-9 solo se puede afirmar para los patrones probados. | D-82 y D-77 (U3) |
 | H-11 | El Tema 4.3 pide que todo envío de correo pase por una persona; Ariadna avisa sin aprobación en emergencia, escalamiento y transferencia (D-03). Es una excepción que hay que justificar en el reporte. | Tema 4.3 contra D-03 |
 | H-12 | Las exclusiones no entienden la negación: "Hay fuego, no es simulacro" no activa la emergencia (BR-13). Pasa en U3 y en la versión en Python. | Comprobado en la etapa 1; abierto |
+| H-13 | §7.4 dice que un ticket nace con estado `Nuevo`, pero el código guarda `registrado`. La web lo muestra como «Nuevo». La SDD 008 no lo resuelve. | Comprobado al diseñar la SDD 008; abierto |
 
 ### Resueltos el 2026-11-30
 
