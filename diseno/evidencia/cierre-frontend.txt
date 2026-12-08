@@ -7,35 +7,35 @@
 ## Línea base (8e09a72, antes del cambio): 480 pasan, 26 fallan (todos en visual.spec.ts)
 ## Con el cambio:
   26 failed
-  551 passed (2.2m)
+  551 passed (2.1m)
 
 ## Fallos (los mismos de la línea base; mismos porcentajes de diferencia en los 30 casos visuales):
   1) e2e\flujos\visual.spec.ts:78:3 › Main ↔ /mesa/solicitudes
-  2) e2e\flujos\visual.spec.ts:78:3 › A1-Error ↔ /mesa/solicitudes?escenario=error
-  3) e2e\flujos\visual.spec.ts:78:3 › A2-Detalle ↔ /mesa/solicitudes/PROV-0039
+  2) e2e\flujos\visual.spec.ts:78:3 › A2-Detalle ↔ /mesa/solicitudes/PROV-0039
+  3) e2e\flujos\visual.spec.ts:78:3 › A1-Error ↔ /mesa/solicitudes?escenario=error
   4) e2e\flujos\visual.spec.ts:78:3 › A2-Rechazar ↔ /mesa/solicitudes/PROV-0039
-  5) e2e\flujos\visual.spec.ts:78:3 › A1-Medio ↔ /mesa/solicitudes
-  6) e2e\flujos\visual.spec.ts:78:3 › B-ProcesandoOscuro ↔ /chat/procesando?modo=oscuro
-  7) e2e\flujos\visual.spec.ts:78:3 › A1-Compacto ↔ /mesa/solicitudes
-  8) e2e\flujos\visual.spec.ts:78:3 › B-Procesando ↔ /chat/procesando
-  9) e2e\flujos\visual.spec.ts:78:3 › B-Sin24h ↔ /chat/sin-respuesta-24h
-  10) e2e\flujos\visual.spec.ts:78:3 › B-Seguimiento ↔ /chat/seguimiento
+  5) e2e\flujos\visual.spec.ts:78:3 › B-ProcesandoOscuro ↔ /chat/procesando?modo=oscuro
+  6) e2e\flujos\visual.spec.ts:78:3 › A1-Compacto ↔ /mesa/solicitudes
+  7) e2e\flujos\visual.spec.ts:78:3 › A1-Medio ↔ /mesa/solicitudes
+  8) e2e\flujos\visual.spec.ts:78:3 › B-Aprobada ↔ /chat/aprobada
+  9) e2e\flujos\visual.spec.ts:78:3 › B-Emergencia ↔ /chat/emergencia
+  10) e2e\flujos\visual.spec.ts:78:3 › B-Rechazada ↔ /chat/rechazada
   11) e2e\flujos\visual.spec.ts:78:3 › B-EnRevision ↔ /chat/en-revision
-  12) e2e\flujos\visual.spec.ts:78:3 › B-Rechazada ↔ /chat/rechazada
-  13) e2e\flujos\visual.spec.ts:78:3 › B-Confidencial ↔ /chat/confidencial
-  14) e2e\flujos\visual.spec.ts:78:3 › B-Persona ↔ /chat/pidio-persona
-  15) e2e\flujos\visual.spec.ts:78:3 › B-Aprobada ↔ /chat/aprobada
-  16) e2e\flujos\visual.spec.ts:78:3 › B-Emergencia ↔ /chat/emergencia
+  12) e2e\flujos\visual.spec.ts:78:3 › B-Persona ↔ /chat/pidio-persona
+  13) e2e\flujos\visual.spec.ts:78:3 › B-Procesando ↔ /chat/procesando
+  14) e2e\flujos\visual.spec.ts:78:3 › B-Confidencial ↔ /chat/confidencial
+  15) e2e\flujos\visual.spec.ts:78:3 › B-Seguimiento ↔ /chat/seguimiento
+  16) e2e\flujos\visual.spec.ts:78:3 › B-Sin24h ↔ /chat/sin-respuesta-24h
   17) e2e\flujos\visual.spec.ts:78:3 › B-Escalamiento ↔ /chat/escalamiento
-  18) e2e\flujos\visual.spec.ts:78:3 › B-Critica ↔ /chat/prioridad-critica
-  19) e2e\flujos\visual.spec.ts:78:3 › B-Agotadas ↔ /chat/preguntas-agotadas
+  18) e2e\flujos\visual.spec.ts:78:3 › B-Agotadas ↔ /chat/preguntas-agotadas
+  19) e2e\flujos\visual.spec.ts:78:3 › B-Critica ↔ /chat/prioridad-critica
   20) e2e\flujos\visual.spec.ts:78:3 › B-FallaModelo ↔ /chat/falla-modelo
   21) e2e\flujos\visual.spec.ts:78:3 › B-AreaDistinta ↔ /chat/area-distinta
-  22) e2e\flujos\visual.spec.ts:78:3 › B-HiloCerrado ↔ /chat/hilo-cerrado
-  23) e2e\flujos\visual.spec.ts:78:3 › B-Bloqueado ↔ /chat/bloqueado
-  24) e2e\flujos\visual.spec.ts:78:3 › B-FueraAlcance ↔ /chat/fuera-de-alcance
-  25) e2e\flujos\visual.spec.ts:78:3 › B-AprobadaCompacto ↔ /chat/aprobada
-  26) e2e\flujos\visual.spec.ts:78:3 › B-EmergenciaCompacto ↔ /chat/emergencia
+  22) e2e\flujos\visual.spec.ts:78:3 › B-FueraAlcance ↔ /chat/fuera-de-alcance
+  23) e2e\flujos\visual.spec.ts:78:3 › B-EmergenciaCompacto ↔ /chat/emergencia
+  24) e2e\flujos\visual.spec.ts:78:3 › B-Bloqueado ↔ /chat/bloqueado
+  25) e2e\flujos\visual.spec.ts:78:3 › B-HiloCerrado ↔ /chat/hilo-cerrado
+  26) e2e\flujos\visual.spec.ts:78:3 › B-AprobadaCompacto ↔ /chat/aprobada
 
 DIFF A1-Cargando 1.82%
 DIFF A1-Compacto 15.53%

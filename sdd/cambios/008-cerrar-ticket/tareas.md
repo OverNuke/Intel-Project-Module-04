@@ -74,3 +74,7 @@ En `http-api.spec.ts`, `mock-api.spec.ts`, `api-real.spec.ts`, `axe.spec.ts` y `
 
 ## No incluido
 La spec 009 (adjuntos), Cloud Run y el envío de correo.
+
+## Ajuste posterior (2026-12-08)
+- [x] Lista de TI con los abiertos primero, con prueba en rojo en la base y en la API (`diseno/evidencia/cierre-pruebas-en-rojo.txt`).
+- [x] Prueba del cierre con una solución que el Guardian marca como bloqueada (comprobada con una mutación).

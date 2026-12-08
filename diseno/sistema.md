@@ -162,6 +162,7 @@ Spec, plan y tareas: `sdd/cambios/008-cerrar-ticket/`. Evidencia: `diseno/eviden
 
 - El cierre ocurre **fuera** del grafo: `aplicacion/tickets.py` y `mesa.db`. `grafo/`, `dominio/`, `agentes/` y el estado no cambian.
 - Rutas bajo `/api/mesa/tickets` (solo `ti`, con la puerta de la 007).
+- La lista trae hasta 50 tickets, los abiertos primero; con más de 50 abiertos, los más antiguos no salen.
 - Un solo `UPDATE` condicionado a `cerrado_en IS NULL`: dos cierres a la vez dejan uno; el otro recibe `409 ya_cerrado`.
 - La solución pasa por el Guardian y solo se guarda enmascarada (límites de H-6). No hay modelo ni correo.
 - Irreversible: no hay ruta para reabrir.

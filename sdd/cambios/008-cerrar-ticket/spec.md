@@ -47,7 +47,7 @@ FR-30 no cambia: la tabla `medicion` no registra el cierre.
 
 | Ruta | Respuesta |
 | --- | --- |
-| `GET /api/mesa/tickets` | Los 50 tickets más recientes de la empresa: folio, resumen, categoría, prioridad, estado, fecha de registro |
+| `GET /api/mesa/tickets` | Hasta 50 tickets de la empresa, **los abiertos primero** y en cada grupo los más recientes (cambio del 2026-12-08): folio, resumen, categoría, prioridad, estado, fecha de registro |
 | `GET /api/mesa/tickets/{folio}` | Lo anterior más descripción, fecha límite y, si está cerrado, `cerradoEn` y `solucion` |
 | `POST /api/mesa/tickets/{folio}/cerrar` | Cuerpo `{"solucion": "..."}`, sin campos extra. `200` con el detalle ya cerrado |
 
@@ -108,3 +108,9 @@ Reabrir; Tomar, En curso, Pendiente y Resuelto; Reasignar; notas internas; «Cie
 - **O-4 · Quién cerró.** Guardar el id interno de la cuenta (como O-3 de la 007), nunca correo ni nombre.
 - **O-5 · ¿TI puede cerrar un ticket que levantó con su propia cuenta?** Sí en esta versión; separar funciones pediría una regla que el SRS no tiene.
 - **O-6 · Texto que ve el usuario.** Pastilla «Ticket cerrado», con la explicación «TI atendió tu solicitud y cerró el ticket.»
+
+## Cambio posterior a la implementación (aprobado por Keff, 2026-12-08)
+La revisión del backend halló que, al listar solo los 50 más recientes, un ticket abierto antiguo desaparecía de la lista de TI cuando había 50 más nuevos, aunque estuvieran cerrados.
+
+- La lista muestra primero los abiertos; en cada grupo, los más recientes. El tope sigue en 50.
+- **Límite que queda:** con más de 50 tickets abiertos, los abiertos más antiguos no salen. La paginación sigue fuera de alcance.

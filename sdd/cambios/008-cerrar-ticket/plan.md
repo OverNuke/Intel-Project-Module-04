@@ -18,7 +18,7 @@ El grafo, su estado, los agentes y el correo no se tocan. El cierre es una escri
 
 | Método | Qué hace |
 | --- | --- |
-| `listar_tickets(empresa_id, limite)` | Los más recientes primero |
+| `listar_tickets(empresa_id, limite)` | Los abiertos primero; en cada grupo, los más recientes |
 | `leer_ticket(empresa_id, folio)` | Uno, o `None` |
 | `cerrar_ticket(empresa_id, folio, *, cerrado_en, cuenta_id, solucion) -> bool` | Un solo `UPDATE … SET estado='cerrado', … WHERE empresa_id=? AND folio=? AND cerrado_en IS NULL`; `True` si cambió una fila |
 
