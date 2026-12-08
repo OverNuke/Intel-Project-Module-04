@@ -133,3 +133,39 @@ test.describe("Api simulada: hilos del chat", () => {
     expect(h.estado).toBe("seguimiento");
   });
 });
+
+test.describe("Api simulada: tickets de TI (spec 008)", () => {
+  const NUEVO = "ALFA-TI-2026-000118";
+
+  test("lista tickets sintéticos y cerrar uno lo deja cerrado una sola vez", async () => {
+    const a = api();
+    const lista = await a.listarTickets();
+    expect(lista.map((t) => [t.folio, t.estado])).toEqual([[NUEVO, "nuevo"], ["ALFA-TI-2026-000117", "nuevo"], ["ALFA-TI-2026-000115", "cerrado"]]);
+    const r = await a.cerrarTicket(NUEVO, "Se reinició el servicio.");
+    expect(r.tipo).toBe("cerrado");
+    expect((await a.leerTicket(NUEVO))?.solucion).toEqual(["Se reinició el servicio."]);
+    expect((await a.listarTickets())[0]?.estado).toBe("cerrado");
+    expect(await a.cerrarTicket(NUEVO, "Otra cosa")).toEqual({ tipo: "ya_cerrado" });
+  });
+
+  test("una solución sin tres letras es inválida y un folio inexistente es null", async () => {
+    const a = api();
+    expect(await a.cerrarTicket(NUEVO, " ok ")).toEqual({ tipo: "solucion_invalida" });
+    expect((await a.leerTicket(NUEVO))?.estado).toBe("nuevo");
+    expect(await a.leerTicket("ALFA-TI-2026-999999")).toBeNull();
+  });
+
+  test("escenarios: vacia, error y ya-decidida", async () => {
+    expect(await api("vacia").listarTickets()).toEqual([]);
+    await expect(api("error").listarTickets()).rejects.toThrow();
+    expect(await api("ya-decidida").cerrarTicket(NUEVO, "Se reinició el servicio.")).toEqual({ tipo: "ya_cerrado" });
+  });
+
+  test("escenario «ticket-cerrado»: la solicitud aprobada trae cierre y solución; en el normal no", async () => {
+    const deLaAprobada = async (a: ReturnType<typeof api>) => (await a.listarMisSolicitudes()).find((s) => s.id === "aprobada");
+    expect((await deLaAprobada(api()))?.cerradoEn).toBeUndefined();
+    const cerrada = await deLaAprobada(api("ticket-cerrado"));
+    expect(cerrada?.cerradoEn).toBeTruthy();
+    expect(cerrada?.solucion?.length).toBeGreaterThan(0);
+  });
+});

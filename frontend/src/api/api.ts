@@ -1,6 +1,6 @@
 // Contrato del frontend con el backend (ver docs/api-contract.md). Lo implementan `http-api.ts` (el cliente real,
 // el único en producción) y `mock-api.ts` (doble de prueba, solo en desarrollo).
-import type { Borrador, EstadoDeHilo, Hilo, Resultado, Solicitud } from "../domain/index.ts";
+import type { Borrador, EstadoDeHilo, Fragmento, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 
 export type Rol = "usuario" | "ti" | "supervisor";
 
@@ -23,6 +23,9 @@ export interface SolicitudPropia {
   /** Resumen del borrador, ya enmascarado; `null` si todavía no hay borrador. */
   resumen: string | null;
   actualizadoEn: string;
+  /** Solo si TI ya cerró el ticket (spec 008). */
+  cerradoEn?: string;
+  solucion?: Fragmento[];
 }
 
 export interface ArchivoAdjunto {
@@ -70,6 +73,12 @@ export interface Api {
   cerrarSesion(): Promise<void>;
   /** Las solicitudes de la cuenta, la más reciente primero. */
   listarMisSolicitudes(): Promise<SolicitudPropia[]>;
+  /** Tickets registrados, el más reciente primero (solo TI, spec 008). */
+  listarTickets(): Promise<TicketResumen[]>;
+  /** `null` si el folio no existe. */
+  leerTicket(folio: string): Promise<TicketDetalle | null>;
+  /** Definitivo: un segundo cierre devuelve `ya_cerrado` y no cambia nada. */
+  cerrarTicket(folio: string, solucion: string): Promise<ResultadoDeCierre>;
 }
 
 export class ErrorDeApi extends Error {

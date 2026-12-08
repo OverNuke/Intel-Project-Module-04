@@ -57,12 +57,12 @@ export function hilosDeEjemplo(): Map<string, Hilo> {
 const HORA_MS = 3_600_000;
 
 /** `GET /api/hilos` del simulado: la más reciente primero. Los ids son los de `hilosDeEjemplo`, para que el detalle abra. */
-export function misSolicitudesDeEjemplo(ahoraMs: number): SolicitudPropia[] {
+export function misSolicitudesDeEjemplo(ahoraMs: number, ticketCerrado = false): SolicitudPropia[] {
   const hace = (horas: number) => new Date(ahoraMs - horas * HORA_MS).toISOString();
   return [
     { id: "seguimiento", estado: "seguimiento", resumen: null, actualizadoEn: hace(0.2) },
     { id: "en-revision", estado: "en_revision", referencia: REFERENCIA_DE_EJEMPLO, resumen: "Sin acceso a la carpeta compartida de Finanzas", actualizadoEn: hace(2) },
-    { id: "aprobada", estado: "aprobada", referencia: REFERENCIA_DE_EJEMPLO, folio: FOLIO_DE_EJEMPLO, resumen: "No puedo conectarme a la VPN desde casa", actualizadoEn: hace(30) },
+    { id: "aprobada", estado: "aprobada", referencia: REFERENCIA_DE_EJEMPLO, folio: FOLIO_DE_EJEMPLO, resumen: "No puedo conectarme a la VPN desde casa", actualizadoEn: hace(30), ...(ticketCerrado ? { cerradoEn: hace(1), solucion: ["Se renovó tu perfil de VPN y se probó la conexión."] } : {}) },
     { id: "rechazada", estado: "rechazada", referencia: "PROV-0041", resumen: "Pedir una laptop nueva", actualizadoEn: hace(96) },
   ];
 }

@@ -4,7 +4,7 @@
 //
 // Sin tiempo límite a propósito: un mensaje puede tardar minutos si el modelo falla (spec §8: no cortar antes de
 // 10 minutos). Tampoco se pasa `signal` a `fetch`: cortar la petición no cancela el trabajo del servidor.
-import type { Borrador, Hilo, Resultado, Solicitud } from "../domain/index.ts";
+import type { Borrador, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 import { nuevoUuid } from "../core/uuid.ts";
 import type { Api, Sesion, SolicitudPropia } from "./api.ts";
 import { ErrorDeAcceso, ErrorDeApi } from "./api.ts";
@@ -52,6 +52,7 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
 
   const deSolicitud = (id: string) => `mesa/solicitudes/${encodeURIComponent(id)}`;
   const deHilo = (id: string) => `hilos/${encodeURIComponent(id)}`;
+  const deTicket = (folio: string) => `mesa/tickets/${encodeURIComponent(folio)}`;
 
   async function decidir(id: string, accion: "aprobar" | "rechazar"): Promise<Resultado> {
     const resultado = await json<Resultado>(await pedir(`${deSolicitud(id)}/${accion}`, { method: "POST" }));
@@ -131,6 +132,24 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
     },
     async listarMisSolicitudes() {
       return json<SolicitudPropia[]>(await pedir("hilos"));
+    },
+    async listarTickets() {
+      return json<TicketResumen[]>(await pedir("mesa/tickets"));
+    },
+    async leerTicket(folio) {
+      const respuesta = await pedir(deTicket(folio));
+      return respuesta.status === 404 ? null : json<TicketDetalle>(respuesta);
+    },
+    async cerrarTicket(folio, solucion): Promise<ResultadoDeCierre> {
+      const respuesta = await pedir(`${deTicket(folio)}/cerrar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ solucion }),
+      });
+      // Los dos rechazos que la pantalla sabe contar; el resto es un error.
+      if (respuesta.status === 409) return { tipo: "ya_cerrado" };
+      if (respuesta.status === 422) return { tipo: "solucion_invalida" };
+      return { tipo: "cerrado", ticket: await json<TicketDetalle>(respuesta) };
     },
   };
 }

@@ -46,23 +46,6 @@ export const EQUIPOS: readonly EquipoDeEjemplo[] = [
   },
 ];
 
-export type EstadoRemedy = "Nuevo" | "Asignado" | "En curso" | "Pendiente" | "Resuelto";
-export const PASTILLA_DE_ESTADO: Readonly<Record<EstadoRemedy, { tono: "info" | "neutral" | "warning" | "success"; icono: string }>> = {
-  Nuevo: { tono: "info", icono: "inbox" },
-  Asignado: { tono: "neutral", icono: "user-check" },
-  "En curso": { tono: "info", icono: "wrench" },
-  Pendiente: { tono: "warning", icono: "circle-alert" },
-  Resuelto: { tono: "success", icono: "circle-check" },
-};
-
-export const TICKETS_DE_TI: ReadonlyArray<{ folio: string; resumen: string; estado: EstadoRemedy; grupo: string; actualizado: string }> = [
-  { folio: "EJEMPLO-000123", resumen: "No puedo conectarme a la VPN desde casa", estado: "En curso", grupo: "Soporte de redes", actualizado: "Hoy 11:15" },
-  { folio: "EJEMPLO-000122", resumen: "La impresora del piso 2 no imprime", estado: "Asignado", grupo: "Soporte de impresión", actualizado: "Hoy 09:40" },
-  { folio: "EJEMPLO-000121", resumen: "Sin acceso a la carpeta compartida de Finanzas", estado: "Pendiente", grupo: "Soporte de cuentas y accesos", actualizado: "Hoy 08:50" },
-  { folio: "EJEMPLO-000119", resumen: "Instalar un programa de diseño", estado: "Nuevo", grupo: "Soporte de software", actualizado: "Ayer 17:10" },
-  { folio: "EJEMPLO-000117", resumen: "El monitor parpadea", estado: "Resuelto", grupo: "Soporte a equipos de cómputo", actualizado: "Ayer 12:00" },
-];
-
 export const SEMANAS = ["S1", "S2", "S3", "S4", "S5", "S6 · actual"] as const;
 export const ADOPCION = [52, 58, 61, 64, 66, 68] as const;
 export const CON_CORRECCION = [22, 19, 17, 15, 13, 12] as const;

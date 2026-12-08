@@ -67,19 +67,14 @@ test.describe("Mi equipo", () => {
 });
 
 test.describe("TI · Seguimiento de tickets", () => {
-  test("TI ve el seguimiento de ejemplo y un acceso a «Por aprobar», que sí es real", async ({ page }) => {
+  // Spec 008: la lista y el cierre ya son reales (ver `tickets-ti.spec.ts`). Cerrar no envía correo.
+  test("no ofrece enviar correos ni registrar tickets desde aquí", async ({ page }) => {
     await page.goto("/ti?rol=ti");
-    await expect(titulo(page)).toHaveText("Hola, Luis");
-    await expect(page.getByText(ROTULO)).toHaveCount(1);
-    await expect(page.getByRole("table", { name: "Tickets de ejemplo" })).toBeVisible();
-    await expect(page.getByRole("columnheader")).toHaveText(["Folio", "Resumen", "Estado", "Grupo", "Actualizado"]);
-    await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(5);
-    await expect(page.getByRole("main").getByRole("link", { name: "Ir a Por aprobar" })).toHaveAttribute("href", "/mesa/solicitudes");
-  });
-
-  test("no ofrece cerrar tickets ni enviar correos: eso no es de esta versión", async ({ page }) => {
-    await page.goto("/ti?rol=ti");
-    await expect(page.getByRole("button", { name: /Cerrar ticket|Enviar correo|Registrar/ })).toHaveCount(0);
+    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Enviar correo|Registrar/ })).toHaveCount(0);
+    await page.getByRole("table").getByRole("link").first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Enviar correo|Registrar/ })).toHaveCount(0);
   });
 
   test("Usuario y Supervisor ven «Sin acceso» con el nombre de la sección", async ({ page }) => {

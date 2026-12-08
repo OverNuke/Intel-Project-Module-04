@@ -5,7 +5,7 @@
 import type { Seguro } from "../core/html.ts";
 import { html } from "../core/html.ts";
 import { icono } from "../core/icono.ts";
-import type { Borrador } from "../domain/index.ts";
+import type { Borrador, CampoDescripcion } from "../domain/index.ts";
 import { formatearFechaLimite } from "../domain/fechas.ts";
 import { campoLectura, grupoLectura } from "./campo.ts";
 import { filasDatos } from "./fila-datos.ts";
@@ -14,6 +14,13 @@ import { pastillaPrioridad } from "./pastilla.ts";
 
 const NO_INDICADO = "No indicado";
 const calculada = html`<span class="t-meta bloque">Calculada por reglas</span>`;
+
+/** Las cinco líneas de la descripción (SRS 7.4). Las comparten el borrador y el ticket. */
+export function lineasDeDescripcion(descripcion: readonly CampoDescripcion[]): Seguro {
+  return html`${descripcion.map(
+    (c) => html`<div class="kv"><span class="t-label">${c.etiqueta}</span><span>${c.valor ? fragmentos(c.valor) : NO_INDICADO}</span></div>`,
+  )}`;
+}
 
 export function cuerpoBorrador(b: Borrador, rotuloPrioridad: "Prioridad" | "Prioridad estimada"): Seguro {
   const datos = filasDatos(
@@ -31,9 +38,7 @@ export function cuerpoBorrador(b: Borrador, rotuloPrioridad: "Prioridad" | "Prio
     ],
     "datos",
   );
-  const descripcion = html`${b.descripcion.map(
-    (c) => html`<div class="kv"><span class="t-label">${c.etiqueta}</span><span>${c.valor ? fragmentos(c.valor) : NO_INDICADO}</span></div>`,
-  )}`;
+  const descripcion = lineasDeDescripcion(b.descripcion);
   const nota = html`<p class="note sin-margen">${icono("eye-off", "16")}Los datos personales aparecen como marcas: [NOMBRE], [TEL], [EXT]… El borrador nunca los lleva.</p>`;
   return html`${datos}${campoLectura({ id: "campo-resumen", etiqueta: "Resumen", valor: b.resumen, delAsistente: true })}${grupoLectura({
     id: "campo-descripcion", etiqueta: "Descripción", delAsistente: true, contenido: descripcion, nota,

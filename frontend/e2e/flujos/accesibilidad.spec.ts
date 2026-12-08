@@ -136,6 +136,10 @@ const PANTALLAS_NUEVAS = [
   ["/ti?rol=ti", "table"],
   ["/supervisor?rol=supervisor", "table"],
   ["/no-existe?rol=usuario", "h1"],
+  // Spec 008
+  ["/ti/ALFA-TI-2026-000118?rol=ti", "role=dialog"],
+  ["/tickets?rol=usuario&escenario=ticket-cerrado", "article"],
+  ["/tickets/aprobada?rol=usuario&escenario=ticket-cerrado", "h1"],
 ] as const;
 for (const ancho of [320, 390, 1024, 1440]) {
   for (const [ruta, listo] of PANTALLAS_NUEVAS) {
@@ -148,3 +152,13 @@ for (const ancho of [320, 390, 1024, 1440]) {
     });
   }
 }
+
+// Spec 008: a 320 px la ventana del ticket no desborda y «Confirmar cierre» queda a la vista.
+test("la confirmación de cierre cabe a 320 px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/ti/ALFA-TI-2026-000118?rol=ti");
+  await page.getByRole("textbox", { name: "Solución" }).fill("Se reinició el servicio. ".repeat(20));
+  await page.getByRole("button", { name: "Cerrar ticket", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Confirmar cierre" })).toBeInViewport();
+  expect(await page.getByRole("dialog").evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(0);
+});

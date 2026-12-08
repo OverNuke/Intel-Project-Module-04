@@ -349,3 +349,75 @@ test("el paquete de producción usa el cliente real y no trae el simulado ni sus
   const rotulado = todo.split("Fuera de V1 · Datos de ejemplo").join("");
   expect(rotulado, "«Datos de ejemplo» fuera del rótulo «Fuera de V1»").not.toContain("Datos de ejemplo");
 });
+
+// Spec 008: la pantalla de TI contra la forma de la API de cierre.
+test.describe("Cliente real · cerrar un ticket", () => {
+  const RESUMEN = { folio: FOLIO, resumen: "[Red y VPN] No conecta a la VPN", categoria: "Red y VPN", prioridad: "Media", estado: "nuevo", registradoEn: "2026-12-07T10:00:00-06:00" };
+  const ABIERTO = { ...RESUMEN, fechaLimite: "2026-12-09T10:00:00-06:00", descripcion: [{ etiqueta: "Qué ocurre", valor: ["no conecta"] }] };
+  const CERRADO = { ...ABIERTO, estado: "cerrado", cerradoEn: "2026-12-07T11:00:00-06:00", solucion: ["Escribí a ", { marca: "CORREO" }, " y se reinició."] };
+  const listar = "GET /api/mesa/tickets";
+  const leer = `GET /api/mesa/tickets/${FOLIO}`;
+  const cerrar = `POST /api/mesa/tickets/${FOLIO}/cerrar`;
+
+  async function pedirCierre(page: Page, solucion = "Se reinició el servicio.") {
+    await page.goto("/ti?api=real");
+    await page.getByRole("link", { name: FOLIO }).click();
+    await page.getByRole("textbox", { name: "Solución" }).fill(solucion);
+    await page.getByRole("button", { name: "Cerrar ticket", exact: true }).click();
+  }
+  const confirmar = (page: Page) => page.getByRole("button", { name: "Confirmar cierre" });
+  const envios = (p: Peticion[]) => p.filter((x) => x.metodo === "POST");
+
+  test("no envía nada hasta confirmar; el doble clic manda una sola petición con la solución", async ({ page }) => {
+    const p = await servidor(page, { [listar]: [{ cuerpo: [RESUMEN] }, { cuerpo: [{ ...RESUMEN, estado: "cerrado" }] }], [leer]: { cuerpo: ABIERTO }, [cerrar]: { cuerpo: CERRADO, demoraMs: 400 } });
+    await pedirCierre(page);
+    await expect(confirmar(page)).toBeVisible();
+    expect(envios(p)).toHaveLength(0);
+    await confirmar(page).dblclick();
+    await expect(page.getByRole("dialog").getByRole("status")).toContainText(`Ticket ${FOLIO} cerrado.`);
+    await expect(page.getByRole("dialog")).toContainText("se reinició");
+    expect(envios(p).map((x) => `${x.metodo} ${x.ruta}`)).toEqual([cerrar]);
+    expect(JSON.parse(envios(p)[0]?.cuerpo ?? "{}")).toEqual({ solucion: "Se reinició el servicio." });
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("row", { name: new RegExp(FOLIO) })).toContainText("Cerrado");
+  });
+
+  test("«Volver» y Esc no envían ninguna petición", async ({ page }) => {
+    const p = await servidor(page, { [listar]: { cuerpo: [RESUMEN] }, [leer]: { cuerpo: ABIERTO } });
+    await pedirCierre(page);
+    await page.getByRole("button", { name: "Volver" }).click();
+    await page.getByRole("button", { name: "Cerrar ticket", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(envios(p)).toHaveLength(0);
+  });
+
+  test("409: dice que ya estaba cerrado y muestra lo que guardó el servidor", async ({ page }) => {
+    await servidor(page, { [listar]: { cuerpo: [RESUMEN] }, [leer]: [{ cuerpo: ABIERTO }, { cuerpo: CERRADO }], [cerrar]: { estado: 409, cuerpo: { error: "ya_cerrado" } } });
+    await pedirCierre(page);
+    await confirmar(page).click();
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Este ticket ya estaba cerrado. No se cambió nada.");
+    await expect(page.getByRole("dialog")).toContainText("se reinició");
+  });
+
+  for (const [estado, texto] of [[422, "Escribe qué se hizo para resolver el ticket."], [500, "No pudimos cerrar el ticket."], ["red", "No pudimos cerrar el ticket."]] as const) {
+    test(`${estado} al cerrar: el ticket sigue abierto, se avisa y lo escrito se conserva`, async ({ page }) => {
+      await servidor(page, { [listar]: { cuerpo: [RESUMEN] }, [leer]: { cuerpo: ABIERTO }, [cerrar]: estado === "red" ? "red" : { estado, cuerpo: { error: "x" } } });
+      await pedirCierre(page);
+      await confirmar(page).click();
+      await expect(page.getByRole("dialog").getByRole("alert")).toContainText(texto);
+      await expect(page.getByRole("textbox", { name: "Solución" })).toHaveValue("Se reinició el servicio.");
+      await expect(page.getByRole("button", { name: "Cerrar ticket", exact: true })).toBeVisible();
+    });
+  }
+
+  for (const [estado, destino] of [[401, /\/acceso\?api=real$/], [403, /\/sin-acceso\?api=real$/]] as const) {
+    test(`${estado} al cerrar: se explica y no queda ventana`, async ({ page }) => {
+      await servidor(page, { [listar]: { cuerpo: [RESUMEN] }, [leer]: { cuerpo: ABIERTO }, [cerrar]: { estado, cuerpo: { error: "x" } } });
+      await pedirCierre(page);
+      await confirmar(page).click();
+      await expect(page).toHaveURL(destino);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    });
+  }
+});
