@@ -144,7 +144,8 @@ test.describe("Api simulada: tickets de TI (spec 008)", () => {
     const r = await a.cerrarTicket(NUEVO, "Se reinició el servicio.");
     expect(r.tipo).toBe("cerrado");
     expect((await a.leerTicket(NUEVO))?.solucion).toEqual(["Se reinició el servicio."]);
-    expect((await a.listarTickets())[0]?.estado).toBe("cerrado");
+    // El cerrado baja: primero los abiertos y, en cada grupo, el más reciente (spec 008, como el servidor).
+    expect((await a.listarTickets()).map((t) => [t.folio, t.estado])).toEqual([["ALFA-TI-2026-000117", "nuevo"], [NUEVO, "cerrado"], ["ALFA-TI-2026-000115", "cerrado"]]);
     expect(await a.cerrarTicket(NUEVO, "Otra cosa")).toEqual({ tipo: "ya_cerrado" });
   });
 

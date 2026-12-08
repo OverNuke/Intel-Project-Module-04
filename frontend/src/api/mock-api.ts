@@ -254,7 +254,10 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
       revisarAcceso();
       if (escenario === "error") throw new ErrorDeApi("No se pudo cargar la lista");
       if (escenario === "vacia") return [];
-      return tickets.map(resumenDe);
+      // El mismo orden que el servidor: primero los abiertos y, en cada grupo, el más reciente.
+      return [...tickets]
+        .sort((a, b) => Number(a.estado === "cerrado") - Number(b.estado === "cerrado") || Date.parse(b.registradoEn) - Date.parse(a.registradoEn))
+        .map(resumenDe);
     },
     async leerTicket(folio) {
       await pausa();
