@@ -16,8 +16,8 @@ Ninguno nuevo. El README cita BR-3, BR-5, BR-9, BR-10, BR-11, BR-12, FR-25 y los
 
 ## Pasos
 Ruta: directa (sin delegación): un solo documento y su evidencia.
-- [ ] T1 · Reescribir `README.md` (S1, S3)
-- [ ] T2 · Probar cada comando desde un clon limpio y guardar la salida (S2, S4)
+- [x] T1 · Reescribir `README.md` (S1, S3) · `8839e50`, `2bcde56`
+- [x] T2 · Probar cada comando desde un clon limpio y guardar la salida (S2, S4) · sobre `2bcde56`
 - [ ] T3 · Commit y merge a `main` sin tocar los cambios sin confirmar (S5, S6)
 
 ## Cómo se comprueba
@@ -28,7 +28,13 @@ Se clona la rama en una carpeta vacía y se ejecutan las órdenes del README. La
 - `consola.py` no lee `ARIADNA_AGENTES`: la consola exige Gemini. Con agentes simulados solo corre la API.
 
 ## Evidencia (prueba, traza o salida)
-Pendiente.
+`diseno/evidencia/readme-limpio.txt` (clon nuevo de `2bcde56`): 37 comprobaciones OK y 1 con falla.
+- `uv run pytest`: 1805 passed, 2 deselected.
+- `npm test`: 480 passed, **26 failed**, todas de `visual.spec.ts`. No se arregla aquí: este cambio es solo de documentos y la causa no está diagnosticada.
+- `generar_secretos` respondió «generado» para `MESA_TOKEN` y las tres `ARIADNA_CLAVE_*`: esas cuatro están en la plantilla, vacías. El resto de la lista de variables no se contrastó con el archivo.
+- No probado: Gemini, `pytest -m en_linea`, MCP en línea, correo real, Linux/macOS.
+
+Riesgo: none (solo documentos).
 
 ## Log
 - L1 (2026-12-07), pedido original: «ODD: readme-entrega. Trabaja en un worktree nuevo desde origin/main, sin tocar mis cambios sin confirmar. Reescribe README.md para el estado real del código: qué es Ariadna, requisitos, instalación paso a paso, variables de backend/.env.example (solo nombres), cómo arrancar la consola, la API y el frontend, y cómo correr las pruebas. Verifica cada comando contra el código y pruébalo desde un clon limpio, con agentes simulados. Declara los límites: correo simulado y MCP en línea no demostrado, salvo que lo compruebes. Guarda la salida en diseno/evidencia/readme-limpio.txt, sin secretos. Haz commit y luego haz mergo con la rama main.»
