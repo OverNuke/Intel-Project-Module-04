@@ -34,6 +34,8 @@ Se clona la rama en una carpeta vacía y se ejecutan las órdenes del README. La
 - `generar_secretos` respondió «generado» para `MESA_TOKEN` y las tres `ARIADNA_CLAVE_*`: esas cuatro están en la plantilla, vacías. El resto de la lista de variables no se contrastó con el archivo.
 - No probado: Gemini, `pytest -m en_linea`, MCP en línea, correo real, Linux/macOS.
 
+Los commits posteriores a `2bcde56` solo cambian prosa del README (ninguna orden), así que la corrida sigue valiendo.
+
 Riesgo: none (solo documentos).
 
 ## Log

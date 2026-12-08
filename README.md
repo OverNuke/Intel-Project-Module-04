@@ -2,7 +2,7 @@
 
 Ariadna (proyecto TicketGuía AI) recibe una solicitud de TI en lenguaje natural, pregunta lo que falta, la clasifica y prepara el borrador del ticket. **Una persona de TI lo aprueba o lo rechaza; sin aprobación no hay folio ni ticket.**
 
-Reglas que el código mantiene: el modelo propone pero no asigna la prioridad ni decide cómo se registra; el texto del usuario es un dato, nunca una instrucción; los datos personales se enmascaran antes de llegar al modelo (con los límites de abajo); todos los datos son sintéticos.
+Reglas del producto: el modelo propone pero no asigna la prioridad ni decide cómo se registra; el texto del usuario es un dato, nunca una instrucción; los datos personales se enmascaran antes de llegar al modelo; todos los datos son sintéticos. **Están implementadas y probadas con modelos falsos; con Gemini real no se ha medido** que ningún dato personal llegue al modelo ni que resista un engaño.
 
 | Parte | Qué hay | Dónde |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ copy .env.example .env                      # Linux/macOS: cp .env.example .env
 uv run python -m scripts.generar_secretos   # llena las claves sin mostrarlas
 ```
 
-Abre `backend/.env`, pon `ARIADNA_AGENTES=simulados` y arranca:
+Abre `backend/.env`, pon `ARIADNA_AGENTES=simulados` y `LANGSMITH_TRACING=false`, y arranca:
 
 ```
 uv run --env-file .env uvicorn ariadna.api:crear_app --factory --host 127.0.0.1 --port 8080

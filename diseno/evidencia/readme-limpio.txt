@@ -351,4 +351,7 @@ envío real de correo, Linux/macOS y la interfaz usada a mano en el navegador.
 Hipótesis: el clon no trae `_runtime/` (motor del lienzo, ignorado por git) y por eso fallan las comparaciones.
 `npm test -- e2e/flujos/visual.spec.ts` con `_runtime/` copiado al clon: 26 failed, 4 passed. La hipótesis es falsa.
 Último registro en verde de estas comparaciones: diseno/evidencia/frontend-main-merge.txt, anterior al cambio 007
-(133ebaf). Que 007 sea la causa NO está comprobado.
+(133ebaf): sus 30 casos quedaron bajo el 2 %. Que 007 sea la causa NO está comprobado.
+Segunda comprobación, en el clon de 2bcde56: la carpeta del lienzo del checkout principal solo tiene además
+`_runtime/` y `ds/ticketguia/tokens.json`. Con ambos copiados al clon: 26 failed, 4 passed. Los 26 rojos no se deben
+a archivos que falten en el clon.
