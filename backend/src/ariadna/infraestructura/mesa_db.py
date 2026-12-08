@@ -149,9 +149,9 @@ class MesaDB:
 
     @_serializado
     def listar_tickets(self, empresa_id: str, limite: int) -> list[dict[str, Any]]:
-        """Los mas recientes primero."""
+        """Los abiertos primero; en cada grupo, los mas recientes. Asi el limite recorta antes los cerrados."""
         cursor = self.conexion.execute(
-            f"{_TICKET} ORDER BY registrado_en DESC, rowid DESC LIMIT ?", (empresa_id, limite)
+            f"{_TICKET} ORDER BY cerrado_en IS NOT NULL, registrado_en DESC, rowid DESC LIMIT ?", (empresa_id, limite)
         )
         return _filas(cursor)
 

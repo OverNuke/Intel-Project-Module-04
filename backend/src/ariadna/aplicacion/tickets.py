@@ -15,6 +15,7 @@ from ariadna.aplicacion.mesa import filas_de_descripcion
 from ariadna.aplicacion.vista_hilo import fragmentos
 from ariadna.dominio.guardian import Bandera, guardar
 
+# Tope de la lista de TI (spec 008). Los abiertos van primero, pero con mas de 50 abiertos los mas antiguos no salen.
 LISTA_MAXIMA = 50
 
 

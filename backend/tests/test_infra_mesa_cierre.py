@@ -136,3 +136,15 @@ def test_una_base_anterior_se_migra_sin_perder_tickets_y_se_puede_reabrir(tmp_pa
     db = MesaDB(ruta, reloj=reloj)
     assert db.cerrar_ticket("ALFA", "ALFA-TI-2026-000001", **CIERRE) is True  # un ticket viejo se puede cerrar
     db.cerrar()
+
+
+def test_los_abiertos_salen_antes_que_los_cerrados_y_el_limite_no_esconde_un_abierto_antiguo(db, reloj):
+    folios = []
+    for n in range(1, 5):
+        folios.append(db.registrar_ticket(ticket(n)).folio)
+        reloj.avanzar(timedelta(minutes=1))
+    antiguo, cerrado_1, abierto, cerrado_2 = folios
+    for folio in (cerrado_1, cerrado_2):
+        db.cerrar_ticket("ALFA", folio, **CIERRE)
+    assert [t["folio"] for t in db.listar_tickets("ALFA", 50)] == [abierto, antiguo, cerrado_2, cerrado_1]
+    assert [t["folio"] for t in db.listar_tickets("ALFA", 2)] == [abierto, antiguo]
