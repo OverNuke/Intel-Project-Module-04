@@ -131,6 +131,9 @@ html.sin-desplazamiento { overflow: hidden; }
 .compositor-bloque { display: grid; gap: var(--space-2); }
 .compositor { background: var(--color-surface); border: var(--border-hairline) solid var(--color-border-control); border-radius: var(--radius-xl); }
 .compositor:has(.compositor__texto:focus-visible) { outline: var(--border-focus) solid var(--color-accent); outline-offset: var(--border-focus); }
+/* El foco lo marca solo el contenedor. Con dos selectores para ganar aunque la regla global `:focus-visible` se
+   declare otra vez después (lo hacen las extensiones de modo oscuro). */
+.compositor__texto:focus-visible { outline: none; }
 .compositor__adjuntos { padding: var(--space-4) var(--space-5) 0; }
 .compositor__texto {
   display: block; width: 100%; box-sizing: border-box; min-height: calc(var(--size-control) * 1.5);
