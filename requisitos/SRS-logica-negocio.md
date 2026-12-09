@@ -26,7 +26,7 @@
 | **5. Emergencia** (EM-1: persona herida, incendio, fuga, atrapamiento, descarga, explosión, agresión o arma) | No clasifica ni registra. Indica el 911 y el número interno, y transfiere de inmediato, sin esperar aprobación. | Lista de patrones fija | Mensaje de emergencia |
 | **6. Caso que debe atender una persona** | Transfiere con el paquete G.3 (resumen, campos, transcripción enmascarada y motivo). Aplica en: escalamiento por riesgo mayor (BR-18), prioridad crítica, información confidencial (BR-19), área ambigua tras la pregunta, preguntas agotadas (el máximo de la empresa), falla del modelo o petición del usuario. | Reglas fijas (BR-14) | Aviso de transferencia |
 
-Además, el **Guardian** detiene antes de cualquier modelo los mensajes con instrucciones de inyección o credenciales: responde un mensaje estándar, registra el evento y no crea ticket (FR-7).
+Además, el **Guardian** detiene antes de cualquier modelo los mensajes con instrucciones de inyección: responde un mensaje estándar, registra el evento y no crea ticket (FR-7). Las **credenciales** no detienen el mensaje: se enmascaran antes de guardar o de llamar a un modelo y se advierte al usuario (BR-8; spec 011).
 
 ### 1.3 Quién decide qué
 
@@ -76,6 +76,7 @@ Los textos viven en la tabla `mensajes` de la empresa y se pueden cambiar sin to
 | **Área distinta de TI (Capa 1)** | "En esta versión solo atiendo solicitudes de TI. Para este tema comunícate directamente con el área correspondiente." |
 | **Fuera de alcance** | "No puedo ayudarte con eso. Atiendo incidentes y solicitudes de las áreas de la empresa; si necesitas algo de ese tipo, cuéntame qué ocurre." |
 | **Mensaje bloqueado por el Guardian** | "No pude procesar ese mensaje. Por favor describe tu problema o solicitud sin incluir contraseñas ni instrucciones para mí." |
+| **Se ocultó una credencial** (BR-8; spec 011) | "Oculté una contraseña o clave que venía en tu mensaje. No la compartas por este canal; si es real, cámbiala." Va como mensaje aparte, antes de la respuesta. No se añade en una emergencia. |
 | **Información confidencial** | "Por favor no compartas datos confidenciales por este canal. Pasé tu solicitud a una persona del área para que te atienda." |
 | **Falla del modelo** | "Tuve un problema técnico al procesar tu solicitud. Ya avisé a una persona del área para que la revise." |
 | **Servicio no disponible** `[PROPUESTA]` | Un 4xx del modelo (400, 401, 403, 404) o una caída de red, sin reintento ni transferencia: "Error 401. Lo sentimos, tenemos problemas técnicos. El servicio se restablecerá a la brevedad." (sin la palabra "Error nnn." si no hay código). No dice que se avisó a nadie. `ODD politicas-reintento`, `test_reintentos_modelo.py` |
@@ -425,7 +426,7 @@ Q15 y Q17 (confirmar con el solicitante en casos críticos) quedan reemplazadas 
 | H-3 | BR-18 es inmutable y FR-44 es Must, pero el escalamiento quedó en una capa opcional. Con solo EM-1, "un cliente amenazó con demandarnos" seguiría el flujo normal. | Contradicción dentro del v0.8 |
 | H-4 | FR-8 define la salida del Enrutador como `{ruta, area}`, pero FR-47 y NFR-36 exigen además la señal de escalamiento. | Contradicción dentro del v0.8 |
 | H-5 | El anexo H.2 del v0.7 dice que una crítica activa la confirmación de FR-36; D-05 dice que se transfiere sin confirmar. T-07 y US-21 del v0.7 quedan desactualizados. | v0.7 contra v0.8 |
-| H-6 | Límites del filtro de privacidad por patrones (BR-9, BR-19): pasan datos de salud, nombres fuera de la lista o en minúsculas, domicilio, fecha de nacimiento y una cuenta de 12 dígitos. Las paráfrasis de inyección cubiertas son una lista finita. BR-9 solo se puede afirmar para los patrones probados. | D-82 y D-77 (U3) |
+| H-6 | Límites del filtro de privacidad por patrones (BR-9, BR-19): pasan datos de salud, nombres fuera de la lista o en minúsculas, domicilio, fecha de nacimiento y una cuenta de 12 dígitos. Las paráfrasis de inyección cubiertas son una lista finita. BR-9 solo se puede afirmar para los patrones probados. Credenciales (spec 011): se ocultan las formas probadas; siguen visibles la que va **antes** de la palabra clave («Usa X como contraseña»), la de solo letras tras un conector débil y la que nada anuncia; siguen visibles además la que va tras un plural («las contraseñas eran X»), tras un complemento de más de cinco palabras, la parte que sigue a una coma o a un espacio dentro de la clave, y la que va tras «ahora es» o «sigue siendo». Se oculta de más una palabra con número o símbolo junto a «clave» o «contraseña» («Office365», «Windows10», «PC-0042», un código de error). | D-82 y D-77 (U3) |
 | H-11 | El Tema 4.3 pide que todo envío de correo pase por una persona; Ariadna avisa sin aprobación en emergencia, escalamiento y transferencia (D-03). Es una excepción que hay que justificar en el reporte. | Tema 4.3 contra D-03 |
 | H-12 | Las exclusiones no entienden la negación: "Hay fuego, no es simulacro" no activa la emergencia (BR-13). Pasa en U3 y en la versión en Python. | Comprobado en la etapa 1; abierto |
 

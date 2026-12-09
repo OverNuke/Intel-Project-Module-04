@@ -110,6 +110,8 @@ En U3 se observó para `gemini-3-flash-preview` un nivel gratuito de 5 solicitud
 ## Límites de privacidad que hay que declarar
 El Guardian enmascara por patrones. No cubre datos de salud, nombres fuera de su lista, domicilio, fecha de nacimiento ni cuentas de 12 dígitos (H-6). Por eso la V1 usa solo datos sintéticos.
 
+Credenciales (spec 011, `sdd/cambios/011-filtro-contrasenas/`): con conector claro («es», «:») se oculta lo que sigue; con conector débil («a», «era», nada) solo lo que parece una clave. Si se oculta algo, el usuario recibe una advertencia (BR-8). Evidencia: `diseno/evidencia/claves-*`.
+
 ## Integración opcional: Telegram
 No entra hasta que la consola y los 9 casos estén completos. Es un envío externo: va por SDD.
 - Adaptador de entrada del backend: usa el mismo caso de uso que la consola.

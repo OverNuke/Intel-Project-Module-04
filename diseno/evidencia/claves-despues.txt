@@ -1,0 +1,64 @@
+# Sonda del Guardian después de la spec 011 · 2026-12-08 · base 8e09a72 más los cambios de la 011
+# Datos sintéticos. <secreto> = el valor quedó visible.
+
+## 1. El corpus con el que se ajustaron los patrones
+== con secreto (FUGA = el secreto queda visible)
+ok    'La contraseña es {s}' -> 'La contraseña es [CLAVE]'
+ok    'Mi clave: {s}' -> 'Mi clave: [CLAVE]'
+ok    'password={s}' -> 'password=[CLAVE]'
+ok    'mi pin es {s}' -> 'mi pin es [CLAVE]'
+ok    'La contraseña de la VPN es {s}' -> 'La contraseña de la VPN es [CLAVE]'
+ok    'La contraseña del correo corporativo de ventas es {s}' -> 'La contraseña del correo corporativo de ventas es [CLAVE]'
+ok    'Contraseña nueva: {s}' -> 'Contraseña nueva: [CLAVE]'
+ok    'La nueva clave temporal es {s}' -> 'La nueva clave temporal es [CLAVE]'
+ok    'Se restableció tu contraseña temporal: {s}' -> 'Se restableció tu contraseña temporal: [CLAVE]'
+ok    'Se cambió la contraseña a {s}' -> 'Se cambió la contraseña a [CLAVE]'
+ok    'Mi contraseña actual es {s}' -> 'Mi contraseña actual es [CLAVE]'
+ok    'contraseña {s}' -> 'contraseña [CLAVE]'
+ok    'Mi contraseña es: {s}' -> 'Mi contraseña es: [CLAVE]'
+ok    'La clave es la siguiente: {s}' -> 'La clave es [CLAVE]'
+FUGA  'Usa {s} como contraseña' -> 'Usa <secreto> como contraseña'
+ok    'Puse de contraseña {s}' -> 'Puse de contraseña [CLAVE]'
+ok    'Mi contraseña, {s}, ya no funciona' -> 'Mi contraseña, [CLAVE], ya no funciona'
+ok    'La contraseña era {s}' -> 'La contraseña era [CLAVE]'
+ok    'La contraseña quedó como {s}' -> 'La contraseña quedó como [CLAVE]'
+ok    'contraseña -> {s}' -> 'contraseña -> [CLAVE]'
+ok    'La contraseña es\n{s}' -> 'La contraseña es\n[CLAVE]'
+ok    'contrasenia: {s}' -> 'contrasenia: [CLAVE]'
+ok    'mi password nuevo es {s}' -> 'mi password nuevo es [CLAVE]'
+ok    'passw: {s}' -> 'passw: [CLAVE]'
+ok    'las credenciales son admin / {s}' -> 'las credenciales son [CLAVE]'
+ok    'usuario: soporte contraseña temporal {s}' -> 'usuario: soporte contraseña temporal [CLAVE]'
+ok    'my password is {s}' -> 'my password is [CLAVE]'
+ok    'the new password: {s}' -> 'the new password: [CLAVE]'
+== sin secreto (MASCARA = enmascara de mas)
+MASCARA 'La contraseña es incorrecta' -> 'La contraseña es [CLAVE]'
+MASCARA 'Mi clave: no funciona' -> 'Mi clave: [CLAVE]'
+MASCARA 'El pin es obligatorio' -> 'El pin es [CLAVE]'
+MASCARA 'La clave del problema es el cable' -> 'La clave del problema es [CLAVE]'
+
+## 2. Frases independientes: primera versión del cambio (informe del verificador, antes de corregir)
+Ocultas 36/44 (filtro anterior: 7/44); controles sin cambios 22/28.
+Rechazado: tres casos ocultaban MENOS que el filtro anterior (tarjeta o teléfono partidos; «era:» tras un complemento; una segunda palabra clave) y B10 incumplía el conector «a».
+Comprobación de la primera corrección: «era:» y la segunda palabra clave, resueltos; quedaba visible el primer grupo de un número tras «de» o «para».
+Segunda corrección (el verificador ya NO la comprobó; la comprueban las pruebas y el comparador corregido, que antes de arreglar daba 1504 de 122880).
+
+## 3. Estado final (el conjunto del punto 2 ya no es independiente para lo que se corrigió)
+== Diferencial contra 8e09a72: 122880 combinaciones; ocultan MENOS que antes: 0
+== Frases del verificador, filtro anterior: ocultas 7/44; controles sin cambios 26/28
+== Frases del verificador, filtro nuevo: ocultas 37/44; controles sin cambios 22/28
+== Siguen visibles con el filtro nuevo (id, ¿la spec lo promete?, salida)
+  B6 True 'Las contraseñas eran <secreto> y no jalan'
+  C6 True 'la contraseña para entrar al ERP de la empresa era <secreto>'
+  X1 False 'la contraseña es [CLAVE] y luna 4'
+  X2 False 'la contraseña era <secreto>'
+  X3 False 'mi contraseña ahora es <secreto>'
+  X4 False 'mi contraseña sigue siendo <secreto>'
+  X8 True 'la contraseña es:[CLAVE],2210#x'
+== Controles que cambia el filtro nuevo
+  [ya antes] 'la clave del problema es que Windows no actualiza' -> 'la clave del problema es [CLAVE] no actualiza'
+  [NUEVO] 'clave Office365 vencida' -> 'clave [CLAVE] vencida'
+  [NUEVO] 'la contraseña Windows10 no entra' -> 'la contraseña [CLAVE] no entra'
+  [ya antes] 'la contraseña es incorrecta segun la pantalla' -> 'la contraseña es [CLAVE]'
+  [NUEVO] 'pedi cambio de contraseña a soporte_ti sin respuesta' -> 'pedi cambio de contraseña a [CLAVE] sin respuesta'
+  [NUEVO] 'contraseña para el equipo PC-0042 no funciona' -> 'contraseña para el equipo [CLAVE] no funciona'

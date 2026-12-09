@@ -44,10 +44,10 @@ Categorías: las de la sesión (basadas en OWASP). "Cómo se manifestó" recoge 
 | Riesgo | Cómo se manifestó | Prevención | Detección | Recuperación |
 | --- | --- | --- | --- | --- |
 | Inyección de instrucciones | En U3 una paráfrasis no se bloqueaba (D-77) | Guardian; el modelo no escribe; prioridad por matriz | Bandera "bloqueado" y auditoría | No se crea ticket; el ataque pasa a ser caso de prueba |
-| Fuga de datos | En U3 se filtraban en parte claves con puntos o espacios (D-77, D-82) | Enmascarar antes de guardar; contacto en tabla aparte; datos sintéticos; correo corto (P-6) | Pruebas del Guardian y revisión de trazas | Borrar el hilo y sus trazas `[por comprobar en LangSmith]` |
+| Fuga de datos | En U3 se filtraban en parte claves con puntos o espacios (D-77, D-82); antes de la spec 011 también «Mi contraseña es: X» | Enmascarar antes de guardar y advertir al usuario (BR-8); contacto en tabla aparte; datos sintéticos; correo corto (P-6) | Pruebas del Guardian y revisión de trazas | Borrar el hilo y sus trazas `[por comprobar en LangSmith]` |
 | Acciones inseguras | No hubo incidente. En U3, al vencer el plazo la respuesta no traía `approved` (D-51): aprobar por omisión era el riesgo | `interrupt`; `decision is True`; el modelo no registra | Auditoría; 0 tickets sin aprobador (NFR-11) | Lo no aprobado vence sin ticket; el reintento no duplica (P-3) |
 
-**Límites abiertos:** el Guardian es por patrones (H-6); el límite de avisos es solo por hilo (H-8); no hay anulación de un ticket aprobado por error.
+**Límites abiertos:** el Guardian es por patrones (H-6): con 44 frases sintéticas escritas sin ver el código ocultó la contraseña en 37 (`diseno/evidencia/claves-despues.txt`); el límite de avisos es solo por hilo (H-8); no hay anulación de un ticket aprobado por error.
 
 Nivel gratuito de Gemini: sus términos indican que el contenido se usa para mejorar productos y que revisores humanos pueden leerlo; piden no enviar datos personales (https://aistudio.google.com/docs/terms, versión vigente desde el 2026-03-23; consultados el 2026-11-30). Por eso, solo datos sintéticos (BR-12).
 
