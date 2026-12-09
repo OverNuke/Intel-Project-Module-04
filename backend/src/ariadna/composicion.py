@@ -8,13 +8,15 @@ LIMITES DECLARADOS (se escriben tambien en `informe`):
 - El correo es SIMULADO (`NotificadorSimulado`) salvo que ARIADNA_CORREO=real (spec 010): entonces lo dirigido al
   contacto de TI sale por SMTP a un buzon de demostracion y lo demas sigue simulado.
 - Sin MESA_URL o sin respuesta del servidor, `mesa` se usa por stdio local y la integracion MCP en linea NO queda
-  demostrada. Se dice, no se esconde.
+  demostrada. Se dice, no se esconde. La espera por el servidor es de 15 s; MESA_ESPERA la cambia (un `mesa` dormido
+  en Cloud Run tarda mas en arrancar).
 
 Nunca imprime ni guarda una llave o un token: los errores nombran la VARIABLE que falta, jamas su valor, y de una
 excepcion de red solo se cita la clase.
 """
 
 import asyncio
+import math
 import re
 import threading
 from collections.abc import Callable, Coroutine, Mapping
@@ -43,6 +45,7 @@ VARIABLES_DE_GEMINI = (
     "GOOGLE_API_KEY", "ARIADNA_MODELO_PRINCIPAL", "ARIADNA_MODELO_RESPALDO", "ARIADNA_MODELO_REDACTOR",
 )
 _LOCALES = {"127.0.0.1", "localhost", "::1"}
+ESPERA_DE_MESA = 15.0  # segundos para conectar, listar herramientas y cerrar; MESA_ESPERA la cambia
 MODOS_DE_CORREO = ("simulado", "real")
 _UNA_DIRECCION = re.compile(r"[^@\s,;<>]+@[^@\s,;<>]+")
 
@@ -153,10 +156,30 @@ def _verificar_herramientas(transporte: str, herramientas: list[str]) -> None:
         )
 
 
+def leer_espera_de_mesa(entorno: Mapping[str, str]) -> float:
+    """MESA_ESPERA (segundos): un `mesa` dormido en Cloud Run tarda en arrancar mas que la espera de siempre."""
+    texto = _valor(entorno, "MESA_ESPERA")
+    if not texto:
+        return ESPERA_DE_MESA
+    try:
+        segundos = float(texto)
+    except ValueError:
+        segundos = math.nan
+    if not math.isfinite(segundos) or segundos <= 0:
+        raise ConfiguracionDeEntorno("MESA_ESPERA debe ser un número de segundos mayor que cero")
+    return segundos
+
+
 def elegir_mesa(
-    entorno: Mapping[str, str], *, empresa_id: str, cliente: Callable[..., Any] = ClienteMesa, espera: float = 15.0
+    entorno: Mapping[str, str],
+    *,
+    empresa_id: str,
+    cliente: Callable[..., Any] = ClienteMesa,
+    espera: float | None = None,
 ) -> EleccionMesa:
     """HTTP si MESA_TRANSPORT=http, hay URL y token y el servidor responde; si no, stdio local con aviso."""
+    if espera is None:
+        espera = leer_espera_de_mesa(entorno)
     transporte = _valor(entorno, "MESA_TRANSPORT").lower() or "stdio"
     if transporte not in ("stdio", "http"):
         raise ConfiguracionDeEntorno("MESA_TRANSPORT debe ser stdio o http")
@@ -174,7 +197,11 @@ def elegir_mesa(
             try:
                 herramientas = _herramientas(configuracion, cliente, espera)
             except Exception as falla:  # noqa: BLE001 - cualquier fallo de red o de protocolo = "no responde"
-                motivo = f"el servidor no respondió ({type(falla).__name__})"  # solo la clase: el texto puede citar la URL
+                # Solo la clase: el texto puede citar la URL.
+                if isinstance(falla, TimeoutError):
+                    motivo = f"el servidor no respondió en {espera:g} s (TimeoutError; MESA_ESPERA cambia la espera)"
+                else:
+                    motivo = f"el servidor no respondió ({type(falla).__name__})"
             else:
                 _verificar_herramientas("http", herramientas)
                 return EleccionMesa(configuracion, ("mesa (http): responde; herramientas: consultar_catalogo",), True)
@@ -184,7 +211,8 @@ def elegir_mesa(
     try:
         herramientas = _herramientas(local, cliente, espera)
     except Exception as falla:  # noqa: BLE001
-        raise ConfiguracionDeEntorno(f"mesa por stdio local no responde ({type(falla).__name__})") from None
+        antes = f"; antes, {motivo}" if motivo else ""  # sin esto, la causa HTTP real se perdia
+        raise ConfiguracionDeEntorno(f"mesa por stdio local no responde ({type(falla).__name__}){antes}") from None
     _verificar_herramientas("stdio", herramientas)
     lineas += ["mesa (stdio local): responde; herramientas: consultar_catalogo", NO_DEMOSTRADA]
     return EleccionMesa(local, tuple(lineas), False)

@@ -5,6 +5,8 @@ levanta el servidor `mesa` por stdio (proceso hijo local) para ver el recorrido 
 Los tokens, llaves y direcciones de aqui son sinteticos.
 """
 
+import asyncio
+
 import pytest
 from ayudas import AGENTES
 
@@ -104,6 +106,97 @@ def test_el_token_no_aparece_en_ninguna_linea_ni_en_el_error():
     with pytest.raises(ConfiguracionDeEntorno) as error:
         elegir_mesa(HTTP, empresa_id="ALFA", cliente=cliente_que(herramientas=("otra",)))
     assert TOKEN not in str(error.value)
+
+
+# --- Espera por `mesa` (MESA_ESPERA) y el error cuando fallan los dos caminos (ODD despliegue-app)
+
+
+def cliente_lento(demora):
+    """HTTP tarda `demora` segundos en conectar (un arranque en frio de `mesa`); el local responde al instante."""
+
+    class Cliente:
+        usados: list = []
+
+        def __init__(self, configuracion):
+            self.transporte = configuracion.transporte
+            Cliente.usados.append(self.transporte)
+
+        async def __aenter__(self):
+            if self.transporte == "http":
+                await asyncio.sleep(demora)
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def herramientas(self):
+            return ["consultar_catalogo"]
+
+    return Cliente
+
+
+def cliente_que_falla(*, http, stdio):
+    class Cliente:
+        def __init__(self, configuracion):
+            self.transporte = configuracion.transporte
+
+        async def __aenter__(self):
+            raise http if self.transporte == "http" else stdio
+
+        async def __aexit__(self, *args):
+            return None
+
+    return Cliente
+
+
+def test_una_espera_larga_deja_que_mesa_arranque_en_frio_sin_caer_a_stdio():
+    cliente = cliente_lento(0.3)
+    eleccion = elegir_mesa({**HTTP, "MESA_ESPERA": "5"}, empresa_id="ALFA", cliente=cliente)
+    assert eleccion.configuracion.transporte == "http" and eleccion.en_linea is True
+    assert cliente.usados == ["http"]
+
+
+def test_una_espera_corta_cae_a_stdio_y_el_aviso_dice_cuanto_espero_y_que_variable_la_cambia():
+    eleccion = elegir_mesa({**HTTP, "MESA_ESPERA": "0.05"}, empresa_id="ALFA", cliente=cliente_lento(0.5))
+    assert eleccion.configuracion.transporte == "stdio" and eleccion.en_linea is False
+    texto = " ".join(eleccion.lineas)
+    assert "no respondió" in texto and "0.05 s" in texto and "MESA_ESPERA" in texto
+
+
+def test_mesa_espera_vacia_usa_la_espera_de_siempre():
+    eleccion = elegir_mesa({**HTTP, "MESA_ESPERA": "  "}, empresa_id="ALFA", cliente=cliente_que())
+    assert eleccion.configuracion.transporte == "http" and eleccion.en_linea is True
+
+
+@pytest.mark.parametrize("valor", ["no-es-numero", "0", "-3", "nan", "inf", "1e999"])
+def test_mesa_espera_invalida_es_un_error_que_nombra_la_variable_y_no_su_valor(valor):
+    with pytest.raises(ConfiguracionDeEntorno, match="MESA_ESPERA") as error:
+        elegir_mesa({**HTTP, "MESA_ESPERA": valor}, empresa_id="ALFA", cliente=cliente_que())
+    assert valor not in str(error.value)
+
+
+def test_si_fallan_http_y_stdio_el_error_dice_por_que_fallo_http_sin_el_token():
+    cliente = cliente_que_falla(http=ConnectionError(TOKEN), stdio=RuntimeError("local"))
+    with pytest.raises(ConfiguracionDeEntorno) as error:
+        elegir_mesa(HTTP, empresa_id="ALFA", cliente=cliente)
+    mensaje = str(error.value)
+    assert "mesa por stdio local no responde (RuntimeError)" in mensaje  # lo que ya decia
+    assert "antes" in mensaje and "no respondió" in mensaje and "ConnectionError" in mensaje
+    assert TOKEN not in mensaje
+
+
+def test_si_falta_mesa_url_y_stdio_falla_el_error_conserva_ese_motivo():
+    cliente = cliente_que_falla(http=ConnectionError("x"), stdio=RuntimeError("local"))
+    with pytest.raises(ConfiguracionDeEntorno) as error:
+        elegir_mesa({"MESA_TRANSPORT": "http", "MESA_TOKEN": TOKEN}, empresa_id="ALFA", cliente=cliente)
+    assert "stdio local no responde (RuntimeError)" in str(error.value) and "MESA_URL" in str(error.value)
+
+
+def test_con_stdio_explicito_que_falla_el_error_no_inventa_un_motivo_de_http():
+    cliente = cliente_que_falla(http=ConnectionError("x"), stdio=RuntimeError("local"))
+    with pytest.raises(ConfiguracionDeEntorno) as error:
+        elegir_mesa({"MESA_TRANSPORT": "stdio"}, empresa_id="ALFA", cliente=cliente)
+    assert str(error.value) == "mesa por stdio local no responde (RuntimeError)"
 
 
 @pytest.mark.parametrize(
