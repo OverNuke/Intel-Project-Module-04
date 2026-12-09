@@ -179,7 +179,7 @@ Escucha en `127.0.0.1:8000`; el cliente usa `MESA_TRANSPORT=http` y `MESA_URL=ht
 | Límite | Detalle |
 | --- | --- |
 | **El correo es simulado por omisión** | Los avisos se guardan en la base (`/correos` en la consola). Con `ARIADNA_CORREO=real` (solo demostración) lo dirigido a TI sale por SMTP a un único buzón y lo demás sigue simulado. «Enviado» significa aceptado por el servidor, no entregado; `/correos` no lista los envíos reales |
-| **MCP en línea no demostrado** | `mesa` se probó por stdio y en `127.0.0.1`. No hay evidencia de un servidor publicado por HTTPS (`diseno/evidencia/verificacion-en-vivo.md`, fila 5) |
+| MCP en línea probado en parte | `mesa` corre en Cloud Run (HTTPS, token Bearer, máximo 1 instancia) y la consola se conectó a él el 2026-12-08 (`diseno/evidencia/despliegue-mesa-cloud-run.txt` y `despliegue-mesa-consola-nube.txt`). Falta probarlo desde otra red y con una solicitud completa |
 | Sin despliegue demostrado | La web y la API solo se han ejecutado en local |
 | Comparación visual en rojo | 26 casos de `visual.spec.ts` superan el 2 % de diferencia. Causa sin diagnosticar |
 | Modo simulado | No ejercita Gemini, `mesa` ni festivos: no dice nada sobre la calidad de las respuestas |

@@ -1,0 +1,29 @@
+Ariadna usando `mesa` en Cloud Run (2026-12-08, hora local; 2026-12-09 en UTC).
+Transcripción de lo que Keff pegó en la conversación. La línea de correo se enmascaró más que en el original y la URL no se incluye (repositorio público).
+
+1) Arranque de la consola con MESA_TRANSPORT=http y MESA_URL apuntando al servicio de Cloud Run:
+
+Ariadna · consola · empresa ALFA · hilo consola-1dffc7b4
+  empresa: ALFA
+  mesa (http): responde; herramientas: consultar_catalogo
+  modelos: principal=gemini-3.1-flash-lite · redactor=gemini-3.5-flash · respaldo=gemini-3.5-flash-lite
+  festivos: Nager.Date con 2 reintentos (1 y 3 s); si fallan, el SLA se calcula sin festivos
+  correo: REAL (SMTP); lo dirigido a TI llega a [buzón enmascarado], lo demás sigue simulado
+
+2) Registro de peticiones de Cloud Run (hora UTC, más reciente primero; solo hora, método y estado):
+   gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="mesa" AND logName:"requests"' --freshness=1h --limit=8 --format="value(timestamp,httpRequest.requestMethod,httpRequest.status)"
+
+2026-12-09T04:11:09.066292Z     GET     401
+2026-12-09T04:10:00.587029Z     POST    200
+2026-12-09T04:10:00.499862Z     POST    200
+2026-12-09T04:07:12.836596Z     POST    200
+2026-12-09T04:07:09.299503Z     POST    200
+2026-12-09T04:07:09.119756Z     POST    202
+2026-12-09T04:07:08.925556Z     POST    200
+2026-12-09T04:07:08.692705Z     POST    401
+
+Cómo se lee: 04:07:08 a 04:07:12 es la corrida de scripts/verificar_mesa_remota.py (un 401 y luego 200, 202, 200, 200). Los dos POST 200 de 04:10:00 coinciden con el arranque de la consola, tres minutos después.
+El GET 401 de 04:11:09 no se puede atribuir: probablemente es tráfico de internet contra la URL pública, que el token rechaza.
+
+Qué prueba: la consola se conectó a `mesa` en Cloud Run con el token y listó `consultar_catalogo`.
+Qué NO prueba: que el Clasificador llamara a la herramienta durante una solicitud completa; el acceso desde otra red; la web ni la API desplegadas. La coincidencia de horas es una inferencia: el registro no dice quién hizo cada petición.

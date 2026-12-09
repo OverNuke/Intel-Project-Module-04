@@ -1,0 +1,27 @@
+Imagen de `mesa` construida y ejecutada en local (2026-12-08), con el Dockerfile de main en 35f7854.
+Orden: docker build --platform linux/amd64 -t mesa:prueba .  ·  docker run con un token aleatorio en memoria.
+Prueba: la salida es de un contenedor local. NO prueba Cloud Run, TLS ni acceso desde otra red.
+
+docker run: ok
+mesa remota: http://127.0.0.1:18080/mcp
+token: definido (43 caracteres, no se muestra)
+[OK ] sin token         HTTP 401  (0.0 s)
+[OK ] token incorrecto  HTTP 401  (0.0 s)
+[OK ] con token         HTTP 200; herramientas: consultar_catalogo; catalogo TI: 22 categorias  (0.2 s)
+primer llamado: 0.0 s (si es mucho mayor que los siguientes, la instancia dormia)
+RESULTADO: todo correcto 
+codigo de salida: 0
+Host mesa-abc123xyz-uc.a.run.app: con token -> 200; sin token -> 401
+usuario del proceso: 10001
+archivos .env o .db en /app: ninguno
+datos en la imagen: catalogo_servicios.csv
+langgraph instalado: no
+token en los registros: False | token en la salida del verificador: False
+--- ultimas lineas del registro
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+                    INFO     Auth error returned:              middleware.py:202
+                             invalid_token (status=401)
+tamano: 316496903 bytes

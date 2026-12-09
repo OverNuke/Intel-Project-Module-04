@@ -1,0 +1,17 @@
+Verificación de `mesa` desplegado en Cloud Run (2026-12-08, hora local).
+Ejecutada por Keff desde su PC; esta es la transcripción de lo que pegó en la conversación, no una salida generada por Claude Code.
+Servicio `mesa`, región us-central1, revisión mesa-00003-gqm, mínimo 0 y máximo 1 instancia. La URL se omite a propósito: el repositorio es público.
+
+Orden: uv run --no-project python scripts\verificar_mesa_remota.py <URL del servicio>
+
+mesa remota: https://mesa-….run.app/mcp
+token: definido (43 caracteres, no se muestra)
+[OK ] sin token         HTTP 401  (0.3 s)
+[OK ] token incorrecto  HTTP 401  (0.2 s)
+[OK ] con token         HTTP 200; herramientas: consultar_catalogo; catalogo TI: 22 categorias  (4.2 s)
+primer llamado: 0.3 s (si es mucho mayor que los siguientes, la instancia dormia)
+RESULTADO: todo correcto
+
+Qué prueba: el servidor está publicado por HTTPS, exige el token Bearer y sirve el catálogo de solo lectura.
+Qué NO prueba: que Ariadna use este servidor (falta correr la consola o la API con MESA_URL apuntando aquí), ni el acceso desde otra red distinta a la de la PC de Keff, ni los registros del servicio.
+Antes de este resultado hubo 401 con el token correcto: PowerShell anteponía una marca BOM (U+FEFF) al secreto. Se corrigió con scripts/guardar_token_mesa.py.

@@ -5,7 +5,7 @@ Rama: `despliegue-mesa` (worktree propio; el 2026-12-04 se avanzó con `git merg
 Riesgo: ítems 2 (token en un endpoint público) y 5 (despliegue y entorno). Los comandos de `gcloud` los ejecuta Keff, no Claude Code.
 Dependencia (resuelta el 2026-12-04): el servidor `backend/mcp_mesa/` ya está en `main` y en este worktree. Contrato revisado contra el código final: `PORT`, `MESA_HOST`, `MESA_TOKEN`, `MESA_EMPRESA_ID` y `datos/catalogo_servicios.csv` no cambiaron; `ariadna.grafo.herramientas` y `ariadna.agentes.contratos` solo importan `pydantic` y la biblioteca estándar.
 
-> **Nota al integrar en `main` (2026-12-08).** `main` ya tenía su propio `Dockerfile` y `.dockerignore` (usan `backend/requirements.txt`). De este trabajo solo entraron el script de verificación, su prueba y este documento. Los pasos y evidencias que citan `despliegue/mesa/requirements.txt` o la imagen de esta rama no valen tal cual: revisar la guía contra el `Dockerfile` de `main` antes de ejecutarla.
+> **Nota al integrar en `main` (2026-12-08).** `main` ya tenía su propio `Dockerfile` y `.dockerignore` (usan `backend/requirements.txt`). De este trabajo solo entraron el script de verificación, su prueba y este documento. Los pasos y evidencias que citan `despliegue/mesa/requirements.txt` o la imagen de esta rama no valen tal cual: la guía de abajo ya está adaptada al `Dockerfile` de `main`, que se compiló y probó en local el 2026-12-08 (`diseno/evidencia/despliegue-mesa-imagen-local.txt`). Los comandos de `gcloud` siguen sin ejecutarse.
 
 ## Specs
 - **S1 Imagen.** «prepara Dockerfile, .dockerignore, la forma de arrancar el servidor en el puerto que Cloud Run espera». El servidor lee `PORT` y `MESA_HOST` (contrato de `mcp-mesa-http`, `servidor.py`).
@@ -20,10 +20,13 @@ Dependencia (resuelta el 2026-12-04): el servidor `backend/mcp_mesa/` ya está e
 
 ## Tareas
 - [x] T1 · S3 · inline · Script `scripts/verificar_mesa_remota.py` solo con la biblioteca estándar (corre desde otra red sin instalar nada). RED: `FileNotFoundError` (el script no existía). GREEN: 16 pruebas. Mutaciones: con «sin token siempre OK» fallan 2; con el token impreso fallan 2. Contra el servidor real: ver Evidencia. Sin commit.
-- [ ] T2 · S1, S2 · inline · `Dockerfile`, `.dockerignore` y `despliegue/mesa/requirements.{in,txt}` (solo `fastmcp` y `pydantic`, sin LangGraph). El catálogo entra a la imagen en la compilación, no hay un segundo archivo en el repo. **Escritos, NO compilados:** Docker Desktop estaba apagado. Falta `docker build` y `docker run` (ver «Pendiente»).
+- [x] T2 · S1, S2 · inline · Imagen: se usa el `Dockerfile` de `main`, compilado y probado en local el 2026-12-08 (`diseno/evidencia/despliegue-mesa-imagen-local.txt`).
 - [x] T3 · S4, S5, S6, S7 · inline · Guía de comandos, qué vigilar y calentamiento (sección «Guía para Keff»). Los comandos de `gcloud` no se ejecutaron: `gcloud` no está instalado.
 - [x] T4 · S8 · inline · Párrafo del plan de emergencia (sección de este documento, sin implementar).
 - [x] T5 · S3, S5 · inline · El script rechaza (código 2, sin llamar a la red) una URL `http://` que no sea `localhost`, `127.0.0.1` o `::1`, y cualquier esquema que no sea http(s): el token viajaría en claro (hallazgo 4 de la revisión de `mcp-mesa-http`). RED: 4 pruebas fallaban con `0 == 2`. GREEN: 24 pruebas del script. Sin commit.
+
+- [x] T6 · S4-S8 · Despliegue en Cloud Run hecho por Keff el 2026-12-08; verificación con token: 401, 401 y 200 (`diseno/evidencia/despliegue-mesa-cloud-run.txt`). Falta: probarlo desde otra red y correr Ariadna contra esa URL.
+- [x] T7 · Hallazgo: PowerShell 5.1 antepone un BOM al canalizar el token a `gcloud`; `scripts/guardar_token_mesa.py` lo evita (16 pruebas).
 
 Ruta de todas: inline (sin razón de escritor delegado: cadena dependiente y menos de 100 líneas por pieza).
 
@@ -53,7 +56,7 @@ Nada de esto lo ejecutó Claude Code (S6). Los flags de `gcloud` salen de la doc
 1. Instala Google Cloud CLI (instalador oficial: cloud.google.com/sdk/docs/install) y abre una terminal nueva. `gcloud --version` debe responder.
 2. Enciende Docker Desktop. `docker info` debe responder.
 3. Ten un proyecto de Google Cloud con facturación asociada (tú lo creas; Claude Code no toca cuentas, proyectos ni facturación).
-4. La imagen se compila desde la raíz de este worktree (`despliegue-mesa`), que ya contiene `backend/mcp_mesa/` (viene de `main`). No hay que copiar archivos entre ramas.
+4. La imagen se compila desde la raíz del repositorio, en `main`.
 5. Alerta de presupuesto (consola, **antes** de desplegar): Facturación > Presupuestos y alertas > Crear presupuesto, monto bajo (por ejemplo 1 USD) y avisos al 50, 90 y 100 %. **La alerta solo avisa: no corta el gasto** (conocimiento general, no lo verifiqué hoy). El tope real es `--max-instances 1`.
 
 ### Comandos (PowerShell)
@@ -75,13 +78,13 @@ gcloud services enable run.googleapis.com artifactregistry.googleapis.com secret
 gcloud artifacts repositories create mesa --repository-format=docker --location=$REGION --description="Imagen de mesa"
 gcloud auth configure-docker "$REGION-docker.pkg.dev"
 
-# 4. Compilar y probar en local ANTES de subir (desde la raíz del árbol con backend/mcp_mesa/)
+# 4. Compilar y probar en local ANTES de subir (desde la raíz del repositorio)
 docker build --platform linux/amd64 -t $IMAGE .
 #    Token de PRUEBA, distinto del real (el del paso 6): vive solo en esta sesión
 $env:MESA_TOKEN = uv run --no-project python -c "import secrets; print(secrets.token_urlsafe(32), end='')"
 docker run -d --rm --name mesa-prueba -p 8080:8080 -e PORT=8080 -e MESA_EMPRESA_ID=ALFA -e MESA_TOKEN $IMAGE
 Start-Sleep 5
-python scripts\verificar_mesa_remota.py http://127.0.0.1:8080
+uv run --no-project python scripts\verificar_mesa_remota.py http://127.0.0.1:8080
 docker logs mesa-prueba
 docker stop mesa-prueba; Remove-Item Env:MESA_TOKEN
 #    Si no dice "RESULTADO: todo correcto", NO sigas. `-e MESA_TOKEN` (sin valor) pasa el de tu sesión.
@@ -89,11 +92,13 @@ docker stop mesa-prueba; Remove-Item Env:MESA_TOKEN
 # 5. Subir la imagen
 docker push $IMAGE
 
-# 6. Token: el MISMO valor en el secreto y en backend\.env (pégalo tú; no lo escribe Claude Code)
-$t = uv run --no-project python -c "import secrets; print(secrets.token_urlsafe(32), end='')"
-$t | Set-Clipboard                                   # pégalo en backend\.env como MESA_TOKEN=...
-$t | gcloud secrets create mesa-token --data-file=- --replication-policy=automatic
-Remove-Variable t; Set-Clipboard -Value " "          # limpia la variable y el portapapeles
+# 6. Token: genéralo, pégalo tú en backend\.env como MESA_TOKEN=... y guarda el MISMO valor como secreto.
+#    NO canalices el token desde PowerShell (`$t | gcloud ...`): PowerShell 5.1 puede anteponerle una marca BOM invisible
+#    (U+FEFF) y el servidor lo rechaza con 401 (ocurrió el 2026-12-08). Este script lo manda como bytes exactos y lo verifica:
+uv run --no-project python -c "import secrets; print(secrets.token_urlsafe(32))" | Set-Clipboard   # pégalo en backend\.env
+gcloud secrets create mesa-token --replication-policy=automatic --project=$PROJECT       # crea el secreto vacío (solo la primera vez)
+uv run --no-project python scripts\guardar_token_mesa.py --proyecto $PROJECT              # debe terminar en: coincide: si
+Set-Clipboard -Value " "                                                                  # limpia el portapapeles
 
 # 7. Cuenta de servicio propia, solo con permiso de leer ese secreto
 gcloud iam service-accounts create mesa-runtime --display-name="mesa (Cloud Run)"
@@ -110,7 +115,7 @@ gcloud run deploy mesa `
 
 # 9. Verificar desde otra red (otra PC, o esta PC con el hotspot del teléfono)
 $URL = gcloud run services describe mesa --region $REGION --format "value(status.url)"
-python scripts\verificar_mesa_remota.py $URL      # $URL debe ser https:// (el script se niega con http:// fuera de localhost)
+uv run --no-project python scripts\verificar_mesa_remota.py $URL      # $URL debe ser https:// (el script se niega con http:// fuera de localhost)
 #    En otra PC sin backend\.env:
 #    $s = Read-Host "Token" -AsSecureString; $env:MESA_TOKEN = [Net.NetworkCredential]::new('', $s).Password
 ```
@@ -132,7 +137,7 @@ El salto de línea que PowerShell agrega al canalizar `$t` al secreto no rompe n
 
 ### Calentar antes de capturas y demo (S7)
 Con `--min-instances 0` el primer llamado arranca el contenedor desde cero. Cloud Run mantiene una instancia ociosa hasta 15 minutos después de la última solicitud (<https://docs.cloud.google.com/run/docs/about-instance-autoscaling>).
-- Unos 5 minutos antes: `python scripts\verificar_mesa_remota.py $URL`. Su línea «primer llamado» te dice cuánto tarda el arranque en frío.
+- Unos 5 minutos antes: `uv run --no-project python scripts\verificar_mesa_remota.py $URL`. Su línea «primer llamado» te dice cuánto tarda el arranque en frío.
 - Si la sesión dura más de 10 minutos sin llamadas, repítelo.
 - No uses `--min-instances 1`: cobra en reposo y contradice tu decisión. No uso Cloud Scheduler: es otro servicio que configurar.
 - `--cpu-boost` ya reduce el arranque; la imagen es pequeña (solo `fastmcp` y `pydantic`).
