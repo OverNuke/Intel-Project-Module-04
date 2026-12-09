@@ -21,3 +21,11 @@ FIN
 
 ## api-real.spec.ts DESPUÉS de la decisión de Keff (2026-12-07, opción A): cinco pruebas reescritas a S4 y guarda de producción relajada
   38 passed (18.1s)
+
+## Q-29 «Volver» del chat (2026-12-07)
+Rojo antes del cambio: 4 failed (chat.spec.ts «Volver» del chat; recibía /mesa/solicitudes?rol=… en vez de /inicio o /tickets)
+Verde después: e2e/flujos/chat + mesa + humo + no-encontrada → 43 passed (55.0s); tsc --noEmit sin errores
+
+## Q-34 / Q-35 (2026-12-07)
+Rojo antes del cambio: 4 failed, 4 passed (31.3s): 4001 caracteres, acortar, 409 hilo_interrumpido y texto escrito durante la espera; pasaban los casos de borde de 4000 caracteres y 4000 emojis.
+Verde después: regresión completa del frontend (lógica, a11y, accesibilidad, acceso, armazón, axe, chat, fuera-de-v1, galería, humo, mesa, no-encontrada, tickets y api-real): 454 passed (6.1m); tsc --noEmit sin errores

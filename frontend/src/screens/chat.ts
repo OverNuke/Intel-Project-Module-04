@@ -19,7 +19,8 @@ import { icono } from "../core/icono.ts";
 import { activarModal } from "../core/modal.ts";
 import type { Reloj } from "../core/reloj.ts";
 import type { PantallaMontada, Parametros } from "../core/router.ts";
-import { navegar } from "../core/router.ts";
+import { hayHistorialInterno, navegar, volver } from "../core/router.ts";
+import { AVISO_INTERRUMPIDO } from "../domain/composer.ts";
 import { accionDeTeclado, aplicarEvento, crearMensaje, fragmentosDeTexto, motivoEnvioDeshabilitado, validarAdjunto, vistaDeHilo, type Hilo } from "../domain/index.ts";
 
 export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api, _reloj: Reloj): PantallaMontada {
@@ -32,7 +33,8 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   let segundos = 0;
   let temporizador: ReturnType<typeof setInterval> | null = null;
   let control: AbortController | null = null;
-  let errorDeEnvio = false;
+  /** Qué fallo mostrar bajo el hilo: el genérico o «hilo interrumpido» (409). */
+  let errorDeEnvio: false | "generico" | "interrumpido" = false;
   let desactivarModal: (() => void) | null = null;
   let vivo = true;
 
@@ -61,7 +63,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
         html`<div class="card tarjeta-borrador-chat"><div class="row tarjeta-estado__fila">${icono("file-text")}<span class="t-strong">Borrador de tu solicitud</span><span class="t-id texto-apagado">${v.borrador.referencia}</span></div><div class="row tarjeta-borrador-chat__pie">${pastilla({ tono: "info", icono: "clock", texto: "Esperando a la mesa de TI" })}<button type="button" class="link" aria-haspopup="dialog" data-accion="abrir-borrador">Abrir borrador</button></div></div>`,
       );
     } else if (v.tarjeta) partes.push(tarjetaEstado(v.tarjeta));
-    if (errorDeEnvio) partes.push(html`<p class="note sin-margen" role="alert">${icono("octagon-alert", "16")}No pudimos enviar tu mensaje. Inténtalo de nuevo.</p>`);
+    if (errorDeEnvio) partes.push(html`<p class="note sin-margen" role="alert">${icono("octagon-alert", "16")}${errorDeEnvio === "interrumpido" ? AVISO_INTERRUMPIDO : "No pudimos enviar tu mensaje. Inténtalo de nuevo."}</p>`);
     partes.push(opcionesRespuesta(v.cerrado || v.trabajando ? [] : v.opciones));
     regionHilo.innerHTML = partes.map((p) => p.valor).join("");
     regionHilo.hidden = chatOculto;
@@ -130,8 +132,9 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
       hilo = aplicarEvento(antes, { tipo: "detenido" });
       fase = null;
       if (!(e instanceof DOMException && e.name === "AbortError") && e instanceof ErrorDeApi) {
-        errorDeEnvio = true;
-        texto = limpio;
+        errorDeEnvio = e.codigoServidor === "hilo_interrumpido" ? "interrumpido" : "generico";
+        // Lo que se escribió durante la espera no se reemplaza (Q-35): el mensaje fallido va antes, para no perderlo.
+        texto = texto.trim() === "" ? limpio : `${limpio}\n${texto}`;
       }
     }
     detenerReloj();
@@ -191,7 +194,8 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
       case "reintentar-hilo":
         return void cargarHilo();
       case "volver":
-        return navegar("/mesa/solicitudes");
+        // Q-29: a la pantalla anterior de la app; sin historial interno, al inicio (la mesa ya es solo del rol TI).
+        return hayHistorialInterno() ? volver() : navegar("/inicio");
       case "abrir-borrador":
         return void abrirBorrador();
       case "cerrar":

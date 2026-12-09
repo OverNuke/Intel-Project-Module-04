@@ -120,3 +120,68 @@ test.describe("Chat · A2-Usuario", () => {
     await expect(abrir).toBeFocused();
   });
 });
+
+// Q-29 (decidido por Keff, 2026-12-07): «Volver» regresa a la pantalla anterior de la app; sin historial dentro de la app
+// va a /inicio. Antes iba siempre a /mesa/solicitudes, que ahora es solo del rol TI.
+test.describe("«Volver» del chat (Q-29)", () => {
+  for (const rol of ["usuario", "supervisor", "ti"]) {
+    test(`sin historial dentro de la app lleva a /inicio (${rol})`, async ({ page }) => {
+      await page.goto(`/chat/seguimiento?rol=${rol}`);
+      await page.getByRole("button", { name: "Volver" }).click();
+      await expect(page).toHaveURL(/\/inicio(\?|$)/);
+      await expect(page.getByRole("heading", { name: "Sin acceso" })).toHaveCount(0);
+    });
+  }
+
+  test("con historial dentro de la app regresa a la pantalla anterior", async ({ page }) => {
+    await page.goto("/tickets?rol=usuario");
+    await expect(page.getByRole("heading", { level: 1, name: "Mis tickets" })).toBeVisible();
+    await page.evaluate(() => {
+      history.pushState({ ariadna: true, indice: 1 }, "", `/chat/seguimiento${location.search}`);
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await page.getByRole("button", { name: "Volver" }).click();
+    await expect(page).toHaveURL(/\/tickets(\?|$)/);
+  });
+});
+
+// Q-34 (decidido por Keff, 2026-12-07): el servidor admite 1 a 4000 caracteres. Más de eso no se envía: «Enviar» queda
+// deshabilitado con su motivo y se ve un aviso. No se recorta nada en silencio.
+test.describe("Mensaje de más de 4000 caracteres (Q-34)", () => {
+  const AVISO = "Tu mensaje supera los 4000 caracteres. Acórtalo para enviarlo.";
+
+  test("con 4001 caracteres «Enviar» se deshabilita con su motivo, se avisa y Enter no envía", async ({ page }) => {
+    await page.goto("/chat/seguimiento");
+    await page.getByLabel("Mensaje").fill("a".repeat(4001));
+    const enviar = page.getByRole("button", { name: "Enviar" });
+    await expect(enviar).toHaveAttribute("aria-disabled", "true");
+    await expect(enviar).toHaveAttribute("data-tooltip", AVISO);
+    await expect(page.locator(".note").filter({ hasText: AVISO })).toBeVisible();
+    const mensajes = await page.locator(".msg").count();
+    await page.getByLabel("Mensaje").press("Enter");
+    await expect(page.locator(".msg")).toHaveCount(mensajes);
+    await expect(page.getByLabel("Mensaje")).toHaveValue("a".repeat(4001));
+  });
+
+  test("con 4000 caracteres se puede enviar y no hay aviso", async ({ page }) => {
+    await page.goto("/chat/seguimiento");
+    await page.getByLabel("Mensaje").fill("a".repeat(4000));
+    await expect(page.getByRole("button", { name: "Enviar" })).not.toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator(".note").filter({ hasText: AVISO })).toHaveCount(0);
+  });
+
+  test("se cuentan caracteres, no unidades de UTF-16: 4000 emojis sí se pueden enviar", async ({ page }) => {
+    await page.goto("/chat/seguimiento");
+    await page.getByLabel("Mensaje").fill("😀".repeat(4000));
+    await expect(page.getByRole("button", { name: "Enviar" })).not.toHaveAttribute("aria-disabled", "true");
+  });
+
+  test("al acortar el mensaje el aviso desaparece y «Enviar» vuelve a funcionar", async ({ page }) => {
+    await page.goto("/chat/seguimiento");
+    await page.getByLabel("Mensaje").fill("a".repeat(4001));
+    await expect(page.locator(".note").filter({ hasText: AVISO })).toBeVisible();
+    await page.getByLabel("Mensaje").fill("a".repeat(100));
+    await expect(page.locator(".note").filter({ hasText: AVISO })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Enviar" })).not.toHaveAttribute("aria-disabled", "true");
+  });
+});

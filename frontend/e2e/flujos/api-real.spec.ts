@@ -260,6 +260,26 @@ test.describe("Cliente real · chat", () => {
     });
   }
 
+  // Q-34 (409): el hilo quedó interrumpido en el servidor; reintentar no sirve, así que se explica y se manda a recargar.
+  test("409 hilo_interrumpido al enviar: aviso propio, sin «Inténtalo de nuevo», y el texto no se pierde", async ({ page }) => {
+    await servidor(page, { [leerHilo]: { cuerpo: hiloVacio }, [mandar]: { estado: 409, cuerpo: { error: "hilo_interrumpido" } } });
+    await page.goto(`/chat/${HILO}?api=real`);
+    await escribirYEnviar(page, "No conecta la VPN");
+    await expect(page.getByText("Esta conversación se interrumpió. Recarga la página para ver cómo quedó.")).toBeVisible();
+    await expect(page.getByText("Inténtalo de nuevo")).toHaveCount(0);
+    await expect(campo(page)).toHaveValue("No conecta la VPN");
+  });
+
+  // Q-35 (decidido por Keff, 2026-12-07): lo que se escribe durante la espera no se reemplaza si el envío falla.
+  test("si el envío falla, el texto escrito durante la espera se conserva (y el mensaje fallido no se pierde)", async ({ page }) => {
+    await servidor(page, { [leerHilo]: { cuerpo: hiloVacio }, [mandar]: { estado: 500, cuerpo: { error: "x" }, demoraMs: 800 } });
+    await page.goto(`/chat/${HILO}?api=real`);
+    await escribirYEnviar(page, "No conecta la VPN");
+    await campo(page).fill("Además se cae el correo");
+    await expect(page.getByText("No pudimos enviar tu mensaje. Inténtalo de nuevo.")).toBeVisible();
+    await expect(campo(page)).toHaveValue("No conecta la VPN\nAdemás se cae el correo");
+  });
+
   test("si no se puede leer el hilo, hay error con «Reintentar»", async ({ page }) => {
     await servidor(page, { [leerHilo]: [{ estado: 500, cuerpo: { error: "interno" } }, { cuerpo: hiloEnRevision }] });
     await page.goto(`/chat/${HILO}?api=real`);

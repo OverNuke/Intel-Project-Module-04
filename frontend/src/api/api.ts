@@ -73,9 +73,12 @@ export interface Api {
 }
 
 export class ErrorDeApi extends Error {
-  constructor(mensaje: string) {
+  /** Código `error` del cuerpo de la respuesta (spec 006 §4), si el servidor lo mandó. */
+  readonly codigoServidor: string | undefined;
+  constructor(mensaje: string, codigo?: string) {
     super(mensaje);
     this.name = "ErrorDeApi";
+    this.codigoServidor = codigo;
   }
 }
 

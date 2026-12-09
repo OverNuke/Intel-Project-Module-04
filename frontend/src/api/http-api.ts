@@ -42,7 +42,12 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
       opciones.alSinAcceso?.();
       throw new ErrorDeAcceso(`La API respondió ${respuesta.status}`, "sin_acceso");
     }
-    if (!respuesta.ok) throw new ErrorDeApi(`La API respondió ${respuesta.status}`);
+    if (!respuesta.ok) {
+      // Solo se lee el código corto de error (`{"error": "hilo_interrumpido"}`), nunca otro texto del cuerpo.
+      const cuerpo: unknown = await respuesta.json().catch(() => null);
+      const codigo = typeof cuerpo === "object" && cuerpo !== null && "error" in cuerpo ? (cuerpo as { error: unknown }).error : undefined;
+      throw new ErrorDeApi(`La API respondió ${respuesta.status}`, typeof codigo === "string" && /^[a-z_]{1,40}$/.test(codigo) ? codigo : undefined);
+    }
     try {
       return (await respuesta.json()) as T;
     } catch {

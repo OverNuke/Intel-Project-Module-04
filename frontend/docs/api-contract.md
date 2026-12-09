@@ -23,7 +23,7 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 | `aprobar` / `rechazar` | `POST …/aprobar`, `…/rechazar` | Cualquiera → «No pudimos registrar tu decisión.», la ventana sigue abierta |
 | `leerResultado` | Respuesta guardada del `POST`; si no, `GET …/resultado` | 404 → `null`; otro → error con «Reintentar» |
 | `leerHilo` | `GET /api/hilos/{id}` | Cualquiera → error con «Reintentar» |
-| `enviarMensaje` | `POST /api/hilos/{id}/mensajes` | Cualquiera → se conserva el texto y se avisa |
+| `enviarMensaje` | `POST /api/hilos/{id}/mensajes` | `409 hilo_interrumpido` → aviso propio que manda a recargar; otro → «No pudimos enviar tu mensaje. Inténtalo de nuevo.». En ambos se conserva el texto. Más de 4000 caracteres (se cuentan caracteres) ni siquiera se envía: «Enviar» queda deshabilitado con su motivo |
 | `detener`, `adjuntar` | No existen | Controles desactivados (`capacidades`) |
 
 - `fetch` con `credentials: "same-origin"`. **La sesión es una cookie** (`HttpOnly`, `SameSite=Strict`) que pone el servidor; el frontend nunca la lee ni guarda nada de la sesión en `localStorage` o `sessionStorage`. HTTP Basic **ya no existe** (spec 007 §6): la pantalla «Inicia sesión» (`/acceso`) lo reemplaza.

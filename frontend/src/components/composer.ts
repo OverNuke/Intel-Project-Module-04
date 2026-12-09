@@ -5,7 +5,7 @@
 import type { Seguro } from "../core/html.ts";
 import { atributos, html } from "../core/html.ts";
 import { icono } from "../core/icono.ts";
-import { MOTIVO_ADJUNTO, MOTIVO_CERRADO, MOTIVO_SIN_ADJUNTOS, MOTIVO_SIN_DETENER, motivoEnvioDeshabilitado } from "../domain/composer.ts";
+import { MOTIVO_ADJUNTO, MOTIVO_CERRADO, MOTIVO_LARGO, MOTIVO_SIN_ADJUNTOS, MOTIVO_SIN_DETENER, motivoEnvioDeshabilitado } from "../domain/composer.ts";
 import { TEXTO } from "../domain/index.ts";
 import { botonIcono } from "./boton.ts";
 
@@ -67,7 +67,8 @@ export function barraCompositor(e: EstadoCompositor): Seguro {
         "data-tooltip": motivo ?? undefined,
         "data-tip": motivo ? "end" : undefined,
       })}>${icono("arrow-up")}${motivo ? html`<span class="sr" id="${idMotivoEnviar}">${motivo}</span>` : ""}</button>`;
-  return html`<div class="compositor__barra"><div class="row compositor__izquierda">${botonPastilla({
+  const nota = motivo === MOTIVO_LARGO ? html`<p class="note sin-margen" role="status">${icono("octagon-alert", "16")}${MOTIVO_LARGO}</p>` : "";
+  return html`${nota}<div class="compositor__barra"><div class="row compositor__izquierda">${botonPastilla({
     accion: "alternar-chat", etiqueta: e.chatOculto ? "Mostrar chat" : "Ocultar chat", icono: e.chatOculto ? "eye" : "eye-off",
     tooltip: e.chatOculto ? "Mostrar chat" : "Ocultar chat", ancla: "start", controla: "hilo",
   })}${botonPastilla({

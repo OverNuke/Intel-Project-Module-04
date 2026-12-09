@@ -6,6 +6,10 @@ export const MOTIVO_ADJUNTO = "PNG o JPG · hasta 5 MB";
 // Textos que NO están en el canvas: aprobados por Keff (docs/preguntas-abiertas.md Q-31).
 export const MOTIVO_SIN_ADJUNTOS = "Desactivado por privacidad";
 export const MOTIVO_SIN_DETENER = "No se puede detener una respuesta en curso";
+// Textos nuevos aprobados por Keff el 2026-12-07 (docs/preguntas-abiertas.md Q-34).
+export const MAX_MENSAJE = 4000;
+export const MOTIVO_LARGO = `Tu mensaje supera los ${MAX_MENSAJE} caracteres. Acórtalo para enviarlo.`;
+export const AVISO_INTERRUMPIDO = "Esta conversación se interrumpió. Recarga la página para ver cómo quedó.";
 export const MAX_ADJUNTO_BYTES = 5 * 1024 * 1024;
 const TIPOS_ADJUNTO = ["image/png", "image/jpeg"];
 
@@ -28,7 +32,10 @@ export function accionDeTeclado(tecla: TeclaPulsada, trabajando: boolean): Accio
 /** Motivo por el que «Enviar» está deshabilitado, o `null` si se puede enviar. */
 export function motivoEnvioDeshabilitado(estado: { texto: string; cerrado: boolean }): string | null {
   if (estado.cerrado) return MOTIVO_CERRADO;
-  if (estado.texto.trim() === "") return MOTIVO_VACIO;
+  const limpio = estado.texto.trim();
+  if (limpio === "") return MOTIVO_VACIO;
+  // El servidor cuenta caracteres, no unidades UTF-16: un emoji cuenta como uno.
+  if ([...limpio].length > MAX_MENSAJE) return MOTIVO_LARGO;
   return null;
 }
 
