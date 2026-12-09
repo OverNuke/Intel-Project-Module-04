@@ -4,8 +4,8 @@ Python 3.13.5 · pytest 9.2.0 · tzdata 2026.6
 No prueban que las listas cubran el lenguaje real ni que el filtro de privacidad sea completo (H-6).
 
 ============================= test session starts =============================
-platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\ksfga\vscode\github\Intel-Project-Module-04\backend\.venv\Scripts\python.exe
-rootdir: C:\Users\ksfga\vscode\github\Intel-Project-Module-04\backend
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\<usuario>\vscode\github\Intel-Project-Module-04\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\<usuario>\vscode\github\Intel-Project-Module-04\backend
 configfile: pyproject.toml
 testpaths: tests
 collecting ... collected 436 items

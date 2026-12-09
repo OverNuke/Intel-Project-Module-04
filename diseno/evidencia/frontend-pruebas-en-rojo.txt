@@ -1,6 +1,6 @@
 # pruebas nuevas ANTES de implementar (commit 24fdc45)
 $ npx playwright test http-api --timeout=5000
-Error: Cannot find module 'C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\src\api\http-api.ts' imported from C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\logica\http-api.spec.ts
+Error: Cannot find module 'C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\src\api\http-api.ts' imported from C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\logica\http-api.spec.ts
     at eval (<anonymous>:1:1)
 Error: No tests found.
 Make sure that arguments are regular expressions matching test files.
@@ -133,8 +133,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:87:5
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:87:5
 
     Error Context: test-results\flujos-api-real-Cliente-re-05825-ba-con-las-rutas-de-la-spec\error-context.md
 
@@ -154,8 +154,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:98:5
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:98:5
 
     Error Context: test-results\flujos-api-real-Cliente-re-8bb46-ruta-y-muestra-el-resultado\error-context.md
 
@@ -175,8 +175,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:107:5
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:107:5
 
     Error Context: test-results\flujos-api-real-Cliente-re-ac6d0-bar-envía-una-sola-petición\error-context.md
 
@@ -196,8 +196,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:115:5
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:115:5
 
     Error Context: test-results\flujos-api-real-Cliente-re-2adcd-con-lo-que-dijo-el-servidor\error-context.md
 
@@ -217,8 +217,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:122:5
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:122:5
 
     Error Context: test-results\flujos-api-real-Cliente-re-f939b-la-fila-spec-diferencia-10-\error-context.md
 
@@ -245,7 +245,7 @@ Running 35 tests using 12 workers
       133 |     await page.getByRole("button", { name: "Reintentar" }).click();
       134 |     await expect(page.locator(".vista-tabla").getByText("PROV-0001")).toBeVisible();
       135 |   });
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:132:43
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:132:43
 
     Error Context: test-results\flujos-api-real-Cliente-re-30fdb-«Reintentar»-vuelve-a-pedir\error-context.md
 
@@ -272,7 +272,7 @@ Running 35 tests using 12 workers
       141 |   });
       142 |
       143 |   test("404 al abrir un borrador que ya no está pendiente: se vuelve a la lista", async ({ page }) => {
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:140:43
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:140:43
 
     Error Context: test-results\flujos-api-real-Cliente-re-944c2-ta-el-mismo-estado-de-error\error-context.md
 
@@ -292,7 +292,7 @@ Running 35 tests using 12 workers
       147 |     await expect(page).toHaveURL(/\/mesa\/solicitudes\?api=real$/);
       148 |     await expect(page.getByRole("dialog")).toHaveCount(0);
       149 |   });
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:146:68
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:146:68
 
     Error Context: test-results\flujos-api-real-Cliente-re-00d6c-diente-se-vuelve-a-la-lista\error-context.md
 
@@ -312,7 +312,7 @@ Running 35 tests using 12 workers
       155 |     await expect(page.getByRole("alert")).toContainText("No pudimos cargar las solicitudes por aprobar.");
       156 |     await expect(page.getByRole("dialog")).toHaveCount(0);
       157 |   });
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:154:68
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:154:68
 
     Error Context: test-results\flujos-api-real-Cliente-re-97aa7-estado-de-error-sin-ventana\error-context.md
 
@@ -332,8 +332,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
 
     Error Context: test-results\flujos-api-real-Cliente-re-a979d--y-la-ventana-sigue-abierta\error-context.md
 
@@ -353,8 +353,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
 
     Error Context: test-results\flujos-api-real-Cliente-re-e3753--y-la-ventana-sigue-abierta\error-context.md
 
@@ -374,8 +374,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
 
     Error Context: test-results\flujos-api-real-Cliente-re-ca054--y-la-ventana-sigue-abierta\error-context.md
 
@@ -395,8 +395,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
 
     Error Context: test-results\flujos-api-real-Cliente-re-d246d--y-la-ventana-sigue-abierta\error-context.md
 
@@ -416,8 +416,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
 
     Error Context: test-results\flujos-api-real-Cliente-re-a1d50--y-la-ventana-sigue-abierta\error-context.md
 
@@ -437,8 +437,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
 
     Error Context: test-results\flujos-api-real-Cliente-re-2656c--y-la-ventana-sigue-abierta\error-context.md
 
@@ -458,8 +458,8 @@ Running 35 tests using 12 workers
       75 |   await expect(page.getByRole("dialog")).toBeVisible();
       76 | };
       77 | const campo = (page: Page) => page.getByLabel("Mensaje", { exact: true });
-        at abrirBorrador (C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
+        at abrirBorrador (C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:74:66)
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:162:7
 
     Error Context: test-results\flujos-api-real-Cliente-re-12d71--y-la-ventana-sigue-abierta\error-context.md
 
@@ -486,7 +486,7 @@ Running 35 tests using 12 workers
       173 |     await page.reload();
       174 |     await expect(page).toHaveURL(/\/mesa\/solicitudes\?api=real$/);
       175 |   });
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:172:82
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:172:82
 
     Error Context: test-results\flujos-api-real-Cliente-re-69135--decisión-vuelve-a-la-lista\error-context.md
 
@@ -513,7 +513,7 @@ Running 35 tests using 12 workers
       181 |     await page.getByRole("button", { name: "Reintentar" }).click();
       182 |     await expect(page.getByRole("heading", { name: "Solicitud rechazada" })).toBeVisible();
       183 |   });
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:180:43
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:180:43
 
     Error Context: test-results\flujos-api-real-Cliente-re-3a7c4-tado-error-con-«Reintentar»\error-context.md
 
@@ -540,7 +540,7 @@ Running 35 tests using 12 workers
       192 |       const id = new URL(page.url()).pathname.split("/")[2] ?? "";
       193 |       expect(id).toMatch(UUID);
       194 |       await expect.poll(() => p.map((x) => x.ruta)).toEqual([`/api/hilos/${id}`]);
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:191:26
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:191:26
 
     Error Context: test-results\flujos-api-real-Cliente-re-cebcf-nuevo-con-un-UUID-en-la-URL\error-context.md
 
@@ -567,7 +567,7 @@ Running 35 tests using 12 workers
       192 |       const id = new URL(page.url()).pathname.split("/")[2] ?? "";
       193 |       expect(id).toMatch(UUID);
       194 |       await expect.poll(() => p.map((x) => x.ruta)).toEqual([`/api/hilos/${id}`]);
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:191:26
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:191:26
 
     Error Context: test-results\flujos-api-real-Cliente-re-18ead-nuevo-con-un-UUID-en-la-URL\error-context.md
 
@@ -594,7 +594,7 @@ Running 35 tests using 12 workers
       192 |       const id = new URL(page.url()).pathname.split("/")[2] ?? "";
       193 |       expect(id).toMatch(UUID);
       194 |       await expect.poll(() => p.map((x) => x.ruta)).toEqual([`/api/hilos/${id}`]);
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:191:26
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:191:26
 
     Error Context: test-results\flujos-api-real-Cliente-re-71340-nuevo-con-un-UUID-en-la-URL\error-context.md
 
@@ -621,7 +621,7 @@ Running 35 tests using 12 workers
       203 |     await expect(page.getByText("Referencia provisional")).toBeVisible();
       204 |     await expect(page.getByText("PROV-0001")).toBeVisible();
       205 |     const cuerpo = JSON.parse(p[1]?.cuerpo ?? "{}") as { id_mensaje: string; texto: string };
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:202:58
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:202:58
 
     Error Context: test-results\flujos-api-real-Cliente-re-1b6c2-el-hilo-que-devuelve-la-API\error-context.md
 
@@ -648,7 +648,7 @@ Running 35 tests using 12 workers
       218 |       await expect(campo(page)).toHaveValue("No conecta la VPN");
       219 |       await campo(page).press("Enter");
       220 |       await expect(page.getByText("PROV-0001")).toBeVisible();
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
 
     Error Context: test-results\flujos-api-real-Cliente-re-63f12-ntento-repite-el-id-mensaje\error-context.md
 
@@ -675,7 +675,7 @@ Running 35 tests using 12 workers
       218 |       await expect(campo(page)).toHaveValue("No conecta la VPN");
       219 |       await campo(page).press("Enter");
       220 |       await expect(page.getByText("PROV-0001")).toBeVisible();
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
 
     Error Context: test-results\flujos-api-real-Cliente-re-06e8a-ntento-repite-el-id-mensaje\error-context.md
 
@@ -702,7 +702,7 @@ Running 35 tests using 12 workers
       218 |       await expect(campo(page)).toHaveValue("No conecta la VPN");
       219 |       await campo(page).press("Enter");
       220 |       await expect(page.getByText("PROV-0001")).toBeVisible();
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
 
     Error Context: test-results\flujos-api-real-Cliente-re-2d0e8-ntento-repite-el-id-mensaje\error-context.md
 
@@ -729,7 +729,7 @@ Running 35 tests using 12 workers
       218 |       await expect(campo(page)).toHaveValue("No conecta la VPN");
       219 |       await campo(page).press("Enter");
       220 |       await expect(page.getByText("PROV-0001")).toBeVisible();
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
 
     Error Context: test-results\flujos-api-real-Cliente-re-25304-ntento-repite-el-id-mensaje\error-context.md
 
@@ -756,7 +756,7 @@ Running 35 tests using 12 workers
       218 |       await expect(campo(page)).toHaveValue("No conecta la VPN");
       219 |       await campo(page).press("Enter");
       220 |       await expect(page.getByText("PROV-0001")).toBeVisible();
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
 
     Error Context: test-results\flujos-api-real-Cliente-re-5027c-ntento-repite-el-id-mensaje\error-context.md
 
@@ -783,7 +783,7 @@ Running 35 tests using 12 workers
       218 |       await expect(campo(page)).toHaveValue("No conecta la VPN");
       219 |       await campo(page).press("Enter");
       220 |       await expect(page.getByText("PROV-0001")).toBeVisible();
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:217:89
 
     Error Context: test-results\flujos-api-real-Cliente-re-58137-ntento-repite-el-id-mensaje\error-context.md
 
@@ -810,7 +810,7 @@ Running 35 tests using 12 workers
       231 |     await page.getByRole("button", { name: "Reintentar" }).click();
       232 |     await expect(page.getByText("PROV-0001")).toBeVisible();
       233 |   });
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:230:43
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:230:43
 
     Error Context: test-results\flujos-api-real-Cliente-re-22767--hay-error-con-«Reintentar»\error-context.md
 
@@ -839,7 +839,7 @@ Running 35 tests using 12 workers
       240 |     await expect(adjuntar).toHaveAttribute("data-tooltip", "No disponible: una captura puede mostrar datos personales");
       241 |     await expect(adjuntar).toHaveAccessibleDescription("No disponible: una captura puede mostrar datos personales");
       242 |     let selector = false;
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:239:28
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:239:28
 
     Error Context: test-results\flujos-api-real-Cliente-re-22e9d-sactivado-y-explica-por-qué\error-context.md
 
@@ -868,7 +868,7 @@ Running 35 tests using 12 workers
       256 |     await expect(detener).toHaveAccessibleDescription("No se puede detener una respuesta en curso");
       257 |     await detener.click();
       258 |     await page.keyboard.press("Escape");
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:255:27
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:255:27
 
     Error Context: test-results\flujos-api-real-Cliente-re-3cc38-tón-ni-Esc-cortan-la-espera\error-context.md
 
@@ -895,7 +895,7 @@ Running 35 tests using 12 workers
       268 |     await expect(aviso).toContainText("ext. 100");
       269 |     await expect(aviso).toContainText("No pude avisar a una persona del área; comunícate directamente con la mesa de TI.");
       270 |     await expect(aviso).not.toContainText("ya avisé");
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:267:25
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:267:25
 
     Error Context: test-results\flujos-api-real-Cliente-re-5f0aa-o-dice-«ya-avisé»-D-17-P-8-\error-context.md
 
@@ -922,7 +922,7 @@ Running 35 tests using 12 workers
       280 |     await expect(aviso).not.toContainText("lo pasé");
       281 |   });
       282 |
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:279:25
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:279:25
 
     Error Context: test-results\flujos-api-real-Cliente-re-93d5f--dice-que-lo-pasó-D-17-P-8-\error-context.md
 
@@ -949,7 +949,7 @@ Running 35 tests using 12 workers
       287 |   });
       288 | });
       289 |
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:286:43
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:286:43
 
     Error Context: test-results\flujos-api-real-Cliente-re-b34c2-o-el-texto-es-el-del-diseño\error-context.md
 
@@ -982,7 +982,7 @@ Running 35 tests using 12 workers
       298 |   for (const marca of ["PROV-0039", "ALFA-TI-2026-", "ya-decidida", "Datos de ejemplo", "Sale humo del cuarto de servidores", "api=real"]) {
       299 |     expect(todo, `el paquete contiene «${marca}»`).not.toContain(marca);
       300 |   }
-        at C:\Users\ksfga\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:297:16
+        at C:\Users\<usuario>\vscode\github\Intel-Project-Module-04-worktrees\frontend-conectar\frontend\e2e\flujos\api-real.spec.ts:297:16
 
     Error Context: test-results\flujos-api-real-el-paquete-5bc22-ae-el-simulado-ni-sus-datos\error-context.md
 

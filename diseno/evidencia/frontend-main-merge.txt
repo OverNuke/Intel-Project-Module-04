@@ -1,6 +1,6 @@
 # main tras el merge local (commit f1c7b0f, 2026-12-07 10:46:27)
 $ (backend) uv run pytest -q
-warning: `VIRTUAL_ENV=C:\Users\ksfga\vscode\github\Intel-Project-Module-04\backend\.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+warning: `VIRTUAL_ENV=C:\Users\<usuario>\vscode\github\Intel-Project-Module-04\backend\.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
 ........................................................................ [  4%]
 ........................................................................ [  9%]
 ........................................................................ [ 14%]

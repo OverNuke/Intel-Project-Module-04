@@ -27,8 +27,8 @@ puntos: el detalle por prueba está en la sección (2).
 
 ===== (2) Detalle por prueba =====
 ============================= test session starts =============================
-platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\ksfga\vscode\github\Intel-Project-Module-04\backend\.venv\Scripts\python.exe
-rootdir: C:\Users\ksfga\vscode\github\Intel-Project-Module-04\backend
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\<usuario>\vscode\github\Intel-Project-Module-04\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\<usuario>\vscode\github\Intel-Project-Module-04\backend
 configfile: pyproject.toml
 plugins: anyio-4.16.0, langsmith-0.16.6
 collecting ... collected 124 items

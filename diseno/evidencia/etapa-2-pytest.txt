@@ -5,8 +5,8 @@ No prueban nada con Gemini ni con red: los modelos, el correo y los festivos son
 Enmascarado: en los identificadores de pruebas parametrizadas, el carácter arroba se reemplazó por [arroba] (correos sintéticos .example y decoradores de Python). No hay otro cambio en la salida.
 
 ============================= test session starts =============================
-platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\ksfga\vscode\github\Intel-Project-Module-04\backend\.venv\Scripts\python.exe
-rootdir: C:\Users\ksfga\vscode\github\Intel-Project-Module-04\backend
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\<usuario>\vscode\github\Intel-Project-Module-04\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\<usuario>\vscode\github\Intel-Project-Module-04\backend
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0, langsmith-0.16.6
