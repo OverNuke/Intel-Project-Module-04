@@ -1,0 +1,31 @@
+Imagen de la aplicación (API + web) construida y ejecutada en local (2026-12-08), con despliegue/app/Dockerfile.
+Orden: docker build --platform linux/amd64 --provenance=false -f despliegue/app/Dockerfile -t ariadna-app:prueba .
+Ejecución: docker run con ARIADNA_AGENTES=simulados, LANGSMITH_TRACING=false y tres claves de cuentas inventadas y aleatorias.
+Las peticiones llevan la cabecera X-Forwarded-Proto: https para imitar a Cloud Run, que termina el TLS.
+Prueba: la imagen arranca, sirve la web y la API, y la cookie sale con Secure detrás del proxy.
+NO prueba: Gemini real, `mesa` en la nube, Cloud Run ni el límite real de memoria con modelos (la cifra de memoria es en reposo con agentes simulados).
+
+docker run: ok
+GET /api/salud: 200 {"estado":"ok","agentes":"simulados"}
+GET / : 200 text/html; charset=utf-8 | tiene #app: True
+CSP: default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; i ...
+login con X-Forwarded-Proto https: 200 | Secure: True | HttpOnly: True | SameSite: ['SameSite=strict']
+login SIN X-Forwarded-Proto (referencia): 200 | Secure: False
+clave incorrecta: 401
+GET /api/sesion con la cookie: 200 {"nombre":"Ana Ruiz","correo":"ana.ruiz@alfa.example","rol":"usuario","expiraEn":"2026-12-08T23:13:2
+POST mensaje: 200 {"id":"3d4f57d3-207d-4d33-9283-cdb26e8de028","estado":"en_revision","mensajes":[{"id":"111c50b6-e167-4e34-8444-f00249d6b996:usuario","autor"
+usuario del proceso: 10001
+.env o .db en /app: ninguno (fuera de estado-api)
+web compilada: assets index.html
+estado-api escribible: si
+memoria: 122.4MiB / 1.86GiB
+claves en los registros: False
+--- registro (ultimas lineas)
+INFO:     172.17.0.1:60376 - "POST /api/sesion HTTP/1.1" 200 OK
+INFO:     172.17.0.1:60388 - "POST /api/sesion HTTP/1.1" 401 Unauthorized
+INFO:     172.17.0.1:60404 - "GET /api/sesion HTTP/1.1" 200 OK
+INFO:     172.17.0.1:60406 - "POST /api/hilos/3d4f57d3-207d-4d33-9283-cdb26e8de028/mensajes HTTP/1.1" 200 OK
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
