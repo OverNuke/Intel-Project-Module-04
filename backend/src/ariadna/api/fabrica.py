@@ -53,12 +53,15 @@ def crear_app(
         raise ConfiguracionDeEntorno("ARIADNA_AGENTES debe ser gemini o simulados")
     contacto = (entorno.get("ARIADNA_CONTACTO_SOLICITANTE") or "").strip() or CONTACTO_SINTETICO
     carpeta = carpeta or CARPETA
+    anotar = Salida(sys.stderr, entorno).escribir
 
     if modo == "simulados":
         escribir(AVISO_SIMULADOS)
-        real = crear_aplicacion(entorno, carpeta, agentes=_agentes_simulados(), festivos=FestivosSimulados([]))
+        real = crear_aplicacion(
+            entorno, carpeta, agentes=_agentes_simulados(), festivos=FestivosSimulados([]), anotar=anotar
+        )
     else:
-        real = crear_aplicacion(entorno, carpeta)
+        real = crear_aplicacion(entorno, carpeta, anotar=anotar)
 
     # Las cuentas de ejemplo se (re)crean en cada arranque: con disco que no persiste (Cloud Run) siguen existiendo.
     acceso = Acceso(AccesoDB(carpeta / "acceso.db"), reloj=real.ctx.reloj, costo=costo_de_clave)
@@ -77,5 +80,5 @@ def crear_app(
 
     return construir_app(
         real.ctx, acceso=acceso, contacto=contacto, agentes=modo, dist=dist, al_cerrar=cerrar,
-        anotar=Salida(sys.stderr, entorno).escribir,
+        anotar=anotar,
     )

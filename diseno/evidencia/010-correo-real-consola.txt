@@ -1,0 +1,21 @@
+Spec 010, prueba real (CA-10, parcial). Ejecutada por Keff el 2026-12-08 desde la rama sdd/correo-real, sin commit.
+Transcripcion de la captura 010-correo-real-consola.png (se omite la linea del comando, que contiene rutas locales).
+La direccion aparece enmascarada por el programa. Datos de la solicitud: sinteticos.
+
+Ariadna · consola · empresa ALFA · hilo consola-2306166d
+  empresa: ALFA
+  mesa: el servidor no respondió (RuntimeError); se usa stdio local (MESA_TRANSPORT=stdio, MESA_EMPRESA_ID=ALFA).
+  mesa (stdio local): responde; herramientas: consultar_catalogo
+  la integración MCP en línea NO está demostrada en esta ejecución
+  modelos: principal=gemini-3.1-flash-lite · redactor=gemini-3.5-flash · respaldo=gemini-3.5-flash-lite
+  festivos: Nager.Date con 2 reintentos (1 y 3 s); si fallan, el SLA se calcula sin festivos
+  correo: REAL (SMTP); lo dirigido a TI llega a k***@gmail.com, lo demás sigue simulado; «enviado» significa aceptado por el servidor, no entregado
+Límite declarado: el correo es REAL para el contacto de TI; /correos muestra solo lo simulado.
+Comandos: /estado /aprobar /rechazar /expirar /correos /nuevo /salir
+> Hay fuego en la sala
+Ariadna> Esto parece una emergencia. Si hay alguien en peligro, llama ahora al 911 y a ext. 100. Ariadna no atiende emergencias; ya avisé a una persona.
+[resultado: transferido]
+
+Que demuestra: en modo real, una emergencia termina transferida y el servidor de correo acepto el aviso.
+Que NO demuestra: la llegada al buzon (falta la captura del correo, con las direcciones tapadas), el caso de
+prioridad critica ni la integracion MCP en linea.
