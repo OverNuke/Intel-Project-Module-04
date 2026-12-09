@@ -1,7 +1,7 @@
 // Cliente simulado de la Api. ES UN DOBLE DE PRUEBA DEL FRONTEND, no la lógica de Ariadna:
 //   - no implementa BR-11 (folio solo al aprobar) ni FR-25 (plazo de 24 h), solo permite ejercitar las pantallas;
 //   - qué mensaje es una emergencia o un escalamiento lo decidiría el backend (BR-5, BR-13, BR-18);
-//     aquí las frases de ejemplo del canvas disparan su situación (preguntas-abiertas Q-21).
+//     aquí las frases de ejemplo del canvas disparan su situación (preguntas abiertas del frontend, Q-21; fuera del repo).
 // El cliente real es `http-api.ts`; este solo existe en desarrollo y en las pruebas (no entra a producción).
 import type { Borrador, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 import { hiloVacio, horaDeLaCiudad, solucionDiceAlgo, TEXTO } from "../domain/index.ts";

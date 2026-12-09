@@ -7,7 +7,7 @@ const reloj = { ahora: () => AHORA };
 const api = (escenario?: Parameters<typeof crearApiSimulada>[0] extends infer O ? (O extends { escenario?: infer E } ? E : never) : never) =>
   crearApiSimulada({ reloj, escenario, latenciaMs: 0 });
 
-// Esto es un doble de prueba del backend (preguntas-abiertas Q-21, L4 de odd/tasks/frontend-v1.md):
+// Esto es un doble de prueba del backend (Q-21 y L4 del registro de la tarea frontend-v1, fuera del repo):
 // no implementa BR-11 ni FR-25, solo permite ejercitar el frontend.
 test.describe("Api simulada: solicitudes por aprobar", () => {
   test("seis borradores, el que vence antes primero, con los plazos del canvas", async () => {

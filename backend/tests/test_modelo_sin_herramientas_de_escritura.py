@@ -1,4 +1,4 @@
-"""El modelo no recibe `registrar_ticket` ni `avisar_por_correo` (spec 004 C14; SRS BR-11, D-03; diseno/gobernanza.md).
+"""El modelo no recibe `registrar_ticket` ni `avisar_por_correo` (spec 004 C14; SRS BR-11, D-03; documento de gobernanza, fuera del repo).
 
 Es cierto hoy por estructura: ningun agente tiene herramientas enlazadas y las escrituras las llama el codigo.
 LIMITE DECLARADO: con un modelo real (Gemini) y `consultar_catalogo` enlazada es de la etapa 3 y queda NO PROBADO.
@@ -35,7 +35,7 @@ def test_ninguna_herramienta_de_escritura_esta_en_la_lista_permitida_del_modelo(
 
 
 def test_solo_el_clasificador_lleva_consultar_catalogo():
-    # Se enlaza en la etapa 3: aqui solo queda declarado quien la podra usar (diseno/gobernanza.md).
+    # Se enlaza en la etapa 3: aqui solo queda declarado quien la podra usar (documento de gobernanza, fuera del repo).
     assert {a: h for a, h in HERRAMIENTAS_PERMITIDAS.items() if h} == {"clasificador": ("consultar_catalogo",)}
 
 

@@ -1,4 +1,4 @@
-"""Prompts de los cuatro agentes (adaptados de los de la Unidad 3, banco-contexto/Ariadna.json).
+"""Prompts de los cuatro agentes (adaptados de los de la Unidad 3, el flujo Ariadna.json de n8n, fuera del repo).
 
 Texto puro: este modulo no importa LangChain ni nada del proyecto salvo los contratos.
 Cambios respecto a U3 (a proposito):

@@ -1,6 +1,6 @@
 // Iconos: sprite SVG en línea (<use href="#i-nombre">), Lucide en contorno.
 // Los 50 iconos del sistema vienen de `icons/simbolos-sistema.ts`; los 12 que usa el canvas y el sistema
-// aún no tiene (PENDIENTES DE APROBACIÓN, preguntas-abiertas Q-07) de `icons/simbolos-pendientes.ts`.
+// aún no tiene (PENDIENTES DE APROBACIÓN, preguntas abiertas del frontend, Q-07; fuera del repo) de `icons/simbolos-pendientes.ts`.
 import { SIMBOLOS_SISTEMA } from "../icons/simbolos-sistema.ts";
 import { SIMBOLOS_PENDIENTES } from "../icons/simbolos-pendientes.ts";
 import { crudo, Seguro } from "./html.ts";

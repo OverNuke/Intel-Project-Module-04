@@ -3,10 +3,10 @@
 export const MOTIVO_VACIO = "Escribe un mensaje para enviar";
 export const MOTIVO_CERRADO = "Hilo cerrado";
 export const MOTIVO_ADJUNTO = "PNG o JPG · hasta 5 MB";
-// Textos que NO están en el canvas: aprobados por Keff (docs/preguntas-abiertas.md Q-31).
+// Textos que NO están en el canvas: aprobados por Keff (preguntas abiertas del frontend, Q-31; fuera del repo).
 export const MOTIVO_SIN_ADJUNTOS = "Desactivado por privacidad";
 export const MOTIVO_SIN_DETENER = "No se puede detener una respuesta en curso";
-// Textos nuevos aprobados por Keff el 2026-12-07 (docs/preguntas-abiertas.md Q-34).
+// Textos nuevos aprobados por Keff el 2026-12-07 (preguntas abiertas del frontend, Q-34; fuera del repo).
 export const MAX_MENSAJE = 4000;
 export const MOTIVO_LARGO = `Tu mensaje supera los ${MAX_MENSAJE} caracteres. Acórtalo para enviarlo.`;
 export const AVISO_INTERRUMPIDO = "Esta conversación se interrumpió. Recarga la página para ver cómo quedó.";

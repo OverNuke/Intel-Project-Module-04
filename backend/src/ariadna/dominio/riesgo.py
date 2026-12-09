@@ -2,7 +2,7 @@
 
 Requisitos: BR-13, BR-18, FR-47, D-14, P-5.
 
-Porta banco-contexto/codigo-modulo-03/evaluar_escalamiento.js. Los patrones
+Porta evaluar_escalamiento.js de la Unidad 3 (codigo fuera del repo). Los patrones
 llegan como filas de la tabla politica_escalamiento de la empresa y se aplican
 sobre texto normalizado (minusculas y sin acentos).
 """

@@ -2,7 +2,7 @@
 
 El script usa solo la biblioteca estandar, para correr desde otra red sin instalar nada. Aqui se prueba contra un
 servidor falso que imita lo que hace `mesa` por HTTP (401 sin token, sesion MCP, JSON o SSE). La prueba contra el
-servidor real esta en `odd/tasks/despliegue-mesa.md` (Evidencia).
+servidor real esta en el registro de la tarea despliegue-mesa (fuera del repo) (Evidencia).
 """
 
 import importlib.util

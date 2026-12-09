@@ -1,4 +1,4 @@
-// PENDIENTE DE APROBACIÓN del equipo del sistema de diseño (frontend/docs/preguntas-abiertas.md, Q-07).
+// PENDIENTE DE APROBACIÓN del equipo del sistema de diseño (preguntas abiertas del frontend, Q-07; fuera del repo).
 // Iconos que usan los tableros y que no están en el sprite v1.5.2. Geometría Lucide tomada de los sprites
 // embebidos en los tableros del canvas. Cuando el sistema los incorpore, se borra este archivo.
 export const SIMBOLOS_PENDIENTES: Readonly<Record<string, string>> = {

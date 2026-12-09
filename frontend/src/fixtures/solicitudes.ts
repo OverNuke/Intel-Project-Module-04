@@ -46,7 +46,7 @@ export function detalleDePROV0039(venceEn: string): Borrador {
   };
 }
 
-/** Los demás borradores: solo lo que muestra la lista; el resto es «No indicado» (preguntas-abiertas Q-22). */
+/** Los demás borradores: solo lo que muestra la lista; el resto es «No indicado» (preguntas abiertas del frontend, Q-22; fuera del repo). */
 export function detalleParcial(s: SolicitudDeEjemplo, venceEn: string): Borrador {
   return {
     referencia: s.referencia,

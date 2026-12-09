@@ -1,4 +1,4 @@
-// Cliente real de la Api. La fuente de verdad de rutas, JSON y códigos es `sdd/cambios/006-api-http/spec.md`.
+// Cliente real de la Api. La fuente de verdad de rutas, JSON y códigos es la spec 006-api-http (fuera del repo; resumen en frontend/docs/api-contract.md).
 // El servidor sirve la web y la API desde el mismo origen. La identidad es una cookie de sesión HttpOnly (SDD 007):
 // el código no la lee ni la guarda; solo manda `credentials: "same-origin"`.
 //

@@ -1,4 +1,4 @@
-"""Lista permitida de herramientas del modelo (spec 004 C14; diseno/gobernanza.md, seccion 5).
+"""Lista permitida de herramientas del modelo (spec 004 C14; documento de gobernanza, seccion 5, fuera del repo).
 
 Cada agente con modelo recibe SOLO las herramientas de esta lista. Hoy ninguna esta enlazada a un modelo:
 `consultar_catalogo` se enlaza en la etapa 3 y solo la lleva el Clasificador. Las herramientas de escritura

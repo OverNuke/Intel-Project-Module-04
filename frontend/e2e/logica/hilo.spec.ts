@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { ESTADOS_DE_HILO, hiloVacio, aplicarEvento, vistaDeHilo, type EstadoDeHilo, type Hilo } from "../../src/domain/hilo.ts";
 
 // Las 17 situaciones del canvas (página B). Las transiciones son un doble de prueba del frontend:
-// la lógica real (BR-5, BR-13, BR-18) es del backend (preguntas-abiertas Q-21).
+// la lógica real (BR-5, BR-13, BR-18) es del backend (preguntas abiertas del frontend, Q-21; fuera del repo).
 const LAS_17: EstadoDeHilo[] = [
   "procesando", "seguimiento", "en_revision", "aprobada", "rechazada", "sin_respuesta_24h", "emergencia",
   "escalamiento", "prioridad_critica", "preguntas_agotadas", "pidio_persona", "confidencial", "falla_modelo",

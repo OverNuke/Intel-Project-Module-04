@@ -1,4 +1,4 @@
-"""Nodos del grafo (diseno/agente.md; plan seccion 4).
+"""Nodos del grafo (diseno del agente y plan seccion 4, fuera del repo).
 
 `crear_nodos` recibe los puertos (P-20) y devuelve un diccionario nombre -> funcion.
 Cada nodo recibe el estado y devuelve SOLO lo que cambia. Los nodos con efecto externo

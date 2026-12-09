@@ -1,6 +1,6 @@
 // Hilo del chat y su máquina de estados.
 //
-// IMPORTANTE (preguntas-abiertas Q-21): el canvas muestra 17 situaciones pero no las transiciones. Las que
+// IMPORTANTE (preguntas abiertas del frontend, Q-21; fuera del repo): el canvas muestra 17 situaciones pero no las transiciones. Las que
 // están aquí son las que necesita el frontend para pintar cada situación; no son la lógica de Ariadna.
 // Qué mensaje es una emergencia, un escalamiento o una prioridad crítica lo decide el backend
 // (BR-5, BR-13, BR-15, BR-18); el frontend solo recibe el resultado.

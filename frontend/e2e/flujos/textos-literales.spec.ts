@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // Criterio de aceptación: los textos son idénticos, carácter por carácter, a los de los tableros.
@@ -7,11 +7,21 @@ import { join, resolve } from "node:path";
 // página: aviso fijo, conversación, campo de mensaje, banda de tareas y ventanas. Se excluyen solo lo que no es texto
 // de pantalla: los textos para lector de pantalla (`.sr`), lo que el CSS oculta, y el chip «Datos de ejemplo»
 // (no va en la app, Q-03). Los tooltips son atributos (`data-tooltip`) y los cubren las pruebas de flujo.
-const CANVAS = join("..", "banco-contexto", "Ariadna-Aprobación-mesa-y-estados-chat-project");
+// El proyecto no instala @types/node: se declara solo lo que se usa.
+declare const process: { env: Record<string, string | undefined> };
+// Los tableros exportados no viajan en el repo: ARIADNA_TABLEROS apunta a la carpeta que tiene canvas.json y los .dc.html.
+// Sin la variable (o sin canvas.json) la prueba se omite con un aviso y el resto de `npm test` no cambia.
+const CANVAS = process.env.ARIADNA_TABLEROS ? resolve(process.env.ARIADNA_TABLEROS) : "";
+const HAY_TABLEROS = CANVAS !== "" && existsSync(join(CANVAS, "canvas.json"));
+const AVISO_SIN_TABLEROS = "Se omite: defina ARIADNA_TABLEROS con la carpeta de los tableros exportados (canvas.json y .dc.html).";
+if (!HAY_TABLEROS) console.warn(`[textos-literales.spec.ts] ${AVISO_SIN_TABLEROS}`);
+test.skip(!HAY_TABLEROS, AVISO_SIN_TABLEROS);
 
 interface Tablero { file: string; w: number; h: number }
 const tableros = new Map<string, Tablero>(
-  (JSON.parse(readFileSync(join(CANVAS, "canvas.json"), "utf-8")) as { artboards: Tablero[] }).artboards.map((a) => [a.file.replace(".dc.html", ""), a]),
+  HAY_TABLEROS
+    ? (JSON.parse(readFileSync(join(CANVAS, "canvas.json"), "utf-8")) as { artboards: Tablero[] }).artboards.map((a) => [a.file.replace(".dc.html", ""), a])
+    : [],
 );
 
 type Preparar = (p: Page) => Promise<void>;

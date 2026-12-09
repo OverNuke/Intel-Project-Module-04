@@ -1,6 +1,6 @@
 // Color y texto del SLA («Vence en»). Regla del encargo (§7):
 // error si queda menos de 1 h o ya venció; advertencia si queda menos de 4 h; neutro en el resto.
-// El tablero usa la clase `tone-muted` para «el resto» (preguntas-abiertas Q-19).
+// El tablero usa la clase `tone-muted` para «el resto» (preguntas abiertas del frontend, Q-19; fuera del repo).
 // Es solo presentación: el plazo lo calcula el backend, el frontend no lo decide.
 
 export const MINUTO_MS = 60_000;

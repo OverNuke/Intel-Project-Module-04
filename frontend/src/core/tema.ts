@@ -1,5 +1,5 @@
 // Tema claro por defecto (data-theme="azul"). El oscuro es una EXTENSIÓN PROPUESTA, pendiente de aprobación
-// del sistema de diseño (preguntas-abiertas Q-12 y Q-17). No hay interruptor visible: el canvas no lo trae.
+// del sistema de diseño (preguntas abiertas del frontend, Q-12 y Q-17; fuera del repo). No hay interruptor visible: el canvas no lo trae.
 // Se activa con `?modo=oscuro` y se recuerda en localStorage (solo guarda «oscuro»; nunca texto del usuario).
 const CLAVE = "ariadna.modo";
 

@@ -1,7 +1,7 @@
 """Guardian: enmascara datos personales y credenciales antes de cualquier modelo,
 y marca los mensajes que no deben llegar a un agente.
 
-Porta banco-contexto/codigo-modulo-03/nodo_guardian.js (FR-5, FR-7, BR-8, BR-9, BR-10).
+Porta nodo_guardian.js de la Unidad 3 (codigo fuera del repo) (FR-5, FR-7, BR-8, BR-9, BR-10).
 Es un filtro por patrones: solo se puede afirmar para los patrones probados (H-6).
 
 Criterio heredado de U3: enmascarar de mas es el error aceptable; dejar a la

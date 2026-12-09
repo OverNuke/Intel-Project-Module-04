@@ -1,4 +1,4 @@
-"""Forma del grafo (criterio 23): sus nodos y aristas son los del diagrama de `diseno/agente.md`.
+"""Forma del grafo (criterio 23): sus nodos y aristas son los del diagrama de el diseno del agente (fuera del repo).
 
 Las cuatro aristas marcadas como "falla del modelo" no estan en el diagrama: son la consecuencia
 de FR-27 y BR-14(c) (principal, respaldo, y si ambos fallan, transferir). Si el diseno cambia,

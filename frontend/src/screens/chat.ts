@@ -265,7 +265,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
       hilo = h;
     } catch {
       if (!vivo) return;
-      // Texto del título fuera del canvas, aprobado por Keff (docs/preguntas-abiertas.md Q-33).
+      // Texto del título fuera del canvas, aprobado por Keff (preguntas abiertas del frontend, Q-33; fuera del repo).
       regionHilo.innerHTML = alerta({
         tono: "error", icono: "octagon-alert", titulo: "No pudimos cargar la conversación.", detalle: "Revisa tu conexión e inténtalo de nuevo.", role: "alert",
         accion: boton({ variante: "primary", texto: "Reintentar", icono: "rotate-cw", extra: { "data-accion": "reintentar-hilo" } }),

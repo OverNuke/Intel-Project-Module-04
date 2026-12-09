@@ -1,6 +1,6 @@
 // Textos fijos del chat, copiados literalmente de los tableros del canvas (encargo §7: «Copia los textos de
 // cada situación literalmente desde los tableros. No los reescribas.»). Una prueba los compara carácter por
-// carácter con los `.dc.html` de `banco-contexto/` (e2e/flujos/textos-literales.spec.ts).
+// carácter con los `.dc.html` de los tableros (carpeta ARIADNA_TABLEROS) (e2e/flujos/textos-literales.spec.ts).
 import type { Fragmento } from "./borrador.ts";
 import type { Prioridad } from "./solicitud.ts";
 import { formatearFechaLimite } from "./fechas.ts";
