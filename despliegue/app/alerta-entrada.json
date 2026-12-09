@@ -1,0 +1,29 @@
+{
+  "displayName": "Ariadna: alguien entro al sistema",
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Solicitudes a ariadna-app",
+      "conditionThreshold": {
+        "filter": "metric.type=\"run.googleapis.com/request_count\" AND resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"ariadna-app\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "0s"
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "1800s"
+  },
+  "documentation": {
+    "mimeType": "text/markdown",
+    "content": "Alguien abrio ariadna-app (puede ser el profesor o una prueba propia). El servicio se despierta solo; la primera carga puede tardar. Para dejarlo despierto unas horas, sube --min-instances a 1 en mesa y en ariadna-app (y vuelve a 0 al terminar)."
+  }
+}

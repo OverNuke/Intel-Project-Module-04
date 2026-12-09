@@ -1,0 +1,17 @@
+# Lista permitida: solo entra al contexto lo que la imagen necesita. Nunca .env, bases de datos ni estado local.
+*
+!backend/requirements.txt
+!backend/src
+!backend/mcp_mesa
+!backend/datos
+!frontend
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+**/__pycache__
+**/.env
+**/.env.*
+**/*.db
+**/*.db-*
+backend/estado-*
