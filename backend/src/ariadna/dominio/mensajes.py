@@ -348,3 +348,24 @@ def correo_escalamiento(
         lineas += ["", omitida]
     lineas += ["", f"Para ver el detalle completo: ver {id_hilo}"]
     return f"[Ariadna · ESCALAMIENTO · {tipo}] {empresa_id} {id_hilo}", "\n".join(lineas)
+
+
+# --- BR-8: aviso cuando se oculto una credencial (spec 011)
+
+_ADVERTENCIA_DE_CREDENCIAL = (
+    "Oculté una contraseña o clave que venía en tu mensaje. No la compartas por este canal; si es real, cámbiala."
+)
+_SEPARADOR = "\n\n"
+
+
+def con_advertencia_de_credencial(respuesta: str) -> str:
+    """La advertencia va ANTES: la respuesta puede terminar en una pregunta de hasta 80 palabras (FR-24, D-30)."""
+    return f"{_ADVERTENCIA_DE_CREDENCIAL}{_SEPARADOR}{respuesta}"
+
+
+def separar_advertencia(texto: str) -> tuple[str | None, str]:
+    """(advertencia, respuesta) de un texto guardado; la advertencia es `None` si no la lleva."""
+    inicio = _ADVERTENCIA_DE_CREDENCIAL + _SEPARADOR
+    if texto.startswith(inicio):
+        return _ADVERTENCIA_DE_CREDENCIAL, texto.removeprefix(inicio)
+    return None, texto

@@ -101,7 +101,10 @@ def _conversacion(id_hilo: str, filas: list[dict[str, Any]], valores: Mapping[st
         if fila["texto_enmascarado"] is not None:
             salida.append(_mensaje(f"{fila['id_mensaje']}:usuario", "usuario", fila["texto_enmascarado"]))
         if fila["respuesta"] is not None:
-            salida.append(_mensaje(f"{fila['id_mensaje']}:ariadna", "ariadna", fila["respuesta"]))
+            advertencia, respuesta = mensajes.separar_advertencia(fila["respuesta"])
+            if advertencia:  # BR-8: mensaje propio, antes de la respuesta (spec 011)
+                salida.append(_mensaje(f"{fila['id_mensaje']}:aviso", "ariadna", advertencia))
+            salida.append(_mensaje(f"{fila['id_mensaje']}:ariadna", "ariadna", respuesta))
     if decision:
         salida.append(decision)
     return salida

@@ -187,6 +187,10 @@ def enviar_mensaje(
             )
         respuesta = desborde or leer_respuesta(ctx.grafo.get_state(config))
 
+    # BR-8: se avisa que se oculto una credencial. No en una emergencia: nada debe distraer de las instrucciones.
+    if "credencial" in resultado.avisos and salida is not Salida.EMERGENCIA:
+        respuesta = Respuesta(mensajes.con_advertencia_de_credencial(respuesta.respuesta), respuesta.resultado)
+
     # La conversacion que pinta la web (spec 006): solo el texto enmascarado.
     registro.guardar_mensaje(
         empresa_id, id_mensaje, id_hilo, recibido_en, respuesta.respuesta,

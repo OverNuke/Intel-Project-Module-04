@@ -44,16 +44,59 @@ _NO_NOMBRE = frozenset({
 _INI = r"(?<![^\W_])"
 _FIN = r"(?![^\W_])"
 
-# --- Credenciales: "mi clave es X", "token: X" y cadenas largas tipo token.
+# --- Credenciales: "mi clave es X", "token: X" y cadenas largas tipo token (spec 011).
+# Es una lista finita de formas (H-6). Tres pasadas, en este orden: el patron de U3 y dos mas anchas.
+# Las nuevas solo pueden ocultar MAS: nunca sustituyen al patron de U3 ni parten otro dato personal.
+_PALABRA_CLAVE = (
+    r"(clave|contraseña|contrasenia|contrasena|password|passwd|passw|pwd|token|pin|llave|api[ -]?key|credenciales)"
+)
+_PALABRA = r"[^\W_]+"
+# Hasta dos palabras como "nueva" o "temporal" entre la palabra clave y lo que sigue.
+_MODIFICADOR = (
+    r"(?:\s+(?:nueva|nuevo|temporal|actual|anterior|vieja|viejo|new|old|current)" + _FIN + r"){0,2}"
+)
+# "de mi correo corporativo de ventas": hasta cinco palabras tras "de", "del" o "para".
+_INICIO_COMPLEMENTO = r"\s+(?:de|del|para)\s+(?:(?:mi|su|tu|la|el)\s+)?" + _PALABRA
+_OTRA_PALABRA = r"(?:\s+(?!(?:es|son|is|era)" + _FIN + r")" + _PALABRA + r")"
+
 # El valor llega hasta una conjuncion, coma o fin de linea (maximo 5 palabras).
 _PARAR = r"(?:y|e|pero|porque|que|ya|no|and|but|so|cuando|para|con|en|se|me|le|lo)"
-_CREDENCIAL_FRASE = re.compile(
+_VALOR = r"[^\s,;]+(?:[ \t]+(?!" + _PARAR + _FIN + r")[^\s,;]+){0,4}"
+
+# 1) El patron de U3, sin cambios.
+_CREDENCIAL_U3 = re.compile(
     _INI + r"(clave|contraseña|contrasena|password|passwd|pwd|token|pin|llave|api[ -]?key)"
     r"((?:\s+(?:de|del|para)\s+(?:(?:mi|su|tu|la|el)\s+)?[^\W_]+(?:\s+[^\W_]+)?)?)"
     r"(\s+(?:es|son|is)\s+|\s*[:=]\s*)"
-    r"([^\s,;]+(?:[ \t]+(?!" + _PARAR + _FIN + r")[^\s,;]+){0,4})",
+    r"(" + _VALOR + r")",
     re.IGNORECASE,
 )
+
+# 2) Conector claro, con mas formas: se oculta lo que sigue, sea lo que sea.
+_CREDENCIAL_FRASE = re.compile(
+    _INI + _PALABRA_CLAVE
+    + r"(" + _MODIFICADOR + r"(?:" + _INICIO_COMPLEMENTO + _OTRA_PALABRA + r"{0,4})?" + _MODIFICADOR + r")"
+    r"(\s+(?:es|son|is)(?:\s*:\s*|\s+)|\s*[:=]\s*)"
+    r"(?!\[CLAVE\])(" + _VALOR + r")",
+    re.IGNORECASE,
+)
+
+# 3) Conector debil ("a", "era", "->", una coma o nada): solo se oculta una palabra que PARECE una clave:
+#    4 caracteres o mas, con un numero o un simbolo, sin contar la puntuacion final.
+#    La condicion va dentro del patron para que, si una palabra no cumple, se sigan probando las siguientes.
+_PARECE_CLAVE = (
+    r"(?=[^\s,;]*?(?:[\d@#$%^&*_+=]|![^\s,;.!?)]))"
+    r"[^\s,;]{3,}[^\s,;.:?)\]»\"']"
+)
+_CREDENCIAL_SUELTA = re.compile(
+    _INI + _PALABRA_CLAVE
+    # Los "?" hacen perezosas las partes opcionales: gana la primera palabra que parezca una clave.
+    + r"(" + _MODIFICADOR + r"(?:" + _INICIO_COMPLEMENTO + _OTRA_PALABRA + r"{0,4}?)??" + _MODIFICADOR + r")"
+    r"(\s+(?:a|era|eran|qued[oó]\s+como)(?:\s*[:=]\s*|\s+)|\s*->\s*|\s*,\s*|\s+)"
+    r"(?!\[CLAVE\])(" + _PARECE_CLAVE + r")",
+    re.IGNORECASE,
+)
+
 # Diferencia con U3: en tokens, CURP y RFC el limite solo excluye digitos.
 # Un limite "de letra" enmascararia menos que U3.
 _TOKEN_PREFIJO = re.compile(
@@ -139,12 +182,37 @@ class ResultadoGuardian:
     avisos: tuple[str, ...]
 
 
+def _ocultar(patron: re.Pattern[str], texto: str) -> tuple[str, int]:
+    """Cambia por [CLAVE] el valor (grupo 4) de cada coincidencia. Si el valor empieza o termina dentro de otro
+    dato (una tarjeta, un telefono, un nombre), oculta el dato entero: cortarlo dejaria el resto a la vista."""
+    otros = (*(p for p, _ in _DATOS_PERSONALES), _NOMBRE_CON_DISPARADOR, _NOMBRE_DE_LISTA)
+    datos = sorted(m.span() for otro in otros for m in otro.finditer(texto))
+    partes: list[str] = []
+    copiado = cuantas = 0
+    for coincidencia in patron.finditer(texto):
+        inicio, fin = coincidencia.span(4)
+        for desde, hasta in datos:  # van ordenados: asi se encadenan los que se solapan
+            if desde < fin < hasta:
+                fin = hasta
+        for desde, hasta in reversed(datos):  # hacia atras: el complemento pudo llevarse el primer grupo
+            if desde < inicio < hasta:
+                inicio = desde
+        if fin <= copiado:
+            continue
+        partes += [texto[copiado:max(inicio, copiado)], "[CLAVE]"]
+        copiado = fin
+        cuantas += 1
+    return "".join(partes) + texto[copiado:], cuantas
+
+
 def _enmascarar_credenciales(texto: str) -> tuple[str, bool]:
     # subn devuelve el texto nuevo y cuantos reemplazos hizo.
-    texto, en_frase = _CREDENCIAL_FRASE.subn(r"\1\2\3[CLAVE]", texto)
+    texto, de_u3 = _CREDENCIAL_U3.subn(r"\1\2\3[CLAVE]", texto)
+    texto, en_frase = _ocultar(_CREDENCIAL_FRASE, texto)
+    texto, sueltas = _ocultar(_CREDENCIAL_SUELTA, texto)
     texto, con_prefijo = _TOKEN_PREFIJO.subn("[CLAVE]", texto)
     texto, largos = _TOKEN_LARGO.subn("[CLAVE]", texto)
-    return texto, (en_frase + con_prefijo + largos) > 0
+    return texto, (de_u3 + en_frase + sueltas + con_prefijo + largos) > 0
 
 
 def _reemplazar_nombre_con_disparador(coincidencia: re.Match[str]) -> str:
