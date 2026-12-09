@@ -7,3 +7,13 @@ useDefault = true
 description = "False positive in commit e281d57: an empty GOOGLE_API_KEY= followed by the LANGSMITH_TRACING flag. The flag is not a credential."
 # By default a regex is matched against the detected secret, not the whole file.
 regexes = ['''LANGSMITH_TRACING=true''']
+
+# Rule-level allowlist: the global [[allowlists]] table above needs a newer gitleaks than the pinned pre-commit hook (v8.24.2).
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "False positive in the token upload test: the argument clave-ti=ARIADNA_CLAVE_TI pairs a secret name with an environment variable name. It holds no value."
+condition = "AND"
+paths = ['''backend/tests/test_guardar_token_mesa\.py''']
+regexes = ['''clave-ti=ARIADNA_CLAVE_TI''']
