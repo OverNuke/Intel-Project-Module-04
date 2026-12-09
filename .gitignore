@@ -27,3 +27,18 @@ frontend/test-results/
 frontend/playwright-report/
 # canvas exportado: el motor del lienzo (React) es de terceros y se regenera al exportar
 banco-contexto/*/_runtime/
+# documentación de proceso: se conserva fuera del repo (respaldo aparte)
+odd/
+sdd/
+requisitos/
+.claude/
+CLAUDE.md
+AGENTS.md
+diseno/agente.md
+diseno/casos.md
+diseno/gobernanza.md
+diseno/pantallas-v1.md
+diseno/sistema.md
+diseno/adr/
+frontend/docs/inventario.md
+frontend/docs/preguntas-abiertas.md

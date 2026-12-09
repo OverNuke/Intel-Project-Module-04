@@ -1,3 +1,0 @@
-empresa_id,nombre,dominio_contactos,zona_horaria,numero_emergencias,numero_interno,tipo_cambio_usd_mxn,umbral_perdida_mxn,activa
-ALFA,Manufacturas Alfa (ficticia),alfa.example,America/Mexico_City,911,ext. 100,18.00,100000,si
-BETA,Logística Beta (ficticia),beta.example,America/Mexico_City,911,ext. 200,18.00,250000,si
