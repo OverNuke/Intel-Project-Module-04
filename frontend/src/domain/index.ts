@@ -8,3 +8,4 @@ export * from "./composer.ts";
 export * from "./sla.ts";
 export * from "./fechas.ts";
 export * from "./textos.ts";
+export * from "./ticket.ts";

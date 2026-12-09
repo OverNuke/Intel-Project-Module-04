@@ -1,0 +1,19 @@
+# Spec 008 · recorrido en navegador (Chrome) contra el servidor real local, 2026-12-08
+# Frontend compilado (npm run build), ARIADNA_AGENTES=simulados, claves desechables, estado temporal fuera del repo.
+# Para repetirlo: cierre-recorrido.mjs y cierre-recorrido-servidor.py (instrucciones al inicio del .mjs).
+# Datos sintéticos. Sin Gemini, sin mesa MCP, sin correo real.
+
+OK  el usuario envia su solicitud y recibe una referencia provisional
+OK  antes de aprobar no hay ningun ticket (BR-11)
+OK  TI aprueba el borrador
+OK  un doble clic en «Cerrar ticket» no cierra: solo pide confirmacion
+OK  TI cierra ALFA-TI-2026-000001 y el correo escrito sale como marca
+OK  tras recargar sigue cerrado y no se puede volver a cerrar
+OK  un segundo cierre por la API responde 409 ya_cerrado
+OK  quien pidio el ticket ve el cierre y la solucion enmascarada
+OK  el usuario no puede listar los tickets de la mesa (403)
+
+## Fila en mesa.db al terminar (folio, estado, tiene fecha, tiene cuenta, solucion)
+('ALFA-TI-2026-000001', 'cerrado', 1, 1, 'Se renovó el perfil de VPN. Avisé a [CORREO] del cambio.')
+
+Apariciones del correo escrito en la solución dentro del registro del servidor: 0

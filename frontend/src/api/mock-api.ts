@@ -3,8 +3,8 @@
 //   - qué mensaje es una emergencia o un escalamiento lo decidiría el backend (BR-5, BR-13, BR-18);
 //     aquí las frases de ejemplo del canvas disparan su situación (preguntas-abiertas Q-21).
 // El cliente real es `http-api.ts`; este solo existe en desarrollo y en las pruebas (no entra a producción).
-import type { Borrador, Hilo, Resultado, Solicitud } from "../domain/index.ts";
-import { hiloVacio, horaDeLaCiudad, TEXTO } from "../domain/index.ts";
+import type { Borrador, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
+import { hiloVacio, horaDeLaCiudad, solucionDiceAlgo, TEXTO } from "../domain/index.ts";
 import type { Reloj } from "../core/reloj.ts";
 import { relojReal } from "../core/reloj.ts";
 import type { Api, ArchivoAdjunto, OpcionesDeEnvio, Rol, Sesion, SolicitudPropia } from "./api.ts";
@@ -14,12 +14,14 @@ import { SOLICITUDES_DE_EJEMPLO, detalleDePROV0039, detalleParcial } from "../fi
 import {
   ariadna, hilosDeEjemplo, misSolicitudesDeEjemplo, OPCIONES_DE_SEGUIMIENTO, usuario, REFERENCIA_DE_EJEMPLO,
 } from "../fixtures/hilos.ts";
+import { ticketsDeEjemplo } from "../fixtures/tickets.ts";
 import { DATOS_POR_OMISION, fragmentosDeTexto, type EstadoDeHilo } from "../domain/index.ts";
 
 // `sin-sesion` y `sin-acceso`: la API responde 401 / 403 en las pantallas de datos. `bloqueada`: el inicio de
-// sesión responde 429 (demasiados intentos, 14 min 0 s de espera).
-export type Escenario = "normal" | "vacia" | "error" | "lento" | "tarde" | "ya-decidida" | "sin-sesion" | "sin-acceso" | "bloqueada";
-export const ESCENARIOS: readonly Escenario[] = ["normal", "vacia", "error", "lento", "tarde", "ya-decidida", "sin-sesion", "sin-acceso", "bloqueada"];
+// sesión responde 429 (demasiados intentos, 14 min 0 s de espera). `ticket-cerrado`: TI ya cerró la solicitud
+// aprobada del usuario (spec 008). `ya-decidida` también hace que cerrar un ticket responda «ya cerrado».
+export type Escenario = "normal" | "vacia" | "error" | "lento" | "tarde" | "ya-decidida" | "sin-sesion" | "sin-acceso" | "bloqueada" | "ticket-cerrado";
+export const ESCENARIOS: readonly Escenario[] = ["normal", "vacia", "error", "lento", "tarde", "ya-decidida", "sin-sesion", "sin-acceso", "bloqueada", "ticket-cerrado"];
 
 /** Quién tiene sesión al abrir la página (`?rol=`). Por omisión TI: así la mesa abre como antes. */
 export type RolInicial = Rol | "ninguno";
@@ -83,6 +85,9 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
   let siguienteFolio = FOLIO_INICIAL;
   let siguienteReferencia = 50;
   const hilos = hilosDeEjemplo();
+  const tickets = ticketsDeEjemplo(creada);
+  const resumenDe = ({ folio, resumen, categoria, prioridad, estado, registradoEn }: TicketDetalle): TicketResumen =>
+    ({ folio, resumen, categoria, prioridad, estado, registradoEn });
   const vida = opciones.vidaDeSesionMs ?? VIDA_DE_SESION_MS;
   const sesionDe = (rol: Rol): Sesion => {
     const { nombre, correo } = CUENTAS_DE_EJEMPLO[rol];
@@ -242,7 +247,39 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
       revisarAcceso();
       if (escenario === "error") throw new ErrorDeApi("No se pudo cargar la lista");
       if (escenario === "vacia") return [];
-      return misSolicitudesDeEjemplo(reloj.ahora());
+      return misSolicitudesDeEjemplo(reloj.ahora(), escenario === "ticket-cerrado");
+    },
+    async listarTickets() {
+      await pausa();
+      revisarAcceso();
+      if (escenario === "error") throw new ErrorDeApi("No se pudo cargar la lista");
+      if (escenario === "vacia") return [];
+      // El mismo orden que el servidor: primero los abiertos y, en cada grupo, el más reciente.
+      return [...tickets]
+        .sort((a, b) => Number(a.estado === "cerrado") - Number(b.estado === "cerrado") || Date.parse(b.registradoEn) - Date.parse(a.registradoEn))
+        .map(resumenDe);
+    },
+    async leerTicket(folio) {
+      await pausa();
+      revisarAcceso();
+      const ticket = tickets.find((t) => t.folio === folio);
+      return ticket ? structuredClone(ticket) : null;
+    },
+    async cerrarTicket(folio, solucion): Promise<ResultadoDeCierre> {
+      await pausa();
+      revisarAcceso();
+      if (escenario === "error") throw new ErrorDeApi("No se pudo cerrar el ticket");
+      const ticket = tickets.find((t) => t.folio === folio);
+      if (!ticket) throw new ErrorDeApi("La API respondió 404");
+      if (!solucionDiceAlgo(solucion)) return { tipo: "solucion_invalida" };
+      const otraPersona = escenario === "ya-decidida" && ticket.estado === "nuevo";
+      if (otraPersona || ticket.estado === "cerrado") {
+        if (otraPersona) Object.assign(ticket, { estado: "cerrado", cerradoEn: new Date(reloj.ahora()).toISOString(), solucion: ["Cerrado por otra persona de la mesa."] });
+        return { tipo: "ya_cerrado" };
+      }
+      // El doble no enmascara: eso lo hace el backend. Solo convierte las marcas escritas.
+      Object.assign(ticket, { estado: "cerrado", cerradoEn: new Date(reloj.ahora()).toISOString(), solucion: fragmentosDeTexto(solucion.trim()) });
+      return { tipo: "cerrado", ticket: structuredClone(ticket) };
     },
     async detener(id) {
       const actual = hilos.get(id) ?? hiloVacio(id, { ...DATOS_POR_OMISION });

@@ -5,6 +5,7 @@ import { html, type Seguro } from "../core/html.ts";
 import { formatearFechaLimite } from "../domain/fechas.ts";
 import type { EstadoDeHilo } from "../domain/index.ts";
 import { ESTADO_DE_TARJETA } from "../domain/textos.ts";
+import { fragmentos } from "./mensaje.ts";
 import { pastilla, type TonoPastilla } from "./pastilla.ts";
 
 /** Cómo se cuentan en el resumen de Inicio. */
@@ -50,6 +51,11 @@ const DE_ESTADO: Readonly<Record<EstadoDeHilo, Situacion>> = {
 
 export const situacionDe = (estado: EstadoDeHilo): Situacion => DE_ESTADO[estado];
 
+// Spec 008: el hilo sigue llegando como «aprobada»; que TI cerró el ticket lo dice `cerradoEn`. No es la situación
+// «Cerrada» de arriba, que significa lo contrario (no generó un ticket). Sigue contando como registrada.
+const TICKET_CERRADO: Situacion = { grupo: "registrada", etiqueta: "Ticket cerrado", tono: "neutral", icono: "circle-check", explicacion: "TI atendió tu solicitud y cerró el ticket." };
+export const situacionDeSolicitud = (s: SolicitudPropia): Situacion => (s.cerradoEn ? TICKET_CERRADO : situacionDe(s.estado));
+
 export const SIN_BORRADOR = "Solicitud en preparación";
 export const SIN_REFERENCIA = "Sin referencia todavía";
 
@@ -57,8 +63,8 @@ export const SIN_REFERENCIA = "Sin referencia todavía";
 export const tituloDe = (s: SolicitudPropia): string => s.resumen ?? SIN_BORRADOR;
 /** El folio si ya existe; si no, la referencia provisional. */
 export const referenciaDe = (s: SolicitudPropia): string => s.folio ?? s.referencia ?? SIN_REFERENCIA;
-export const pastillaDe = (estado: EstadoDeHilo): Seguro => {
-  const s = situacionDe(estado);
+export const pastillaDe = (solicitud: SolicitudPropia): Seguro => {
+  const s = situacionDeSolicitud(solicitud);
   return pastilla({ tono: s.tono, icono: s.icono, texto: s.etiqueta });
 };
 export const actualizadoEl = (s: SolicitudPropia): string => `Actualizado ${formatearFechaLimite(s.actualizadoEn, "tarjeta")}`;
@@ -68,5 +74,6 @@ export function tarjetaDeTicket(s: SolicitudPropia, nivel: 2 | 3): Seguro {
   const id = `ticket-${s.id}`;
   const enlace = html`<a class="rcard-title" id="${id}" href="/tickets/${encodeURIComponent(s.id)}">${tituloDe(s)}</a>`;
   const titulo = nivel === 2 ? html`<h2 class="t-body sin-margen">${enlace}</h2>` : html`<h3 class="t-body sin-margen">${enlace}</h3>`;
-  return html`<article class="card rcard" aria-labelledby="${id}"><div class="rcard-top"><span class="t-id">${referenciaDe(s)}</span></div>${titulo}<div class="rcard-foot">${pastillaDe(s.estado)}<span class="t-meta">${actualizadoEl(s)}</span></div></article>`;
+  const solucion = s.solucion ? html`<p class="t-meta sin-margen recorte-3"><span class="t-label">Solución:</span> ${fragmentos(s.solucion)}</p>` : "";
+  return html`<article class="card rcard" aria-labelledby="${id}"><div class="rcard-top"><span class="t-id">${referenciaDe(s)}</span></div>${titulo}${solucion}<div class="rcard-foot">${pastillaDe(s)}<span class="t-meta">${actualizadoEl(s)}</span></div></article>`;
 }

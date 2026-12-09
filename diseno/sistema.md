@@ -157,3 +157,14 @@ Spec, plan y tareas: `sdd/cambios/007-sesiones-y-roles/`. Evidencia: `diseno/evi
 - Cada hilo tiene dueño (tabla `hilos`). Uno ajeno responde 404, igual que uno inexistente. `GET /api/hilos` lista los del usuario.
 - La aprobación registra la cuenta que decidió (`aprobador_cuenta_id`). Solo `ti` aprueba; BR-11 sigue intacto.
 - Límites declarados: los contadores y el disco de Cloud Run no sobreviven a un reinicio; detrás de un proxy la IP puede ser compartida.
+
+## Cierre de tickets (SDD 008)
+
+Spec, plan y tareas: `sdd/cambios/008-cerrar-ticket/`. Evidencia: `diseno/evidencia/cierre-pytest.txt`, `cierre-frontend.txt`, `cierre-recorrido.txt` y `cierre-pruebas-en-rojo.txt`. **Estado: implementado y probado con pruebas automáticas y en un navegador local con agentes simulados; no probado con Gemini ni en Cloud Run.**
+
+- El cierre ocurre **fuera** del grafo: `aplicacion/tickets.py` y `mesa.db`. `grafo/`, `dominio/`, `agentes/` y el estado no cambian.
+- Rutas bajo `/api/mesa/tickets` (solo `ti`, con la puerta de la 007).
+- La lista trae hasta 50 tickets, los abiertos primero; con más de 50 abiertos, los más antiguos no salen.
+- Un solo `UPDATE` condicionado a `cerrado_en IS NULL`: dos cierres a la vez dejan uno; el otro recibe `409 ya_cerrado`.
+- La solución pasa por el Guardian y solo se guarda enmascarada (límites de H-6). No hay modelo ni correo.
+- Irreversible: no hay ruta para reabrir.

@@ -8,6 +8,7 @@ Reglas de este modulo:
 - Un error es `{"error": codigo}`. Nunca el texto de una excepcion (puede citar la solicitud): a la salida solo va
   su clase (BR-9). Se escribe por `consola.Salida`; ningun mensaje de este modulo lleva valores (Figura 12).
 - No hay ninguna ruta que registre un ticket: solo el grafo, tras una aprobacion (BR-11, D-03).
+- Cerrar un ticket (spec 008) es irreversible y solo esta bajo `/api/mesa/`: `_puerta` exige TI y origen permitido.
 """
 
 import re
@@ -29,7 +30,7 @@ from starlette.exceptions import HTTPException as ErrorHttp
 from ariadna.api.acceso import COOKIE, POR_CUENTA, POR_IP, LimiteDeIntentos, origen_permitido
 from ariadna.api.candados import CandadosPorLlave
 from ariadna.api.estaticos import TIPOS, buscar, listar_dist
-from ariadna.aplicacion import mesa
+from ariadna.aplicacion import mesa, tickets
 from ariadna.aplicacion.acceso import Acceso, Cuenta, SesionActiva
 from ariadna.aplicacion.contexto import Contexto
 from ariadna.aplicacion.enviar_mensaje import HiloInterrumpido, configuracion_de_hilo, enviar_mensaje
@@ -42,9 +43,11 @@ CANAL = "web"
 TEXTO_MAXIMO = 4000
 LISTA_MAXIMA = 50  # `GET /api/hilos`: las solicitudes mas recientes de la cuenta
 LARGO_DE_CLAVE_MAXIMO = 256
+SOLUCION_MAXIMA = 1000  # spec 008 O-2
 HILOS_DE_TRABAJO = 100  # AnyIO trae 40: con el modelo lento, 40 peticiones en espera dejarian a las demas sin hilo
 
 _UUID = r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+_FOLIO = r"^[A-Z0-9]{1,16}-[A-Z0-9]{1,16}-\d{4}-\d{6}$"  # {EMPRESA}-{MESA}-{AAAA}-{NNNNNN} (BR-6)
 _CODIGOS_HTTP = {404: "no_existe", 405: "metodo_no_permitido"}
 _CABECERAS = {
     "X-Content-Type-Options": "nosniff",
@@ -85,6 +88,27 @@ class EntradaSesion(BaseModel):
     def _se_puede_guardar(cls, valor: str) -> str:
         valor.encode("utf-8")  # un sustituto suelto no se puede procesar: mejor 422
         return valor
+
+
+class EntradaCierre(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    solucion: str = Field(max_length=SOLUCION_MAXIMA)  # que diga algo lo comprueba el Guardian
+
+    @field_validator("solucion")
+    @classmethod
+    def _se_puede_guardar(cls, valor: str) -> str:
+        valor.encode("utf-8")  # un sustituto suelto no se puede guardar: mejor 422
+        return valor
+
+
+def _folio_de_ruta(folio: str) -> str:
+    if not re.fullmatch(_FOLIO, folio):
+        raise HTTPException(404)
+    return folio
+
+
+Folio = Annotated[str, Depends(_folio_de_ruta)]
 
 
 def _uuid_de_ruta(id: str) -> str:  # noqa: A002 - es el nombre del parametro de la ruta
@@ -326,6 +350,8 @@ def construir_app(
                 if hilo["datos"].get(clave):
                     item[clave] = hilo["datos"][clave]
             item["resumen"] = ficha["resumen"] if ficha else None  # el del borrador, ya enmascarado
+            if item.get("folio"):
+                item |= tickets.cierre_de(ctx, item["folio"])  # spec 008: `cerradoEn` y `solucion`, si ya se cerro
             item["actualizadoEn"] = fila["actualizado_en"].astimezone(zona).isoformat()
             salida.append(item)
         return salida
@@ -380,6 +406,28 @@ def construir_app(
     @app.post("/api/mesa/solicitudes/{id}/rechazar")
     def rechazar(id_solicitud: Id, cuenta: Quien):
         return _decidir(id_solicitud, False, cuenta)
+
+    # --- Tickets registrados (solo TI: lo decide `_puerta`; spec 008)
+
+    @app.get("/api/mesa/tickets")
+    def listar_tickets():
+        return tickets.listar(ctx)
+
+    @app.get("/api/mesa/tickets/{folio}")
+    def ver_ticket(folio: Folio):
+        return tickets.leer(ctx, folio) or _error(404, "no_existe")
+
+    @app.post("/api/mesa/tickets/{folio}/cerrar")
+    def cerrar_ticket(folio: Folio, cuerpo: EntradaCierre, cuenta: Quien):
+        # Sin candado propio: el cierre es un solo UPDATE condicionado y no toca el grafo.
+        try:
+            return tickets.cerrar(ctx, folio, cuerpo.solucion, cuenta_id=cuenta.id)
+        except tickets.SolucionVacia:
+            return _error(422, "entrada_invalida")
+        except tickets.TicketNoExiste:
+            return _error(404, "no_existe")
+        except tickets.TicketYaCerrado:
+            return _error(409, "ya_cerrado")
 
     @app.get("/api/salud")
     def salud():

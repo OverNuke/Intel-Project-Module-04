@@ -3,7 +3,8 @@
 import type { Api, SolicitudPropia } from "../api/api.ts";
 import { cargadorDeTickets, cuerpoDeCarga, type CargaDeTickets, type TextosDeCarga } from "../components/carga-de-tickets.ts";
 import { filasDatos } from "../components/fila-datos.ts";
-import { pastillaDe, situacionDe, SIN_REFERENCIA, tituloDe } from "../components/ticket.ts";
+import { fragmentos } from "../components/mensaje.ts";
+import { pastillaDe, situacionDeSolicitud, SIN_REFERENCIA, tituloDe } from "../components/ticket.ts";
 import { html, type Seguro } from "../core/html.ts";
 import { icono } from "../core/icono.ts";
 import { mostrarNoEncontrada, type PantallaMontada, type Parametros } from "../core/router.ts";
@@ -16,8 +17,12 @@ function cuerpo(s: SolicitudPropia): Seguro {
     { icono: "tag", etiqueta: "Referencia", valor: s.referencia ?? SIN_REFERENCIA },
     ...(s.folio ? [{ icono: "ticket", etiqueta: "Folio", valor: s.folio }] : []),
     { icono: "calendar-clock", etiqueta: "Última actualización", valor: formatearFechaLimite(s.actualizadoEn, "tarjeta") },
+    ...(s.cerradoEn ? [{ icono: "circle-check", etiqueta: "Cerrado el", valor: formatearFechaLimite(s.cerradoEn, "tarjeta") }] : []),
   ];
-  return html`<div class="row">${pastillaDe(s.estado)}</div><h1 class="t-title sin-margen" id="detalle-t" tabindex="-1">${tituloDe(s)}</h1><p class="sin-margen">${situacionDe(s.estado).explicacion}</p><div class="card">${filasDatos(filas)}</div><div class="row"><a class="btn btn-primary" href="/chat/${encodeURIComponent(s.id)}">${icono("message-square-text")}Abrir conversación</a></div>`;
+  const solucion = s.solucion
+    ? html`<div class="card rcard"><h2 class="t-section sin-margen">Solución</h2><p class="sin-margen">${fragmentos(s.solucion)}</p></div>`
+    : "";
+  return html`<div class="row">${pastillaDe(s)}</div><h1 class="t-title sin-margen" id="detalle-t" tabindex="-1">${tituloDe(s)}</h1><p class="sin-margen">${situacionDeSolicitud(s).explicacion}</p><div class="card">${filasDatos(filas)}</div>${solucion}<div class="row"><a class="btn btn-primary" href="/chat/${encodeURIComponent(s.id)}">${icono("message-square-text")}Abrir conversación</a></div>`;
 }
 
 export function montarDetalle(contenedor: HTMLElement, params: Parametros, api: Api): PantallaMontada {

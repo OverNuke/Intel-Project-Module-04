@@ -142,3 +142,36 @@ test.describe("UUID", () => {
     expect(esUuid("en-revision")).toBe(false);
   });
 });
+
+test.describe("Api real: tickets de TI (spec 008)", () => {
+  const FOLIO = "ALFA-TI-2026-000001";
+
+  test("lista, detalle y cierre piden sus rutas; el cierre manda solo la solución", async () => {
+    const { api, llamadas } = doble({ cuerpo: [] }, { cuerpo: { folio: FOLIO } }, { cuerpo: { folio: FOLIO, estado: "cerrado" } });
+    await api.listarTickets();
+    await api.leerTicket(FOLIO);
+    const r = await api.cerrarTicket(FOLIO, "Se reinició el servicio.");
+    expect(llamadas.map((l) => `${l.init.method ?? "GET"} ${l.url}`)).toEqual([
+      "GET /api/mesa/tickets",
+      `GET /api/mesa/tickets/${FOLIO}`,
+      `POST /api/mesa/tickets/${FOLIO}/cerrar`,
+    ]);
+    expect(llamadas.map((l) => l.init.credentials)).toEqual(Array(3).fill("same-origin"));
+    expect(JSON.parse(String(llamadas[2]?.init.body))).toEqual({ solucion: "Se reinició el servicio." });
+    expect(new Headers(llamadas[2]?.init.headers).get("content-type")).toBe("application/json");
+    expect(r).toEqual({ tipo: "cerrado", ticket: { folio: FOLIO, estado: "cerrado" } });
+  });
+
+  test("un folio con barras no puede cambiar de ruta y un 404 al leer es null", async () => {
+    const { api, llamadas } = doble({ estado: 404, cuerpo: { error: "no_existe" } });
+    expect(await api.leerTicket("../x/y")).toBeNull();
+    expect(llamadas[0]?.url).toBe("/api/mesa/tickets/..%2Fx%2Fy");
+  });
+
+  test("409 es «ya cerrado» y 422 es «solución inválida»; el resto es un ErrorDeApi", async () => {
+    const { api } = doble({ estado: 409, cuerpo: { error: "ya_cerrado" } }, { estado: 422, cuerpo: { error: "entrada_invalida" } }, { estado: 404 }, { estado: 500 }, "red");
+    expect(await api.cerrarTicket(FOLIO, "abc")).toEqual({ tipo: "ya_cerrado" });
+    expect(await api.cerrarTicket(FOLIO, "abc")).toEqual({ tipo: "solucion_invalida" });
+    for (let i = 0; i < 3; i++) await expect(api.cerrarTicket(FOLIO, "abc")).rejects.toBeInstanceOf(ErrorDeApi);
+  });
+});

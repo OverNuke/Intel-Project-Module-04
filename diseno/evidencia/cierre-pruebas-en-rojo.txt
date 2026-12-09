@@ -1,0 +1,92 @@
+## A1 · test_infra_mesa_cierre.py en rojo (antes del código)
+FAILED tests/test_infra_mesa_cierre.py::test_un_ticket_recien_registrado_esta_abierto
+FAILED tests/test_infra_mesa_cierre.py::test_cerrar_guarda_estado_fecha_cuenta_y_solucion
+FAILED tests/test_infra_mesa_cierre.py::test_el_segundo_cierre_no_cambia_nada
+FAILED tests/test_infra_mesa_cierre.py::test_veinte_cierres_a_la_vez_dejan_uno_solo
+FAILED tests/test_infra_mesa_cierre.py::test_otra_empresa_no_ve_ni_cierra_el_ticket
+FAILED tests/test_infra_mesa_cierre.py::test_cerrar_un_folio_que_no_existe_no_crea_nada
+FAILED tests/test_infra_mesa_cierre.py::test_la_lista_trae_el_mas_reciente_primero_y_respeta_el_limite
+FAILED tests/test_infra_mesa_cierre.py::test_ni_la_lista_ni_el_detalle_leen_el_contacto_ni_quien_cerro
+FAILED tests/test_infra_mesa_cierre.py::test_una_base_anterior_se_migra_sin_perder_tickets_y_se_puede_reabrir
+9 failed in 1.56s
+
+## A2 · test_api_tickets.py en rojo (antes del código)
+      1 E   ImportError: cannot import name 'tickets' from 'ariadna.aplicacion' (<repo>\backend\src\
+      1 ERROR tests/test_api_tickets.py
+
+## A3 · test_api_tickets_usuario.py en rojo (antes del código)
+E       KeyError: 'cerradoEn'
+FAILED tests/test_api_tickets_usuario.py::test_c8_el_dueno_ve_cuando_se_cerro_y_la_solucion
+1 failed, 4 passed in 5.09s
+
+## B1 · clientes de tickets en rojo (antes del código)
+      1     TypeError: a.cerrarTicket is not a function
+      1     TypeError: a.listarTickets is not a function
+      1     TypeError: api(...).listarTickets is not a function
+      1     TypeError: api.cerrarTicket is not a function
+      1     TypeError: api.leerTicket is not a function
+      1     TypeError: api.listarTickets is not a function
+      1   36 passed (3.2s)
+      1   7 failed
+
+## B2 · tickets-ti.spec.ts en rojo (pantalla y rutas originales de 8e09a72, servidor propio)
+  1) e2e\flujos\tickets-ti.spec.ts:80:3 › TI · cerrar un ticket › Esc durante la confirmación tampoco cierra el ticket
+  2) e2e\flujos\tickets-ti.spec.ts:24:3 › TI · lista de tickets › muestra los tickets reales, sin rótulo de ejemplo, y el acceso a «Por aprobar»
+  3) e2e\flujos\tickets-ti.spec.ts:51:3 › TI · cerrar un ticket › la ventana muestra el detalle y es enlazable; cerrarla no cambia nada y devuelve el foco
+  4) e2e\flujos\tickets-ti.spec.ts:140:3 › TI · cerrar un ticket › Usuario y Supervisor ven «Sin acceso» también en el enlace de un ticket
+  5) e2e\flujos\tickets-ti.spec.ts:65:3 › TI · cerrar un ticket › «Cerrar ticket» pide confirmación nombrando el folio y «Volver» no envía nada
+  6) e2e\flujos\tickets-ti.spec.ts:38:3 › TI · lista de tickets › estados de carga, vacío y error con reintento
+  7) e2e\flujos\tickets-ti.spec.ts:114:3 › TI · cerrar un ticket › si otra persona lo cerró antes, lo dice y muestra su solución
+  8) e2e\flujos\tickets-ti.spec.ts:125:3 › TI · cerrar un ticket › un ticket cerrado se ve en solo lectura
+  9) e2e\flujos\tickets-ti.spec.ts:133:3 › TI · cerrar un ticket › un enlace a un folio que no existe vuelve a la lista
+  10) e2e\flujos\tickets-ti.spec.ts:89:3 › TI · cerrar un ticket › confirmar cierra: lo anuncia, muestra la solución, actualiza la lista y ya no se puede cerrar
+  11) e2e\flujos\tickets-ti.spec.ts:103:3 › TI · cerrar un ticket › sin una solución que diga algo no hay confirmación y el foco vuelve al campo
+  11 failed
+
+## B3 · tickets-cerrados.spec.ts en rojo (antes del código)
+  1) e2e\flujos\tickets-cerrados.spec.ts:21:3 › Ticket cerrado, visto por quien lo pidió › el detalle explica el cierre y conserva el folio y la conversación
+    Expected substring: "Ticket cerrado"
+  2) e2e\flujos\tickets-cerrados.spec.ts:12:5 › Ticket cerrado, visto por quien lo pidió › /tickets: pastilla «Ticket cerrado» y la solución, solo en la cerrada
+    Expected substring: "Ticket cerrado"
+  3) e2e\flujos\tickets-cerrados.spec.ts:12:5 › Ticket cerrado, visto por quien lo pidió › /inicio: pastilla «Ticket cerrado» y la solución, solo en la cerrada
+    Expected substring: "Ticket cerrado"
+  3 failed
+  2 passed (8.8s)
+
+## Margen de la solución en el detalle, en rojo (antes del arreglo)
+    Expected: > 0
+    Received:   0
+  1 failed
+  5 passed (6.2s)
+
+## Doble clic y tecla sostenida en «Cerrar ticket», en rojo (antes del arreglo)
+  1) e2e\flujos\tickets-ti-doble-clic.spec.ts:53:1 › pasado un momento, «Confirmar cierre» se activa y cierra
+  2) e2e\flujos\tickets-ti-doble-clic.spec.ts:24:5 › dos clics en el mismo punto, a 150 ms, no cierran el ticket (768px)
+  3) e2e\flujos\tickets-ti-doble-clic.spec.ts:24:5 › dos clics en el mismo punto, a 150 ms, no cierran el ticket (320px)
+  4) e2e\flujos\tickets-ti-doble-clic.spec.ts:24:5 › dos clics en el mismo punto, a 150 ms, no cierran el ticket (1280px)
+  5) e2e\flujos\tickets-ti-doble-clic.spec.ts:24:5 › dos clics en el mismo punto, a 450 ms, no cierran el ticket (768px)
+  6) e2e\flujos\tickets-ti-doble-clic.spec.ts:24:5 › dos clics en el mismo punto, a 450 ms, no cierran el ticket (320px)
+  7) e2e\flujos\tickets-ti-doble-clic.spec.ts:24:5 › dos clics en el mismo punto, a 450 ms, no cierran el ticket (1280px)
+  8) e2e\flujos\tickets-ti-doble-clic.spec.ts:41:1 › Enter sostenido no cierra el ticket, ni siquiera cuando el botón ya está activo
+  8 failed
+
+## Foco del campo de mensaje (reportado al probar en local), en rojo antes del arreglo
+    Expected: "none"
+    Received: "solid"
+  1 failed
+
+## Lista de TI con los abiertos primero (hallazgo de la revisión), en rojo antes del arreglo
+E         At index 0 diff: ('ALFA-TI-2026-000003', 'cerrado') != ('ALFA-TI-2026-000001', 'nuevo')
+E         At index 0 diff: 'ALFA-TI-2026-000004' != 'ALFA-TI-2026-000003'
+FAILED tests/test_api_tickets.py::test_un_ticket_abierto_antiguo_no_sale_de_la_lista_por_los_cerrados_mas_nuevos
+FAILED tests/test_infra_mesa_cierre.py::test_los_abiertos_salen_antes_que_los_cerrados_y_el_limite_no_esconde_un_abierto_antiguo
+2 failed, 41 passed in 10.23s
+
+## Mutación: rechazar también el texto BLOQUEADO (la prueba nueva debe detectarlo)
+FAILED tests/test_api_tickets.py::test_una_solucion_que_el_guardian_bloquea_se_guarda_y_cierra_igual
+1 failed, 32 deselected in 2.89s
+
+## Simulador: al cerrar, el ticket baja en la lista, en rojo antes del arreglo
+  1) e2e\logica\mock-api.spec.ts:140:3 › Api simulada: tickets de TI (spec 008) › lista tickets sintéticos y cerrar uno lo deja cerrado una sola vez
+  1 failed
+  23 passed (2.8s)

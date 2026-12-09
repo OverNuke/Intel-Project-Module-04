@@ -1,8 +1,8 @@
 # Contrato del frontend con el backend (`Api`)
 
-**Fuente de verdad:** `sdd/cambios/006-api-http/spec.md` (rutas, JSON, códigos de error) y `sdd/cambios/007-sesiones-y-roles/spec.md` (cuentas, sesión por cookie, roles, lista de mis solicitudes). **Si este documento y la spec difieren, manda la spec.** Aquí solo queda cómo la usa el frontend.
+**Fuente de verdad:** `sdd/cambios/006-api-http/spec.md` (rutas, JSON, códigos de error) `sdd/cambios/007-sesiones-y-roles/spec.md` (cuentas, sesión por cookie, roles, lista de mis solicitudes) y `sdd/cambios/008-cerrar-ticket/spec.md` (tickets registrados y su cierre). **Si este documento y la spec difieren, manda la spec.** Aquí solo queda cómo la usa el frontend.
 
-**Estado (2026-12-07):** el cliente real (`src/api/http-api.ts`) está **implementado** y **probado con respuestas simuladas** (`page.route` y `fetch` falso), incluidas las rutas de sesión y `GET /api/hilos`. **No se ha probado contra el servidor real ni en un navegador contra la cookie `Secure` de Cloud Run.** Las reglas de aprobación, vencimiento y folio (BR-6, BR-7, BR-11, FR-25, D-03) son del backend y de `requisitos/SRS-logica-negocio.md`.
+**Estado (2026-12-07):** el cliente real (`src/api/http-api.ts`) está **implementado** y **probado con respuestas simuladas** (`page.route` y `fetch` falso), incluidas las rutas de sesión y `GET /api/hilos`. El cierre de tickets (spec 008) se probó además en un navegador contra el servidor real local con agentes simulados (`diseno/evidencia/cierre-recorrido.txt`). **No se ha probado la cookie `Secure` detrás de Cloud Run.** Las reglas de aprobación, vencimiento y folio (BR-6, BR-7, BR-11, FR-25, D-03) son del backend y de `requisitos/SRS-logica-negocio.md`.
 
 **Qué cliente se usa:**
 
@@ -25,6 +25,9 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 | `leerHilo` | `GET /api/hilos/{id}` | Cualquiera → error con «Reintentar» |
 | `enviarMensaje` | `POST /api/hilos/{id}/mensajes` | `409 hilo_interrumpido` → aviso propio que manda a recargar; otro → «No pudimos enviar tu mensaje. Inténtalo de nuevo.». En ambos se conserva el texto. Más de 4000 caracteres (se cuentan caracteres) ni siquiera se envía: «Enviar» queda deshabilitado con su motivo |
 | `detener`, `adjuntar` | No existen | Controles desactivados (`capacidades`) |
+| `listarTickets` | `GET /api/mesa/tickets` | Cualquiera → estado de error con «Reintentar» |
+| `leerTicket(folio)` | `GET /api/mesa/tickets/{folio}` | 404 → `null` (vuelve a `/ti`); otro → estado de error de la lista |
+| `cerrarTicket(folio, solucion)` | `POST /api/mesa/tickets/{folio}/cerrar` con `{ solucion }` | 409 → `ya_cerrado`; 422 → `solucion_invalida`; otro → «No pudimos cerrar el ticket.», se conserva lo escrito |
 
 - `fetch` con `credentials: "same-origin"`. **La sesión es una cookie** (`HttpOnly`, `SameSite=Strict`) que pone el servidor; el frontend nunca la lee ni guarda nada de la sesión en `localStorage` o `sessionStorage`. HTTP Basic **ya no existe** (spec 007 §6): la pantalla «Inicia sesión» (`/acceso`) lo reemplaza.
 - **Sin tiempo límite de cliente** (spec §8).
@@ -39,7 +42,7 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 | `sesionActual()` | `GET /api/sesion` | `Sesion` o `null` (401) | Otro → `ErrorDeApi` |
 | `renovarSesion()` | `POST /api/sesion/renovar` | `Sesion` con nuevo `expiraEn` | Es el «Seguir conectado» del aviso de expiración |
 | `cerrarSesion()` | `DELETE /api/sesion` | — (204) | — |
-| `listarMisSolicitudes()` | `GET /api/hilos` | `SolicitudPropia[]` (`id`, `estado`, `referencia?`, `folio?`, `resumen \| null`, `actualizadoEn`) | Cualquiera → estado de error con «Reintentar» |
+| `listarMisSolicitudes()` | `GET /api/hilos` | `SolicitudPropia[]` (`id`, `estado`, `referencia?`, `folio?`, `resumen \| null`, `actualizadoEn`, y `cerradoEn?`, `solucion?` si TI ya cerró el ticket) | Cualquiera → estado de error con «Reintentar» |
 
 - **El rol sale de la sesión del servidor.** El frontend solo lo usa para decidir qué pantalla pintar (`src/rutas.ts`): `usuario`, `ti` y `supervisor`. Esa tabla es comodidad, **no seguridad**: lo que protege los datos es la API (`401 sin_sesion`, `403 sin_acceso`).
 - **Sin sesión** en una ruta privada: se recuerda el destino en memoria y se va a `/acceso`. Tras iniciar sesión se vuelve al destino o, si no había, a `/inicio`. Con sesión, `/` y `/acceso` llevan a `/inicio`.
@@ -47,6 +50,8 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 - **Vencimiento:** el cliente calcula el aviso 2 minutos antes de `expiraEn` y el cierre en `expiraEn` (`core/vigilancia.ts`; los temporizadores se parten en tramos porque `setTimeout` desborda a 2^31-1 ms). Al vencer se muestra «Tu sesión expiró» en `/acceso`.
 - **Una respuesta 401 o 403 a mitad de una operación** avisa a la aplicación (`alSinSesion`, `alSinAcceso`) y se lanza `ErrorDeAcceso`; no se reintenta. Como no se guarda texto del usuario en ningún almacenamiento, **un mensaje del chat escrito y no enviado se pierde si la sesión vence** (supuesto S4; ver `odd/tasks/frontend-prototipo-completo.md`).
 - **Lista «Mis tickets»:** agrupa los 17 estados en cuatro situaciones (conversación, en revisión, registrada, no registrada) solo para mostrarlos; no es un ciclo de vida de Remedy y el frontend no calcula nada de negocio. `GET /api/hilos` trae las 50 más recientes; «Detalle del ticket» solo encuentra un ticket dentro de ese conjunto (si no está, es 404).
+- **Ticket cerrado (spec 008):** el hilo sigue llegando como `aprobada`; la pastilla «Ticket cerrado» sale de `cerradoEn`. Cuenta como «registrada».
+- **Tickets de TI (spec 008):** `/ti` y `/ti/:folio`, solo rol `ti`. `estado` es `nuevo` o `cerrado`. La lista trae hasta 50 en el orden del servidor: primero los `nuevo` y, en cada grupo, los más recientes. Cerrar es definitivo: la pantalla pide confirmación nombrando el folio. La solución (hasta 1000 caracteres) llega de vuelta ya enmascarada. La lista trae los 50 más recientes.
 - **Mock (solo desarrollo y pruebas):** `?rol=usuario|ti|supervisor|ninguno` (por omisión `ti`) fija la sesión simulada; `?vida=<segundos>` fija cuánto dura. Con `?api=real` se usa el cliente real.
 
 ## Operaciones de la interfaz `Api`
@@ -77,7 +82,7 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 
 ## Pantallas con datos de ejemplo («Fuera de V1»)
 
-TI · Seguimiento, Supervisor · Seguimiento del agente y Mi equipo **no tienen API** (spec 007, «Fuera de alcance»). Se pintan con datos sintéticos de `src/ejemplos/fuera-de-v1.ts` (folios `EJEMPLO-000123`…) y llevan el rótulo «Fuera de V1 · Datos de ejemplo». No leen ni escriben nada. Cerrar un ticket y el correo C6 **no están implementados** (tocan acciones irreversibles: serían SDD).
+Supervisor · Seguimiento del agente y Mi equipo **no tienen API** (spec 007, «Fuera de alcance»). Se pintan con datos sintéticos de `src/ejemplos/fuera-de-v1.ts` y llevan el rótulo «Fuera de V1 · Datos de ejemplo». No leen ni escriben nada. El cierre de tickets ya es real (spec 008); el correo C6 **no está implementado** (envío externo: sería SDD).
 
 ## Lo que este contrato no define
 
@@ -86,4 +91,4 @@ TI · Seguimiento, Supervisor · Seguimiento del agente y Mi equipo **no tienen 
 
 ## Cliente simulado (solo pruebas y diseño)
 
-`crearApiSimulada({ escenario })` sirve los datos del canvas. Escenarios por URL: `?escenario=normal | vacia | error | lento | tarde | ya-decidida`. **Es un doble de prueba**, no la lógica de Ariadna: no implementa BR-11 ni FR-25; solo lleva un folio consecutivo desde `ALFA-TI-2026-000123` para que las pantallas tengan qué mostrar. Los datos son sintéticos (BR-12).
+`crearApiSimulada({ escenario })` sirve los datos del canvas. Escenarios por URL: `?escenario=normal | vacia | error | lento | tarde | ya-decidida | sin-sesion | sin-acceso | bloqueada | ticket-cerrado`. **Es un doble de prueba**, no la lógica de Ariadna: no implementa BR-11 ni FR-25; solo lleva un folio consecutivo desde `ALFA-TI-2026-000123` para que las pantallas tengan qué mostrar. Los datos son sintéticos (BR-12).

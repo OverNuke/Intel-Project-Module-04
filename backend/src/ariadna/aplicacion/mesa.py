@@ -43,8 +43,8 @@ def _valores(ctx: Contexto, id_hilo: str) -> dict[str, Any]:
     return ctx.grafo.get_state(configuracion_de_hilo(id_hilo)).values
 
 
-def _descripcion(texto: str) -> list[dict[str, Any]]:
-    """Las cinco lineas rotuladas (SRS 7.4). "No indicado" o vacio -> None."""
+def filas_de_descripcion(texto: str) -> list[dict[str, Any]]:
+    """Las cinco lineas rotuladas (SRS 7.4). "No indicado" o vacio -> None. La usan el borrador y el ticket."""
     valores: dict[str, list[str]] = {rotulo: [] for rotulo in ROTULOS}
     actual = None
     for linea in texto.splitlines():
@@ -79,7 +79,7 @@ def leer_borrador(ctx: Contexto, id_solicitud: str) -> dict[str, Any] | None:
         "prioridad": valores["prioridad"],
         "fechaLimite": valores.get("fecha_limite"),
         "resumen": valores["resumen"],
-        "descripcion": _descripcion(valores["descripcion"]),
+        "descripcion": filas_de_descripcion(valores["descripcion"]),
         "venceEn": ficha["vence_en"],
     }
 

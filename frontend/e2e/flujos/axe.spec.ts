@@ -70,6 +70,25 @@ const PANTALLAS: Array<{ nombre: string; ruta: string; listo: string; antes?: (p
   { nombre: "TI · Seguimiento", ruta: "/ti?rol=ti", listo: "table" },
   { nombre: "Supervisor · Seguimiento del agente", ruta: "/supervisor?rol=supervisor", listo: "table" },
   { nombre: "404", ruta: "/no-existe?rol=usuario", listo: "h1" },
+  // Spec 008: la ventana del ticket, su confirmación y lo que ve el solicitante.
+  { nombre: "TI vacía", ruta: "/ti?rol=ti&escenario=vacia", listo: ".empty" },
+  { nombre: "TI con error", ruta: "/ti?rol=ti&escenario=error", listo: "role=alert" },
+  { nombre: "TI · ticket nuevo", ruta: "/ti/ALFA-TI-2026-000118?rol=ti", listo: "role=dialog" },
+  { nombre: "TI · ticket cerrado", ruta: "/ti/ALFA-TI-2026-000115?rol=ti", listo: "role=dialog" },
+  {
+    nombre: "TI · solución vacía", ruta: "/ti/ALFA-TI-2026-000118?rol=ti", listo: "role=dialog",
+    antes: async (p) => { await p.getByRole("button", { name: "Cerrar ticket", exact: true }).click(); await p.getByRole("alert").waitFor(); },
+  },
+  {
+    nombre: "TI · confirmar cierre", ruta: "/ti/ALFA-TI-2026-000118?rol=ti", listo: "role=dialog",
+    antes: async (p) => { await p.getByRole("textbox", { name: "Solución" }).fill("Se reinició el servicio."); await p.getByRole("button", { name: "Cerrar ticket", exact: true }).click(); await p.getByRole("button", { name: "Confirmar cierre" }).waitFor(); },
+  },
+  {
+    nombre: "TI · recién cerrado", ruta: "/ti/ALFA-TI-2026-000118?rol=ti", listo: "role=dialog",
+    antes: async (p) => { await p.getByRole("textbox", { name: "Solución" }).fill("Se reinició el servicio."); await p.getByRole("button", { name: "Cerrar ticket", exact: true }).click(); await p.getByRole("button", { name: "Confirmar cierre" }).click(); await p.getByText("ALFA-TI-2026-000118 cerrado.").waitFor(); },
+  },
+  { nombre: "Mis tickets con uno cerrado", ruta: "/tickets?rol=usuario&escenario=ticket-cerrado", listo: "article" },
+  { nombre: "Detalle de un ticket cerrado", ruta: "/tickets/aprobada?rol=usuario&escenario=ticket-cerrado", listo: "h1" },
 ];
 
 for (const modo of ["claro", "oscuro"] as const) {
