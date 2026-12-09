@@ -19,6 +19,7 @@ import os
 import sys
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from functools import partial
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -27,9 +28,11 @@ from ariadna.aplicacion.decidir_aprobacion import decidir_aprobacion
 from ariadna.aplicacion.enviar_mensaje import HiloInterrumpido, enviar_mensaje
 from ariadna.aplicacion.expirar_pendientes import expirar_pendientes
 from ariadna.aplicacion.ver_estado import ver_estado
-from ariadna.composicion import EMPRESA, ConfiguracionDeEntorno, crear_aplicacion
+from ariadna.composicion import EMPRESA, ConfiguracionDeEntorno, crear_aplicacion, leer_correo
 
 SECRETOS = ("GOOGLE_API_KEY", "MESA_TOKEN", "LANGSMITH_API_KEY")
+# Spec 010: no son llaves del modelo, pero tampoco salen a la pantalla.
+DATOS_DE_CORREO = ("ARIADNA_SMTP_USUARIO", "ARIADNA_SMTP_CLAVE", "ARIADNA_CORREO_DEMO")
 LARGO_MINIMO_DE_SECRETO = 6  # ocultar un valor de 1 o 2 letras destrozaria cualquier texto
 CONTACTO_SINTETICO = "solicitante@alfa.example"  # BR-12: dato sintetico; nunca un correo real
 COMANDOS = ("/estado", "/aprobar", "/rechazar", "/expirar", "/correos", "/nuevo", "/salir")
@@ -41,7 +44,8 @@ class Salida:
     """El unico camino hacia la pantalla. Oculta los secretos del entorno en cada escritura."""
 
     def __init__(self, destino: TextIO, entorno: Mapping[str, str]) -> None:
-        valores = {(entorno.get(nombre) or "").strip() for nombre in SECRETOS}
+        valores = {(entorno.get(nombre) or "").strip() for nombre in SECRETOS + DATOS_DE_CORREO}
+        valores.add("".join((entorno.get("ARIADNA_SMTP_CLAVE") or "").split()))  # como la usa el envio
         # Los mas largos primero: si un secreto contiene a otro, se oculta completo.
         self._secretos = sorted((v for v in valores if len(v) >= LARGO_MINIMO_DE_SECRETO), key=len, reverse=True)
         self._destino = destino
@@ -102,12 +106,13 @@ def _expirar(ctx: Contexto, escribir: Escribir) -> None:
         escribir(f"  {aviso.id_hilo}: {aviso.respuesta.respuesta} [{aviso.respuesta.resultado}]")
 
 
-def _correos(ctx: Contexto, escribir: Escribir) -> None:
+def _correos(ctx: Contexto, escribir: Escribir, *, correo_real: bool = False) -> None:
     filas = ctx.registro.correos_simulados()
     if not filas:
         escribir("No hay correos simulados guardados.")
         return
-    escribir(f"{len(filas)} correo(s) simulado(s) guardado(s); no se envió nada real:")
+    aviso = "los envíos reales no se listan" if correo_real else "no se envió nada real"
+    escribir(f"{len(filas)} correo(s) simulado(s) guardado(s); {aviso}:")
     for fila in filas:
         escribir(f"- [{fila['tipo']}] para {fila['destinatario']} · hilo {fila['id_hilo']}")
         escribir(f"  Asunto: {fila['asunto']}")
@@ -129,7 +134,7 @@ def _mensaje(ctx: Contexto, id_hilo: str, texto: str, contacto: str, escribir: E
 
 def sesion(
     ctx: Contexto, lineas: Iterable[str], escribir: Escribir, *,
-    id_hilo: str, contacto: str = CONTACTO_SINTETICO, modo_guion: bool = False,
+    id_hilo: str, contacto: str = CONTACTO_SINTETICO, modo_guion: bool = False, correo_real: bool = False,
 ) -> int:
     """Lee lineas hasta `/salir` o el final. Devuelve 0, o 1 si algo fallo por el camino."""
     hubo_error = False
@@ -159,7 +164,7 @@ def sesion(
             elif comando == "/expirar":
                 _expirar(ctx, escribir)
             elif comando == "/correos":
-                _correos(ctx, escribir)
+                _correos(ctx, escribir, correo_real=correo_real)
             else:
                 escribir("Comando desconocido. Comandos: " + " ".join(COMANDOS))
         except HiloInterrumpido:
@@ -193,11 +198,12 @@ def _argumentos(argv: list[str] | None) -> argparse.Namespace:
 
 def main(
     argv: list[str] | None = None, *, entorno: Mapping[str, str] | None = None, stdin: Any = None,
-    stdout: TextIO | None = None, crear: Callable[..., Any] = crear_aplicacion,
+    stdout: TextIO | None = None, crear: Callable[..., Any] | None = None,
 ) -> int:
     args = _argumentos(argv)
     entorno = os.environ if entorno is None else entorno
     salida = Salida(stdout or sys.stdout, entorno)
+    crear = crear or partial(crear_aplicacion, anotar=salida.escribir)
     try:
         app = crear(entorno, Path(args.carpeta))
     except ConfiguracionDeEntorno as problema:
@@ -221,9 +227,17 @@ def main(
         salida.escribir(f"Ariadna · consola · empresa {EMPRESA} · hilo {id_hilo}")
         for linea in app.informe:
             salida.escribir(f"  {linea}")
-        salida.escribir("Límite declarado: el correo es SIMULADO; /correos muestra lo guardado, no se envía nada.")
+        correo_real = leer_correo(entorno) is not None
+        salida.escribir(
+            "Límite declarado: el correo es SIMULADO; /correos muestra lo guardado, no se envía nada."
+            if not correo_real else
+            "Límite declarado: el correo es REAL para el contacto de TI; /correos muestra solo lo simulado."
+        )
         salida.escribir("Comandos: " + " ".join(COMANDOS))
-        return sesion(app.ctx, lineas, salida.escribir, id_hilo=id_hilo, contacto=args.contacto, modo_guion=modo_guion)
+        return sesion(
+            app.ctx, lineas, salida.escribir, id_hilo=id_hilo, contacto=args.contacto, modo_guion=modo_guion,
+            correo_real=correo_real,
+        )
     except KeyboardInterrupt:
         salida.escribir("Interrumpido.")
         return 130

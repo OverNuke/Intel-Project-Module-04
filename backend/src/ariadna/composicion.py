@@ -5,7 +5,8 @@ probado por separado: los agentes de Gemini (P8a), el MCP `mesa` (para `consulta
 reintentos, el reloj del sistema, la configuracion de la empresa ALFA y `abrir_aplicacion`.
 
 LIMITES DECLARADOS (se escriben tambien en `informe`):
-- El correo es SIMULADO (`NotificadorSimulado`): el diseno no decidio Gmail ni SMTP.
+- El correo es SIMULADO (`NotificadorSimulado`) salvo que ARIADNA_CORREO=real (spec 010): entonces lo dirigido al
+  contacto de TI sale por SMTP a un buzon de demostracion y lo demas sigue simulado.
 - Sin MESA_URL o sin respuesta del servidor, `mesa` se usa por stdio local y la integracion MCP en linea NO queda
   demostrada. Se dice, no se esconde.
 
@@ -14,10 +15,11 @@ excepcion de red solo se cita la clase.
 """
 
 import asyncio
+import re
 import threading
 from collections.abc import Callable, Coroutine, Mapping
 from functools import partial
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -30,6 +32,7 @@ from ariadna.infraestructura.cliente_mesa import ClienteMesa, ConfiguracionInval
 from ariadna.infraestructura.festivos_con_reintentos import FestivosConReintentos
 from ariadna.infraestructura.festivos_nager import FestivosNager
 from ariadna.infraestructura.notificador_simulado import NotificadorSimulado
+from ariadna.infraestructura.notificador_smtp import NotificadorSmtp
 from ariadna.infraestructura.reloj import RelojSistema
 from ariadna.infraestructura.semillas import cargar_configuracion
 
@@ -40,6 +43,8 @@ VARIABLES_DE_GEMINI = (
     "GOOGLE_API_KEY", "ARIADNA_MODELO_PRINCIPAL", "ARIADNA_MODELO_RESPALDO", "ARIADNA_MODELO_REDACTOR",
 )
 _LOCALES = {"127.0.0.1", "localhost", "::1"}
+MODOS_DE_CORREO = ("simulado", "real")
+_UNA_DIRECCION = re.compile(r"[^@\s,;<>]+@[^@\s,;<>]+")
 
 
 class ConfiguracionDeEntorno(ValueError):
@@ -67,6 +72,42 @@ def avisos_de_entorno(entorno: Mapping[str, str]) -> list[str]:
                 "AVISO: MESA_URL usa http://, así que el token viaja en claro; en Cloud Run debe ser https://."
             )
     return avisos
+
+
+# --- Correo (spec 010)
+
+
+@dataclass(frozen=True)
+class CorreoReal:
+    usuario: str = field(repr=False)
+    clave: str = field(repr=False)
+    buzon: str = field(repr=False)
+
+
+def leer_correo(entorno: Mapping[str, str]) -> CorreoReal | None:
+    """None = simulado (por defecto). En modo real, si algo falta o no vale, no se arranca."""
+    modo = _valor(entorno, "ARIADNA_CORREO").lower() or "simulado"
+    if modo not in MODOS_DE_CORREO:
+        raise ConfiguracionDeEntorno("ARIADNA_CORREO debe ser simulado o real")
+    if modo == "simulado":
+        return None
+    nombres = ("ARIADNA_SMTP_USUARIO", "ARIADNA_SMTP_CLAVE", "ARIADNA_CORREO_DEMO")
+    faltan = [n for n in nombres if not _valor(entorno, n)]
+    if faltan:
+        raise ConfiguracionDeEntorno("faltan variables de entorno: " + ", ".join(faltan))
+    for nombre in ("ARIADNA_SMTP_USUARIO", "ARIADNA_CORREO_DEMO"):
+        if not _UNA_DIRECCION.fullmatch(_valor(entorno, nombre)):
+            raise ConfiguracionDeEntorno(f"{nombre} debe ser una sola dirección de correo")
+    return CorreoReal(
+        usuario=_valor(entorno, "ARIADNA_SMTP_USUARIO"),
+        clave="".join(_valor(entorno, "ARIADNA_SMTP_CLAVE").split()),  # Google la muestra en grupos de cuatro
+        buzon=_valor(entorno, "ARIADNA_CORREO_DEMO"),
+    )
+
+
+def _enmascarar(direccion: str) -> str:
+    usuario, _, dominio = direccion.partition("@")
+    return f"{usuario[:1]}***@{dominio}"
 
 
 # --- Que servidor `mesa` se usa
@@ -169,8 +210,13 @@ def crear_aplicacion(
     agentes: ConjuntoAgentes | None = None,
     festivos: Any = None,
     reloj: Any = None,
+    abrir_smtp: Callable[..., Any] | None = None,
+    anotar: Callable[[str], Any] | None = None,
 ) -> AplicacionReal:
-    """Arma la aplicacion real. `agentes`, `festivos` y `reloj` solo se inyectan en pruebas."""
+    """Arma la aplicacion real. `agentes`, `festivos`, `reloj` y `abrir_smtp` solo se inyectan en pruebas.
+
+    `anotar` recibe las fallas del correo real (solo la clase de la excepcion)."""
+    correo = leer_correo(entorno)  # antes de abrir nada: si el modo real esta mal, no se arranca
     config = cargar_configuracion(EMPRESA)
     informe = [f"empresa: {config.empresa_id}", *avisos_de_entorno(entorno)]
     cierres: list[Callable[[], None]] = []
@@ -206,7 +252,14 @@ def crear_aplicacion(
         notificadores: list[Notificador] = []
 
         def crear_notificador(db: Any, reloj_: Any) -> Notificador:
-            notificadores.append(NotificadorSimulado(db, reloj_))
+            notificador: Notificador = NotificadorSimulado(db, reloj_)
+            if correo is not None:
+                opcionales = {"abrir": abrir_smtp, "anotar": anotar}
+                notificador = NotificadorSmtp(
+                    notificador, contacto_ti=config.contacto_ti, usuario=correo.usuario,
+                    clave=correo.clave, buzon=correo.buzon, **{k: v for k, v in opcionales.items() if v is not None},
+                )
+            notificadores.append(notificador)
             return notificadores[0]
 
         app = abrir_aplicacion(
@@ -216,7 +269,11 @@ def crear_aplicacion(
         for cerrar in reversed(cierres):
             cerrar()
         raise
-    informe.append("correo: SIMULADO (NotificadorSimulado); el diseño no decidió Gmail ni SMTP, no se envía nada real")
+    informe.append(
+        "correo: SIMULADO (NotificadorSimulado); no se envía nada real" if correo is None else
+        f"correo: REAL (SMTP); lo dirigido a TI llega a {_enmascarar(correo.buzon)}, lo demás sigue simulado; "
+        "«enviado» significa aceptado por el servidor, no entregado"
+    )
 
     def cerrar() -> None:
         app.cerrar()

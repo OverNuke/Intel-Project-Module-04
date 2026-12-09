@@ -38,7 +38,7 @@ Ver `adr/ADR-0002-estructura.md`. `dominio/` se prueba sin llaves ni modelo: ah�
 | --- | --- | --- | --- |
 | `consultar_catalogo` | Propia, servidor MCP `mesa` en línea (HTTP, token Bearer, datos sintéticos) | El Clasificador (el modelo la pide) | 1: solo lectura |
 | `consultar_festivos` | Externa: Nager.Date | Nodo determinista | 1: solo lectura |
-| `avisar_por_correo` | Externa: Gmail. En el código es el puerto `Notificador` y `armar_correo`, con el esquema `EntradaAvisarPorCorreo` (implementado y probado con correo simulado: `test_herramientas_correo.py`) | Nodo determinista | 3: efecto externo; destinatario solo de configuración (P-1). Excepción sin aprobación: ver `gobernanza.md` |
+| `avisar_por_correo` | Externa: Gmail. En el código es el puerto `Notificador` y `armar_correo`, con el esquema `EntradaAvisarPorCorreo` (implementado y probado con correo simulado: `test_herramientas_correo.py`; adaptador SMTP probado con transporte falso: `test_infra_notificador_smtp.py`) | Nodo determinista | 3: efecto externo; destinatario solo de configuración (P-1). Excepción sin aprobación: ver `gobernanza.md` |
 | `registrar_ticket` | Propia, función local (no es MCP). En el código es un método del puerto `Registro`, con el esquema `EntradaRegistrarTicket` (implementado y probado: `test_herramientas_ticket.py`) | El código, tras la aprobación | 3: no se deshace (D-03); espera a una persona |
 
 **El servidor `mesa`:** corre en línea por HTTP, es de solo lectura y expone una sola herramienta, `consultar_catalogo`, sobre datos sintéticos. Se autentica con un token Bearer que vive solo en `.env`. No tiene ninguna herramienta de escritura: `registrar_ticket` es una función local que llama el código después de la aprobación, nunca el modelo ni el servidor.
@@ -99,7 +99,7 @@ Las versiones se fijan en el archivo de bloqueo al crear `backend/`.
 - SQLite en un volumen, para que las pausas sobrevivan al contenedor.
 - `.env` se pasa al ejecutar (`env_file`) y queda fuera de la imagen (`.dockerignore`).
 - Se escribe después de la etapa 4, cuando haya algo que desplegar. Es lo primero que se recorta si falta tiempo.
-- Por decidir antes de la etapa 4: envío con la API de Gmail o por SMTP; cambia cómo entran las credenciales al contenedor.
+- Decidido (spec 010, 2026-12-08): SMTP de Gmail con contraseña de aplicación, apagado por defecto. Las credenciales entran por variables de entorno; cómo llegan al contenedor queda con el despliegue de la aplicación, que aún no existe.
 
 ## Cuota y pruebas
 En U3 se observó para `gemini-3-flash-preview` un nivel gratuito de 5 solicitudes por minuto y 20 por día, y cada reintento cuenta (D-27). No se ha comprobado el límite actual ni el de los modelos Flash-Lite.
