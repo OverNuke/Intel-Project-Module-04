@@ -1,5 +1,5 @@
 # readme-entrega
-**Estado:** en curso · **Fecha:** 2026-12-07 · rama `odd/readme-entrega` (sale de `origin/main` en `8e09a72`) · solo documentos
+**Estado:** hecha · **Fecha:** 2026-12-07 · rama `odd/readme-entrega` (sale de `origin/main` en `8e09a72`) · solo documentos
 
 ## Objetivo y límite
 Reescribir `README.md` para el estado real del código (registro D8). No cambia código, pruebas, dependencias ni reglas.
@@ -18,7 +18,7 @@ Ninguno nuevo. El README cita BR-3, BR-5, BR-9, BR-10, BR-11, BR-12, FR-25 y los
 Ruta: directa (sin delegación): un solo documento y su evidencia.
 - [x] T1 · Reescribir `README.md` (S1, S3) · `8839e50`, `2bcde56`
 - [x] T2 · Probar cada comando desde un clon limpio y guardar la salida (S2, S4) · sobre `2bcde56`
-- [ ] T3 · Commit y merge a `main` sin tocar los cambios sin confirmar (S5, S6) · commits hechos; **el merge espera** que Keff pase los nombres de `backend/.env.example` (S1)
+- [x] T3 · Commit y merge a `main` sin tocar los cambios sin confirmar (S5, S6) · merge `--no-ff` pedido por Keff el 2026-12-08; el contraste con `backend/.env.example` queda abierto
 
 ## Cómo se comprueba
 Se clona la rama en una carpeta vacía y se ejecutan las órdenes del README. La salida va a `diseno/evidencia/readme-limpio.txt`.
@@ -37,6 +37,11 @@ Se clona la rama en una carpeta vacía y se ejecutan las órdenes del README. La
 Los commits posteriores a `2bcde56` solo cambian prosa del README (ninguna orden), así que la corrida sigue valiendo.
 
 Riesgo: none (solo documentos).
+
+## Integración (2026-12-08)
+- Keff pidió usar el README más completo y descartar el otro (cambios sin confirmar en `main`).
+- Antes del merge se agregó el correo real (SDD 010) a la tabla de variables y a «Límites conocidos». La cifra de 1805 pruebas sigue siendo la del clon limpio del 2026-12-07.
+- **Abierto:** la tabla de variables se contrastó con el código, no con `backend/.env.example` (S1): la regla de permisos sigue bloqueando su lectura.
 
 ## Log
 - L1 (2026-12-07), pedido original: «ODD: readme-entrega. Trabaja en un worktree nuevo desde origin/main, sin tocar mis cambios sin confirmar. Reescribe README.md para el estado real del código: qué es Ariadna, requisitos, instalación paso a paso, variables de backend/.env.example (solo nombres), cómo arrancar la consola, la API y el frontend, y cómo correr las pruebas. Verifica cada comando contra el código y pruébalo desde un clon limpio, con agentes simulados. Declara los límites: correo simulado y MCP en línea no demostrado, salvo que lo compruebes. Guarda la salida en diseno/evidencia/readme-limpio.txt, sin secretos. Haz commit y luego haz mergo con la rama main.»

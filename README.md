@@ -98,6 +98,8 @@ Van en `backend/.env`, que git ignora. La plantilla es `backend/.env.example`. N
 | `ARIADNA_CLAVE_USUARIO`, `ARIADNA_CLAVE_TI`, `ARIADNA_CLAVE_SUPERVISOR` | Siempre para la API: sin ellas no arranca |
 | `ARIADNA_AGENTES` | API: `gemini` (por omisión) o `simulados` |
 | `ARIADNA_CONTACTO_SOLICITANTE` | API, opcional: contacto sintético del solicitante |
+| `ARIADNA_CORREO` | Opcional: `simulado` (por omisión) o `real` |
+| `ARIADNA_SMTP_USUARIO`, `ARIADNA_SMTP_CLAVE`, `ARIADNA_CORREO_DEMO` | Solo con `ARIADNA_CORREO=real`: cuenta que envía, su contraseña de aplicación y el buzón de demostración |
 | `GOOGLE_API_KEY` | Agentes reales |
 | `ARIADNA_MODELO_PRINCIPAL`, `ARIADNA_MODELO_REDACTOR`, `ARIADNA_MODELO_RESPALDO` | Agentes reales |
 | `MESA_TRANSPORT` | Opcional: `stdio` (por omisión) o `http` |
@@ -176,7 +178,7 @@ Escucha en `127.0.0.1:8000`; el cliente usa `MESA_TRANSPORT=http` y `MESA_URL=ht
 
 | Límite | Detalle |
 | --- | --- |
-| **El correo es simulado** | No se envía nada: los avisos se guardan en la base (`/correos` en la consola). No se decidió Gmail ni SMTP |
+| **El correo es simulado por omisión** | Los avisos se guardan en la base (`/correos` en la consola). Con `ARIADNA_CORREO=real` (solo demostración) lo dirigido a TI sale por SMTP a un único buzón y lo demás sigue simulado. «Enviado» significa aceptado por el servidor, no entregado; `/correos` no lista los envíos reales |
 | **MCP en línea no demostrado** | `mesa` se probó por stdio y en `127.0.0.1`. No hay evidencia de un servidor publicado por HTTPS (`diseno/evidencia/verificacion-en-vivo.md`, fila 5) |
 | Sin despliegue demostrado | La web y la API solo se han ejecutado en local |
 | Comparación visual en rojo | 26 casos de `visual.spec.ts` superan el 2 % de diferencia. Causa sin diagnosticar |
