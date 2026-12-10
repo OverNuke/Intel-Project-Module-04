@@ -147,6 +147,26 @@ Cada línea es un mensaje. Comandos: `/estado`, `/aprobar`, `/rechazar`, `/expir
 
 Sin las variables de Gemini termina con código 2 y nombra las que faltan.
 
+### Casos de prueba con LangSmith
+
+Nueve casos (3 normales, 3 límite, 3 de error), cada uno en una traza con etiquetas (`tipo:…`, `caso:…`) y metadatos. La tabla de lo esperado está en [`diseno/evidencia/casos-langsmith.md`](diseno/evidencia/casos-langsmith.md). En `backend/.env` hacen falta `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` y, si quieres un proyecto propio, `LANGSMITH_PROJECT`. Desde `backend/`:
+
+```text
+uv run python -m scripts.correr_casos --listar
+uv run --env-file .env python -m scripts.correr_casos --solo L1,E3
+uv run --env-file .env python -m scripts.correr_casos
+```
+
+El segundo comando no llama al modelo. El tercero gasta cuota de Gemini. Las trazas salen de tu equipo hacia LangSmith; los datos son sintéticos y el correo siempre es simulado. Opciones: `--listar`, `--solo`, `--repetir` y `--version` (marca las trazas para comparar antes y después de un cambio).
+
+Los resultados de la última corrida están en [`diseno/evidencia/anexo-langsmith.md`](diseno/evidencia/anexo-langsmith.md). Para regenerar los diagramas a partir de las trazas guardadas en LangSmith:
+
+```text
+cd backend
+uv run --env-file .env python ../diseno/evidencia/exportar_trazas.py <carpeta-temporal>
+node ../diseno/evidencia/renderizar_trazas.cjs <carpeta-temporal>
+```
+
 ### API
 
 Desde `backend/`:

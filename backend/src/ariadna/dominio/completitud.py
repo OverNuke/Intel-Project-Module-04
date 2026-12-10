@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
+from ariadna.dominio.fechas import fecha_imposible
 from ariadna.dominio.texto import a_bool
 
 MAX_PREGUNTAS = 3  # valor por defecto: el tope de U3 (SRS D-02). Cada empresa fija el suyo (spec 005).
@@ -27,6 +28,7 @@ _PLANTILLAS = {
     "impacto": "a cuántas personas o servicios afecta (muchas, un equipo o solo tú)",
     "urgencia": "qué tan urgente es (necesitas resolverlo hoy, esta semana o puede esperar)",
 }
+_PREGUNTA_FECHA_IMPOSIBLE = "La fecha que indicaste no existe en el calendario. ¿Desde cuándo ocurre el problema?"
 
 
 class Estado(StrEnum):
@@ -133,6 +135,10 @@ def evaluar_completitud(
         return resultado(Estado.TRANSFERIR, motivo="categoria_sensible")
 
     obligatorios = [c for c in fila["campos_obligatorios"].split("|") if c]
+    # Una fecha que no existe ("31 de febrero") no es un dato: se borra y cuenta como faltante.
+    imposible = "desde_cuando" in obligatorios and fecha_imposible(str(campos.get("desde_cuando") or ""))
+    if imposible:
+        campos["desde_cuando"] = None
     # D-63: en Alto x Alta no se pregunta "desde_cuando"; no se inventa el dato.
     exento = None
     if (impacto, urgencia) == ("Alto", "Alta") and "desde_cuando" in obligatorios:
@@ -157,10 +163,14 @@ def evaluar_completitud(
     usar_la_del_modelo = (
         campo in (extraccion.faltantes or ()) and pregunta_valida(extraccion.pregunta)
     )
+    if imposible and campo == "desde_cuando":
+        pregunta = _PREGUNTA_FECHA_IMPOSIBLE  # hay que decir por que se vuelve a preguntar
+    else:
+        pregunta = extraccion.pregunta.strip() if usar_la_del_modelo else plantilla(campo)
     return resultado(
         Estado.FALTAN_DATOS,
         faltantes=faltantes,
         campo=campo,
-        pregunta=extraccion.pregunta.strip() if usar_la_del_modelo else plantilla(campo),
+        pregunta=pregunta,
         hechas=preguntas_hechas + 1,
     )

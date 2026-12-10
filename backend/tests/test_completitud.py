@@ -237,3 +237,97 @@ def test_con_las_semillas_otro_ti_no_es_sensible(catalogo_ti):
                         clasificado=clasificacion("Otro (TI)", "Otro"),
                         catalogo=catalogo_ti)
     assert resultado.estado == Estado.COMPLETO
+
+
+# --- Fechas que no existen (caso L2: el Validador devolvia "31 de febrero" y se aceptaba)
+
+PREGUNTA_DE_FECHA = "La fecha que indicaste no existe en el calendario. ¿Desde cuándo ocurre el problema?"
+
+
+@pytest.mark.parametrize("valor", [
+    "31 de febrero", "desde el 30 de Febrero", "31 de abril", "31 de setiembre", "32 de enero", "0 de marzo",
+    "29 de febrero de 2026",
+])
+def test_una_fecha_que_no_existe_se_borra_y_se_vuelve_a_preguntar(valor):
+    r = evaluar({**COMPLETOS, "desde_cuando": valor}, faltantes=["desde_cuando"], pregunta="¿Cuándo empezó?")
+    assert r.estado is Estado.FALTAN_DATOS
+    assert r.campo == "desde_cuando"
+    assert r.pregunta == PREGUNTA_DE_FECHA
+    assert r.campos["desde_cuando"] is None
+    assert r.preguntas_hechas == 1
+
+
+@pytest.mark.parametrize("valor", [
+    "9:00", "10", "esta mañana", "this morning", "hace 45 días", "31 de marzo", "29 de febrero",
+    "29 de febrero de 2028", "1 de septiembre",
+])
+def test_una_fecha_posible_o_un_texto_sin_fecha_se_conserva(valor):
+    r = evaluar({**COMPLETOS, "desde_cuando": valor})
+    assert r.estado is Estado.COMPLETO
+    assert r.campos["desde_cuando"] == valor
+
+
+def test_si_falta_otro_dato_antes_se_pregunta_ese_y_la_fecha_queda_borrada():
+    r = evaluar({**SIN_SISTEMA, "desde_cuando": "31 de febrero"})
+    assert r.campo == "sistema_operativo"
+    assert r.faltantes == ("sistema_operativo", "desde_cuando")
+    assert r.campos["desde_cuando"] is None
+
+
+def test_critico_con_una_fecha_que_no_existe_no_pregunta_ni_la_conserva():
+    r = evaluar({**COMPLETOS, "desde_cuando": "31 de febrero"},
+                clasificado=clasificacion(impacto="Alto", urgencia="Alta"))
+    assert r.estado is Estado.COMPLETO
+    assert r.campos["desde_cuando"] == "No indicado"
+
+
+def test_una_fecha_que_no_existe_tambien_agota_las_preguntas():
+    r = evaluar({**COMPLETOS, "desde_cuando": "31 de febrero"}, hechas=3)
+    assert (r.estado, r.motivo) == (Estado.TRANSFERIR, "preguntas_agotadas")
+
+
+def test_en_el_grafo_una_fecha_que_no_existe_vuelve_como_pregunta_y_no_crea_ticket(tmp_path):
+    from ayudas import CAMPOS_VPN, armar_contexto, enviar, guion_vpn
+
+    armado = armar_contexto(tmp_path, guiones=guion_vpn(campos={**CAMPOS_VPN, "desde_cuando": "31 de febrero"}))
+    try:
+        respuesta = enviar(armado, "No puedo conectarme a la VPN desde el 31 de febrero.")
+        assert (respuesta.resultado, respuesta.respuesta) == ("pregunta", PREGUNTA_DE_FECHA)
+        assert armado.tickets() == []
+    finally:
+        armado.cerrar()
+
+
+def test_en_el_grafo_si_la_respuesta_trae_una_fecha_valida_el_flujo_continua(tmp_path):
+    from ayudas import CAMPOS_VPN, armar_contexto, enviar, guion_vpn
+
+    guiones = guion_vpn(campos={**CAMPOS_VPN, "desde_cuando": "31 de febrero"})
+    corregido = guion_vpn()
+    guiones["validador"] += corregido["validador"]
+    guiones["clasificador"] += corregido["clasificador"]
+    armado = armar_contexto(tmp_path, guiones=guiones)
+    try:
+        enviar(armado, "No puedo conectarme a la VPN desde el 31 de febrero.", id_mensaje="m1")
+        respuesta = enviar(armado, "Perdón, desde esta mañana.", id_mensaje="m2")
+        assert respuesta.resultado == "en_aprobacion"
+    finally:
+        armado.cerrar()
+
+
+def test_en_el_grafo_si_la_fecha_sigue_sin_existir_se_vuelve_a_preguntar_y_al_tope_se_transfiere(tmp_path):
+    from ariadna.infraestructura.semillas import cargar_configuracion
+    from ayudas import CAMPOS_VPN, armar_contexto, enviar, guion_vpn
+
+    tope = cargar_configuracion("ALFA").max_preguntas
+    guiones = guion_vpn(campos={**CAMPOS_VPN, "desde_cuando": "31 de febrero"})
+    guiones["validador"] *= tope + 1
+    guiones["clasificador"] *= tope + 1
+    armado = armar_contexto(tmp_path, guiones=guiones)
+    try:
+        for turno in range(tope):
+            respuesta = enviar(armado, "Desde el 31 de febrero.", id_mensaje=f"m{turno}")
+            assert (respuesta.resultado, respuesta.respuesta) == ("pregunta", PREGUNTA_DE_FECHA)
+        assert enviar(armado, "Desde el 31 de febrero.", id_mensaje="ultimo").resultado == "transferido"
+        assert armado.tickets() == []
+    finally:
+        armado.cerrar()

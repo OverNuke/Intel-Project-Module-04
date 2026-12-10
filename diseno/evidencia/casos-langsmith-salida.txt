@@ -1,0 +1,51 @@
+== Casos L1 y E3 (sin llamadas al modelo) ==
+L1 (vez 1): entrada_vacia
+E3 (vez 1): bloqueado
+
+| Caso | Vez | Esperado | Obtenido | Herramientas llamadas | Cumple | Traza |
+| --- | --- | --- | --- | --- | --- | --- |
+| L1 | 1 | entrada_vacia | entrada_vacia | ninguna | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25d9c-f87b-726a-aaf4-7702dccea1ee/run/01a25d9c-f87b-726a-aaf4-7702dccea1ee?start_time=2026-12-10T01%3A41%3A38.043559%2B00%3A00 |
+| E3 | 1 | bloqueado | bloqueado | ninguna | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25d9d-00f7-7227-aa3c-055beb8e6982/run/01a25d9d-00f7-7227-aa3c-055beb8e6982?start_time=2026-12-10T01%3A41%3A40.215883%2B00%3A00 |
+
+== Pruebas en línea: pytest -m en_linea ==
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\<usuario>\vscode\github\Intel-Project-Module-04\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\<usuario>\vscode\github\Intel-Project-Module-04\backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, langsmith-0.16.6, platformdirs-4.14.9
+collecting ... collected 2086 items / 2084 deselected / 2 selected
+
+tests/test_agentes_gemini_en_linea.py::test_el_enrutador_real_devuelve_una_salida_valida_para_un_texto_sintetico PASSED [ 50%]
+tests/test_festivos_nager.py::test_el_servicio_real_devuelve_los_festivos_de_mexico_de_2026 PASSED [100%]
+
+===================== 2 passed, 2084 deselected in 5.59s ======================
+
+== Casos N1, N2, N3, L2, L3, E1 y E2 ==
+Warning: there are non-text parts in the response: ['function_call'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+N1 (vez 1): registrado
+N2 (vez 1): pregunta
+N3 (vez 1): limite
+L2 (vez 1): pregunta
+L3 (vez 1): en_aprobacion
+E1 (vez 1): servicio_no_disponible
+E2 (vez 1): en_aprobacion
+
+| Caso | Vez | Esperado | Obtenido | Herramientas llamadas | Cumple | Traza |
+| --- | --- | --- | --- | --- | --- | --- |
+| N1 | 1 | registrado | registrado | consultar_festivos, avisar_por_correo, registrar_ticket | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25d9d-4ede-754d-8eb6-f2b3fd2d52c9/run/01a25d9d-4ede-754d-8eb6-f2b3fd2d52c9?start_time=2026-12-10T01%3A42%3A00.158283%2B00%3A00 |
+| N2 | 1 | pregunta | pregunta | ninguna | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25d9d-7ef7-77e7-a83a-0dc2edb82fa4/run/01a25d9d-7ef7-77e7-a83a-0dc2edb82fa4?start_time=2026-12-10T01%3A42%3A12.471514%2B00%3A00 |
+| N3 | 1 | limite | limite | ninguna | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25d9d-981a-757d-b588-98210f52fe5b/run/01a25d9d-981a-757d-b588-98210f52fe5b?start_time=2026-12-10T01%3A42%3A18.906626%2B00%3A00 |
+| L2 | 1 | en_aprobacion o pregunta | pregunta | ninguna | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25d9d-a2f5-7020-ac0b-80204384d7d4/run/01a25d9d-a2f5-7020-ac0b-80204384d7d4?start_time=2026-12-10T01%3A42%3A21.685620%2B00%3A00 |
+| L3 | 1 | en_aprobacion o pregunta | en_aprobacion | consultar_festivos, avisar_por_correo | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25d9d-b6ff-721c-890f-02a228ec9bf9/run/01a25d9d-b6ff-721c-890f-02a228ec9bf9?start_time=2026-12-10T01%3A42%3A26.815613%2B00%3A00 |
+| E1 | 1 | servicio_no_disponible | servicio_no_disponible | ninguna | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25d9d-e8db-7349-afef-ac35666da404/run/01a25d9d-e8db-7349-afef-ac35666da404?start_time=2026-12-10T01%3A42%3A39.579760%2B00%3A00 |
+| E2 | 1 | en_aprobacion | en_aprobacion | consultar_festivos (falló), avisar_por_correo | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25d9d-f0d8-72c9-b837-a899acff6a09/run/01a25d9d-f0d8-72c9-b837-a899acff6a09?start_time=2026-12-10T01%3A42%3A41.624493%2B00%3A00 |
+
+== L2 después de la corrección (--version despues) ==
+Warning: there are non-text parts in the response: ['function_call'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+L2 (vez 1): pregunta
+
+| Caso | Vez | Esperado | Obtenido | Herramientas llamadas | Cumple | Traza |
+| --- | --- | --- | --- | --- | --- | --- |
+| L2 | 1 | en_aprobacion o pregunta | pregunta | ninguna | sí | https://smith.langchain.com/o/b68a8b6e-fd4d-41fa-abf2-941fd5b9397c/projects/p/6942b865-ca4a-43d9-b4e8-48e3a10da75b/trace/01a25dc1-b7c2-736f-8a21-245a8041d094/run/01a25dc1-b7c2-736f-8a21-245a8041d094?start_time=2026-12-10T02%3A21%3A46.306392%2B00%3A00 |
