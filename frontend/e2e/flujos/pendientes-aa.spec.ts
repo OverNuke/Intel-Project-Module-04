@@ -67,3 +67,16 @@ test.describe("Resultado de la decisión (S3)", () => {
     await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveCount(1);
   });
 });
+
+test("tras Esc, mover el cursor entre el icono y el texto del mismo botón no vuelve a mostrar el tooltip (revisión)", async ({ page }) => {
+  await page.goto("/chat/seguimiento?rol=usuario");
+  const boton = page.getByRole("button", { name: "Adjuntar captura" });
+  const icono = boton.locator("svg").first();
+  const texto = boton.locator(".solo-escritorio");
+  await icono.hover();
+  expect(await tooltipVisible(boton)).toBe(true);
+  await page.keyboard.press("Escape");
+  expect(await tooltipVisible(boton)).toBe(false);
+  await texto.hover();
+  expect(await tooltipVisible(boton)).toBe(false);
+});

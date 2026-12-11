@@ -6,9 +6,11 @@ export function instalarCierreDeTooltips(): void {
     if (e.key !== "Escape") return;
     document.querySelectorAll("[data-tooltip]:hover, [data-tooltip]:focus-visible").forEach((el) => el.classList.add("tip-off"));
   });
+  // Solo cuando el cursor o el foco salen del control: moverse entre sus hijos (icono, texto) no lo restaura.
   const restaurar = (e: Event): void => {
     const el = e.target instanceof Element ? e.target.closest("[data-tooltip]") : null;
-    el?.classList.remove("tip-off");
+    const destino = (e as MouseEvent | FocusEvent).relatedTarget;
+    if (el && !(destino instanceof Node && el.contains(destino))) el.classList.remove("tip-off");
   };
   document.addEventListener("focusout", restaurar);
   document.addEventListener("mouseout", restaurar);
