@@ -109,6 +109,7 @@ html.sin-desplazamiento { overflow: hidden; }
 /* ---------- Chat (B) ---------- */
 .columna-chat { width: 100%; max-width: var(--size-chat-max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-5); }
 .columna-chat > :empty { display: none; }
+.guia-chat__texto { display: grid; gap: var(--space-2); }
 .hilo { display: grid; align-content: start; gap: var(--space-4); }
 .opciones { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: var(--space-2); }
 .etiqueta-mensaje { margin-top: var(--space-1); }

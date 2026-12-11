@@ -10,6 +10,7 @@ import { boton } from "../components/boton.ts";
 import { cuerpoBorrador } from "../components/borrador.ts";
 import { adjuntosCompositor, barraCompositor, compositor, type EstadoCompositor } from "../components/composer.ts";
 import { mensajeChat } from "../components/mensaje.ts";
+import { guiaDeChatNuevo, cargandoConversacion } from "../components/guia-de-chat.ts";
 import { opcionesRespuesta } from "../components/opciones-respuesta.ts";
 import { pastilla } from "../components/pastilla.ts";
 import { tarjetaEstado } from "../components/tarjeta-estado.ts";
@@ -38,9 +39,10 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   let desactivarModal: (() => void) | null = null;
   let vivo = true;
 
-  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen">Tu solicitud con Ariadna</h1></header><div class="columna-chat"><div data-region="aviso"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen">Tu solicitud con Ariadna</h1></header><div class="columna-chat"><div data-region="aviso"></div><div data-region="guia"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
   const q = <T extends HTMLElement>(sel: string): T => contenedor.querySelector(sel) as T;
   const regionAviso = q('[data-region="aviso"]');
+  const regionGuia = q('[data-region="guia"]');
   const regionHilo = q<HTMLElement>('[data-region="hilo"]');
   const regionCompositor = q('[data-region="compositor"]');
   const regionVentana = q('[data-region="ventana"]');
@@ -57,6 +59,14 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   // pintado y solo se reemplaza desde la primera parte que cambió; lo anterior queda intacto (WCAG 4.1.3).
   let hiloPintado: Array<{ html: string; nodos: Node[] }> = [];
   let avisoPintado = "";
+  let guiaPintada = "";
+
+  /** La guía vive fuera de `#hilo` (que es una región en vivo): no se anuncia en cada carga, y se repinta solo si cambia. */
+  function pintarGuia(contenido: string): void {
+    if (contenido === guiaPintada) return;
+    regionGuia.innerHTML = contenido;
+    guiaPintada = contenido;
+  }
 
   function pintarPartes(region: HTMLElement, partes: string[]): void {
     let i = 0;
@@ -94,6 +104,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     } else if (v.tarjeta) partes.push(tarjetaEstado(v.tarjeta));
     if (errorDeEnvio) partes.push(html`<p class="note sin-margen" role="alert">${icono("octagon-alert", "16")}${errorDeEnvio === "interrumpido" ? AVISO_INTERRUMPIDO : "No pudimos enviar tu mensaje. Inténtalo de nuevo."}</p>`);
     partes.push(opcionesRespuesta(v.cerrado || v.trabajando ? [] : v.opciones));
+    pintarGuia(v.mensajes.length === 0 && !v.cerrado ? guiaDeChatNuevo().valor : "");
     pintarPartes(regionHilo, partes.map((p) => p.valor));
     regionHilo.hidden = chatOculto;
   }
@@ -292,6 +303,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
 
   async function cargarHilo(): Promise<void> {
     vaciarHilo();
+    pintarGuia(cargandoConversacion().valor);
     try {
       const h = await api.leerHilo(idHilo);
       if (!vivo) return;
@@ -300,6 +312,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
       if (!vivo) return;
       // Texto del título fuera del canvas, aprobado por Keff (preguntas abiertas del frontend, Q-33; fuera del repo).
       vaciarHilo();
+      pintarGuia("");
       regionHilo.innerHTML = alerta({
         tono: "error", icono: "octagon-alert", titulo: "No pudimos cargar la conversación.", detalle: "Revisa tu conexión e inténtalo de nuevo.", role: "alert",
         accion: boton({ variante: "primary", texto: "Reintentar", icono: "rotate-cw", extra: { "data-accion": "reintentar-hilo" } }),
