@@ -51,7 +51,7 @@ export function tarjetaDeResultado(r: Resultado): Seguro {
 export function montarResultado(contenedor: HTMLElement, params: Parametros, api: Api): PantallaMontada {
   let vivo = true;
   const id = params.id ?? "";
-  contenedor.innerHTML = html`<div class="pagina"><header class="cabecera"><h1 class="t-title sin-margen" tabindex="-1" data-titulo>Resultado de la decisión</h1></header><main data-region="resultado"></main></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo"><header class="cabecera"><h1 class="t-title sin-margen" tabindex="-1" data-titulo>Resultado de la decisión</h1></header><div data-region="resultado"></div></main></div>`.valor;
   const region = contenedor.querySelector<HTMLElement>('[data-region="resultado"]') as HTMLElement;
   contenedor.querySelector<HTMLElement>("[data-titulo]")?.focus();
 
