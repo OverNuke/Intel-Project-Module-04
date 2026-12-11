@@ -53,10 +53,39 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     return { texto, cerrado: v?.cerrado ?? false, trabajando: v?.trabajando ?? false, chatOculto, adjunto, puedeAdjuntar, puedeDetener };
   };
 
+  // El hilo es una región en vivo: reescribirlo entero haría que el lector de pantalla vuelva a leer todo. Se guarda lo
+  // pintado y solo se reemplaza desde la primera parte que cambió; lo anterior queda intacto (WCAG 4.1.3).
+  let hiloPintado: Array<{ html: string; nodos: Node[] }> = [];
+  let avisoPintado = "";
+
+  function pintarPartes(region: HTMLElement, partes: string[]): void {
+    let i = 0;
+    while (i < partes.length && i < hiloPintado.length && hiloPintado[i]?.html === partes[i]) i += 1;
+    for (const vieja of hiloPintado.splice(i)) for (const nodo of vieja.nodos) nodo.parentNode?.removeChild(nodo);
+    for (const nueva of partes.slice(i)) {
+      const plantilla = document.createElement("template");
+      plantilla.innerHTML = nueva;
+      const nodos = Array.from(plantilla.content.childNodes);
+      region.append(plantilla.content);
+      hiloPintado.push({ html: nueva, nodos });
+    }
+  }
+
+  /** Vacía el hilo (p. ej. al cargarlo o al fallar la carga) y olvida lo pintado. */
+  function vaciarHilo(): void {
+    regionHilo.innerHTML = "";
+    hiloPintado = [];
+  }
+
   function pintarHilo(): void {
     if (!hilo) return;
     const v = vistaDeHilo(hilo);
-    regionAviso.innerHTML = v.aviso ? avisoFijo(v.aviso).valor : "";
+    // El aviso de emergencia es `role="alert"`: se vuelve a pintar solo si cambió, para que no se reanuncie en cada envío.
+    const aviso = v.aviso ? avisoFijo(v.aviso).valor : "";
+    if (aviso !== avisoPintado) {
+      regionAviso.innerHTML = aviso;
+      avisoPintado = aviso;
+    }
     const partes: Seguro[] = v.mensajes.map((m) => mensajeChat(m));
     if (v.borrador) {
       partes.push(
@@ -65,13 +94,17 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     } else if (v.tarjeta) partes.push(tarjetaEstado(v.tarjeta));
     if (errorDeEnvio) partes.push(html`<p class="note sin-margen" role="alert">${icono("octagon-alert", "16")}${errorDeEnvio === "interrumpido" ? AVISO_INTERRUMPIDO : "No pudimos enviar tu mensaje. Inténtalo de nuevo."}</p>`);
     partes.push(opcionesRespuesta(v.cerrado || v.trabajando ? [] : v.opciones));
-    regionHilo.innerHTML = partes.map((p) => p.valor).join("");
+    pintarPartes(regionHilo, partes.map((p) => p.valor));
     regionHilo.hidden = chatOculto;
   }
 
   function pintarCompositorCompleto(): void {
     const foco = document.activeElement?.id === "mensaje";
+    // La región que anuncia el estado de Ariadna se conserva: si se recreara justo antes de escribir en ella,
+    // el lector de pantalla podría no anunciar el cambio.
+    const salidaVieja = regionCompositor.querySelector("output");
     regionCompositor.innerHTML = html`${compositor(estadoCompositor())}${fase ? bandaTareas({ fase, segundos }) : ""}`.valor;
+    if (salidaVieja) regionCompositor.querySelector("output")?.replaceWith(salidaVieja);
     if (foco) q<HTMLTextAreaElement>("#mensaje").focus();
   }
 
@@ -258,7 +291,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   contenedor.insertAdjacentHTML("beforeend", '<input id="archivo" type="file" accept="image/png,image/jpeg" hidden tabindex="-1">');
 
   async function cargarHilo(): Promise<void> {
-    regionHilo.innerHTML = "";
+    vaciarHilo();
     try {
       const h = await api.leerHilo(idHilo);
       if (!vivo) return;
@@ -266,6 +299,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     } catch {
       if (!vivo) return;
       // Texto del título fuera del canvas, aprobado por Keff (preguntas abiertas del frontend, Q-33; fuera del repo).
+      vaciarHilo();
       regionHilo.innerHTML = alerta({
         tono: "error", icono: "octagon-alert", titulo: "No pudimos cargar la conversación.", detalle: "Revisa tu conexión e inténtalo de nuevo.", role: "alert",
         accion: boton({ variante: "primary", texto: "Reintentar", icono: "rotate-cw", extra: { "data-accion": "reintentar-hilo" } }),
