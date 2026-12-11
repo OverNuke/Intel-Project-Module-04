@@ -37,7 +37,9 @@ export function montarInicio(contenedor: HTMLElement, api: Api): PantallaMontada
     listaEl.innerHTML = cuerpoDeCarga(carga, TEXTOS_DE_LISTA, (lista) => html`<div class="grid-3">${lista.slice(0, RECIENTES).map((s) => tarjetaDeTicket(s, 3))}</div>`).valor;
   });
   contenedor.addEventListener("click", (e) => {
-    if ((e.target as HTMLElement).closest('[data-accion="reintentar"]')) void cargador.cargar();
+    if (!(e.target as HTMLElement).closest('[data-accion="reintentar"]')) return;
+    contenedor.querySelector<HTMLElement>("#inicio-t")?.focus();
+    void cargador.cargar();
   });
   contenedor.querySelector<HTMLElement>("#inicio-t")?.focus();
   void cargador.cargar();

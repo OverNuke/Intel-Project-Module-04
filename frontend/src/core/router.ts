@@ -1,4 +1,6 @@
 // Enrutado en el cliente (History API), un módulo por pantalla. Sin librerías.
+import { fijarTitulo } from "./titulo.ts";
+
 export type Parametros = Record<string, string>;
 
 export interface PantallaMontada {
@@ -13,6 +15,8 @@ export interface Ruta {
   /** Rutas con la misma clave comparten pantalla y no se vuelven a montar al pasar de una a otra. */
   clave: string;
   montar(contenedor: HTMLElement, params: Parametros): PantallaMontada | Promise<PantallaMontada>;
+  /** Título de la pestaña sin el sufijo «· Ariadna». Sin él se usa el de la portada (index.html). */
+  titulo?: string | ((params: Parametros) => string);
 }
 
 const ESTADO_HISTORIAL = "ariadna";
@@ -46,6 +50,13 @@ let rutaNoEncontrada: Ruta | null = null;
 let contenedorActual: HTMLElement | null = null;
 let montada: { clave: string; pantalla: PantallaMontada } | null = null;
 let version = 0;
+let tituloBase = "";
+
+function aplicarTitulo(ruta: Ruta, params: Parametros): void {
+  const titulo = typeof ruta.titulo === "function" ? ruta.titulo(params) : ruta.titulo;
+  if (titulo === undefined) document.title = tituloBase;
+  else fijarTitulo(titulo);
+}
 
 /** Navega sin recargar. Conserva `?escenario=` y `?modo=` para que sigan valiendo al cambiar de pantalla. */
 export function navegar(ruta: string, opciones: { reemplazar?: boolean } = {}): void {
@@ -77,12 +88,14 @@ async function resolver(): Promise<void> {
   }
   const { ruta, params } = encontrada;
   if (montada && montada.clave === ruta.clave && montada.pantalla.actualizar) {
+    aplicarTitulo(ruta, params);
     montada.pantalla.actualizar(params);
     return;
   }
   montada?.pantalla.desmontar();
   montada = null;
   contenedorActual.replaceChildren();
+  aplicarTitulo(ruta, params);
   const pantalla = await ruta.montar(contenedorActual, params);
   if (miVersion !== version) {
     pantalla.desmontar();
@@ -121,6 +134,7 @@ export function instalarEnlaces(): void {
 
 export function iniciarRouter(contenedor: HTMLElement, rutas: readonly Ruta[], noEncontrada?: Ruta): void {
   contenedorActual = contenedor;
+  tituloBase = document.title;
   rutasActuales = rutas;
   rutaNoEncontrada = noEncontrada ?? null;
   if (history.state?.[ESTADO_HISTORIAL] !== true) history.replaceState({ [ESTADO_HISTORIAL]: true, indice: 0 }, "", location.href);

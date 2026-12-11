@@ -8,6 +8,7 @@ import type { Reloj } from "./core/reloj.ts";
 import { navegar, type PantallaMontada, type Parametros, type Ruta } from "./core/router.ts";
 import { NOMBRE_PARA_SIN_ACCESO } from "./core/secciones.ts";
 import { recordarDestino, sesionActual } from "./core/sesion.ts";
+import { fijarTitulo } from "./core/titulo.ts";
 import { montarEnArmazon } from "./screens/armazon.ts";
 import { montarAcceso } from "./screens/acceso.ts";
 import { montarChat } from "./screens/chat.ts";
@@ -33,6 +34,8 @@ interface Definicion {
   acceso: Acceso;
   /** Sección del riel que se marca; sin ella (pantallas públicas) no hay armazón. */
   seccion?: string;
+  /** Título de la pestaña (Q-44). Sin él: el de la portada. */
+  titulo?: string | ((params: Parametros) => string);
   montar: Montar;
 }
 
@@ -42,6 +45,7 @@ function aRuta(d: Definicion, api: Api): Ruta {
   return {
     patron: d.patron,
     clave: d.clave,
+    titulo: d.titulo,
     async montar(contenedor, params) {
       const sesion = sesionActual();
       if (d.acceso === "publica") {
@@ -60,6 +64,7 @@ function aRuta(d: Definicion, api: Api): Ruta {
       const seccion = d.seccion ?? d.clave;
       if (d.acceso !== "sesion" && sesion.rol !== d.acceso) {
         const nombre = NOMBRE_PARA_SIN_ACCESO[seccion];
+        fijarTitulo("Sin acceso");
         return montarEnArmazon(contenedor, params, {
           api, sesion, seccion, montar: (c) => montarSinAcceso(c, nombre ? { seccion: nombre, rolNecesario: d.acceso as Rol } : {}),
         });
@@ -72,21 +77,21 @@ function aRuta(d: Definicion, api: Api): Ruta {
 export function crearRutas(api: Api, reloj: Reloj): Ruta[] {
   const definiciones: Definicion[] = [
     { patron: "/", clave: "landing", acceso: "publica", montar: (c) => montarLanding(c) },
-    { patron: "/acceso", clave: "acceso", acceso: "publica", montar: (c) => montarAcceso(c, api) },
-    { patron: "/sesion-cerrada", clave: "sesion-cerrada", acceso: "publica", montar: (c) => montarSesionCerrada(c) },
-    { patron: "/inicio", clave: "inicio", acceso: "sesion", montar: (c) => montarInicio(c, api) },
-    { patron: "/tickets", clave: "tickets", acceso: "sesion", montar: (c) => montarTickets(c, api) },
-    { patron: "/tickets/:id", clave: "ticket", seccion: "tickets", acceso: "sesion", montar: (c, p) => montarDetalle(c, p, api) },
-    { patron: "/necesitas", clave: "necesitas", acceso: "sesion", montar: (c) => montarNecesitas(c) },
-    { patron: "/equipo", clave: "equipo", acceso: "sesion", montar: (c) => montarEquipo(c) },
-    { patron: "/ti", clave: "ti", acceso: "ti", montar: (c, p) => montarTi(c, p, api) },
-    { patron: "/ti/:folio", clave: "ti", acceso: "ti", montar: (c, p) => montarTi(c, p, api) },
-    { patron: "/supervisor", clave: "supervisor", acceso: "supervisor", montar: (c) => montarSupervisor(c) },
-    { patron: "/mesa/solicitudes", clave: "mesa", acceso: "ti", montar: (c, p) => montarMesa(c, p, api, reloj) },
-    { patron: "/mesa/solicitudes/:id", clave: "mesa", acceso: "ti", montar: (c, p) => montarMesa(c, p, api, reloj) },
-    { patron: "/mesa/solicitudes/:id/resultado", clave: "resultado", seccion: "mesa", acceso: "ti", montar: (c, p) => montarResultado(c, p, api) },
-    { patron: "/chat/:hilo", clave: "chat", seccion: "inicio", acceso: "sesion", montar: (c, p) => montarChat(c, p, api, reloj) },
-    { patron: "/sin-acceso", clave: "sin-acceso", seccion: "inicio", acceso: "sesion", montar: (c) => montarSinAcceso(c) },
+    { patron: "/acceso", clave: "acceso", titulo: "Inicia sesión", acceso: "publica", montar: (c) => montarAcceso(c, api) },
+    { patron: "/sesion-cerrada", clave: "sesion-cerrada", titulo: "Cerraste sesión", acceso: "publica", montar: (c) => montarSesionCerrada(c) },
+    { patron: "/inicio", clave: "inicio", titulo: "Inicio", acceso: "sesion", montar: (c) => montarInicio(c, api) },
+    { patron: "/tickets", clave: "tickets", titulo: "Mis tickets", acceso: "sesion", montar: (c) => montarTickets(c, api) },
+    { patron: "/tickets/:id", clave: "ticket", titulo: "Detalle del ticket", seccion: "tickets", acceso: "sesion", montar: (c, p) => montarDetalle(c, p, api) },
+    { patron: "/necesitas", clave: "necesitas", titulo: "¿Qué necesitas?", acceso: "sesion", montar: (c) => montarNecesitas(c) },
+    { patron: "/equipo", clave: "equipo", titulo: "Mi equipo", acceso: "sesion", montar: (c) => montarEquipo(c) },
+    { patron: "/ti", clave: "ti", titulo: "Seguimiento de tickets", acceso: "ti", montar: (c, p) => montarTi(c, p, api) },
+    { patron: "/ti/:folio", clave: "ti", titulo: (p) => `Ticket ${p.folio ?? ""}`, acceso: "ti", montar: (c, p) => montarTi(c, p, api) },
+    { patron: "/supervisor", clave: "supervisor", titulo: "Seguimiento del agente", acceso: "supervisor", montar: (c) => montarSupervisor(c) },
+    { patron: "/mesa/solicitudes", clave: "mesa", titulo: "Solicitudes por aprobar", acceso: "ti", montar: (c, p) => montarMesa(c, p, api, reloj) },
+    { patron: "/mesa/solicitudes/:id", clave: "mesa", titulo: "Revisar borrador", acceso: "ti", montar: (c, p) => montarMesa(c, p, api, reloj) },
+    { patron: "/mesa/solicitudes/:id/resultado", clave: "resultado", titulo: "Resultado de la decisión", seccion: "mesa", acceso: "ti", montar: (c, p) => montarResultado(c, p, api) },
+    { patron: "/chat/:hilo", clave: "chat", titulo: "Tu solicitud", seccion: "inicio", acceso: "sesion", montar: (c, p) => montarChat(c, p, api, reloj) },
+    { patron: "/sin-acceso", clave: "sin-acceso", titulo: "Sin acceso", seccion: "inicio", acceso: "sesion", montar: (c) => montarSinAcceso(c) },
   ];
   return definiciones.map((d) => aRuta(d, api));
 }

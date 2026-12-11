@@ -39,7 +39,9 @@ export function montarDetalle(contenedor: HTMLElement, params: Parametros, api: 
       cuerpoEl.querySelector<HTMLElement>("#detalle-t")?.focus();
       return;
     }
-    cuerpoEl.innerHTML = cuerpoDeCarga(carga, TEXTOS, () => html``).valor;
+    // Cargando o con error también hay título: da nombre a la pantalla y recibe el foco (también tras «Reintentar»).
+    cuerpoEl.innerHTML = html`<h1 class="t-title sin-margen" id="detalle-t" tabindex="-1">Detalle del ticket</h1>${cuerpoDeCarga(carga, TEXTOS, () => html``)}`.valor;
+    cuerpoEl.querySelector<HTMLElement>("#detalle-t")?.focus();
   });
   contenedor.addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest('[data-accion="reintentar"]')) void cargador.cargar();

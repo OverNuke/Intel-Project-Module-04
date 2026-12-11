@@ -74,15 +74,18 @@ html.sin-desplazamiento { overflow: hidden; }
 @media (max-width: 767px) { .scrim { padding: var(--space-2); } }
 .ventana {
   display: flex; flex-direction: column; width: 100%; max-width: var(--size-modal-max); max-height: 100%;
-  border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-e1); overflow: hidden;
+  border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-e1); overflow-x: hidden; overflow-y: auto;
 }
+/* Con poca altura se desplaza la ventana entera (cabecera, contenido y aviso); el pie con los botones queda fijo abajo (Q-24). */
+.ventana > * { flex-shrink: 0; }
 .ventana:focus { outline: none; }
 .ventana__cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-6) var(--space-6) var(--space-4); }
 .ventana__titulos { display: grid; gap: var(--space-2); }
-.ventana__cuerpo { overflow: auto; padding: var(--space-2) var(--space-6) var(--space-5); display: grid; gap: var(--space-5); }
+.ventana__cuerpo { padding: var(--space-2) var(--space-6) var(--space-5); display: grid; gap: var(--space-5); }
 .ventana__pie {
   display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between;
   padding: var(--space-4) var(--space-6) var(--space-6); border-top: var(--border-hairline) solid var(--color-hairline);
+  position: sticky; bottom: 0; background: var(--color-surface);
 }
 .ventana__pie--confirmacion { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: stretch; }
 .ventana__nota { flex: 1 1 var(--size-card-min); }
@@ -109,6 +112,7 @@ html.sin-desplazamiento { overflow: hidden; }
 /* ---------- Chat (B) ---------- */
 .columna-chat { width: 100%; max-width: var(--size-chat-max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-5); }
 .columna-chat > :empty { display: none; }
+.guia-chat__texto { display: grid; gap: var(--space-2); }
 .hilo { display: grid; align-content: start; gap: var(--space-4); }
 .opciones { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: var(--space-2); }
 .etiqueta-mensaje { margin-top: var(--space-1); }
@@ -212,6 +216,8 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
 .state-card h1:focus, .auth-card h1:focus { outline: none; }
 .dialog__acciones { justify-content: flex-end; gap: var(--space-3); }
 .dialog:focus { outline: none; }
+/* Con poca altura (zoom, pantalla baja) el aviso se desplaza en vez de quedar con los botones fuera de la vista. */
+.dialog-scrim { overflow-y: auto; align-items: safe center; }
 
 .lp { max-width: calc(var(--size-card-min) * 5.5); margin: 0 auto; padding: 0 var(--gutter) var(--space-7); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .lp-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }

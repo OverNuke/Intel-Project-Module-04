@@ -9,6 +9,7 @@ import { icono } from "../core/icono.ts";
 import { navegar, type PantallaMontada } from "../core/router.ts";
 import { rutaPermitida } from "../core/secciones.ts";
 import { fijarSesion, hayExpirada, limpiarExpirada, tomarDestino } from "../core/sesion.ts";
+import { fijarTitulo } from "../core/titulo.ts";
 
 const CORREO_COMPLETO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOTIVO_SSO = "No disponible en este entorno";
@@ -40,7 +41,7 @@ export function montarAcceso(contenedor: HTMLElement, api: Api): PantallaMontada
   let vivo = true;
 
   function tarjetaExpirada(): Seguro {
-    return html`<div class="state-page"><main class="state-card" aria-labelledby="exp-t"><span class="wordmark">Ariadna</span><span class="estado-icono" aria-hidden="true">${icono("clock-alert", "24")}</span><h1 class="t-title sin-margen" id="exp-t" tabindex="-1">Tu sesión expiró</h1><p class="sin-margen">Por seguridad cerramos la sesión cuando pasa un rato sin actividad. Inicia sesión de nuevo para seguir.</p><button type="button" class="btn btn-primary" data-accion="continuar">${icono("log-in")}Iniciar sesión</button></main></div>`;
+    return html`<div class="state-page"><main class="state-card" aria-labelledby="exp-t"><span class="wordmark">Ariadna</span><span class="estado-icono" aria-hidden="true">${icono("clock-alert", "24")}</span><h1 class="t-title sin-margen" id="exp-t" tabindex="-1">Tu sesión expiró</h1><p class="sin-margen">Por seguridad cerramos la sesión cuando pasa un rato sin actividad. Inicia sesión de nuevo para seguir.</p><p class="sin-margen">Lo que no habías enviado no se guardó.</p><button type="button" class="btn btn-primary" data-accion="continuar">${icono("log-in")}Iniciar sesión</button></main></div>`;
   }
 
   function resumen(): Seguro {
@@ -69,10 +70,12 @@ export function montarAcceso(contenedor: HTMLElement, api: Api): PantallaMontada
 
   function pintar(): void {
     if (expirada) {
+      fijarTitulo("Tu sesión expiró");
       contenedor.innerHTML = tarjetaExpirada().valor;
       contenedor.querySelector<HTMLElement>("#exp-t")?.focus();
       return;
     }
+    fijarTitulo("Inicia sesión");
     contenedor.innerHTML = html`<div class="auth">${lateral()}<main class="auth-main"><a class="btn btn-ghost acc-back" href="/">${icono("arrow-left")}Volver al inicio</a><div class="auth-card"><div class="acc-head"><h1 class="t-title sin-margen" id="acceso-t" tabindex="-1">Inicia sesión</h1><p class="t-meta sin-margen">Usa tu correo institucional.</p></div>${resumen()}<div class="alert tone-info acc-alert" role="note">${icono("info")}<p class="sin-margen">Este es un entorno de práctica. No escribas datos reales.</p></div><div class="acc-sso">${boton({ variante: "secondary", texto: "Entrar con la cuenta de la organización", icono: "building-2", clase: "btn-block", motivoDeshabilitado: MOTIVO_SSO })}<p class="t-meta sin-margen">${MOTIVO_SSO}.</p></div><div class="or-divider" role="separator" aria-label="o">o</div><form class="acc-form" novalidate aria-labelledby="acceso-t">${campoCorreo()}${campoClave()}<button type="button" class="btn btn-ghost acc-forgot" aria-expanded="${olvido ? "true" : "false"}" aria-controls="olvido-nota" data-accion="olvido">¿Olvidaste tu contraseña?</button><p class="acc-note sin-margen" id="olvido-nota" role="status"${olvido ? "" : " hidden"}>Aquí no se restablecen contraseñas. Pide el cambio a la mesa de ayuda (Soporte TI).</p><button type="submit" class="btn btn-primary btn-block" aria-busy="${ocupado}">${ocupado ? "Entrando…" : "Iniciar sesión"}</button></form></div></main></div>`.valor;
   }
 
@@ -161,6 +164,7 @@ export function montarAcceso(contenedor: HTMLElement, api: Api): PantallaMontada
   });
 
   pintar();
+  if (!expirada) enfocar("#acceso-t");
   return {
     desmontar: () => {
       vivo = false;
