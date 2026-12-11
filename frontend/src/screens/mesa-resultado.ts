@@ -75,7 +75,10 @@ export function montarResultado(contenedor: HTMLElement, params: Parametros, api
   void cargar();
 
   const alHacerClic = (e: MouseEvent) => {
-    if ((e.target as HTMLElement).closest('[data-accion="reintentar"]')) return void cargar();
+    if ((e.target as HTMLElement).closest('[data-accion="reintentar"]')) {
+      contenedor.querySelector<HTMLElement>("[data-titulo]")?.focus();
+      return void cargar();
+    }
     if ((e.target as HTMLElement).closest('[data-accion="volver-lista"]')) navegar("/mesa/solicitudes");
   };
   contenedor.addEventListener("click", alHacerClic);

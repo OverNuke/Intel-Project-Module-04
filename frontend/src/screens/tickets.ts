@@ -17,7 +17,9 @@ export function montarTickets(contenedor: HTMLElement, api: Api): PantallaMontad
     listaEl.innerHTML = cuerpoDeCarga(carga, TEXTOS_DE_LISTA, (lista) => html`<div class="grid-3">${lista.map((s) => tarjetaDeTicket(s, 2))}</div>`).valor;
   });
   contenedor.addEventListener("click", (e) => {
-    if ((e.target as HTMLElement).closest('[data-accion="reintentar"]')) void cargador.cargar();
+    if (!(e.target as HTMLElement).closest('[data-accion="reintentar"]')) return;
+    contenedor.querySelector<HTMLElement>("#tickets-t")?.focus();
+    void cargador.cargar();
   });
   contenedor.querySelector<HTMLElement>("#tickets-t")?.focus();
   void cargador.cargar();

@@ -38,7 +38,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   let desactivarModal: (() => void) | null = null;
   let vivo = true;
 
-  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen">Tu solicitud con Ariadna</h1></header><div class="columna-chat"><div data-region="aviso"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen" id="chat-t" tabindex="-1">Tu solicitud con Ariadna</h1></header><div class="columna-chat"><div data-region="aviso"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
   const q = <T extends HTMLElement>(sel: string): T => contenedor.querySelector(sel) as T;
   const regionAviso = q('[data-region="aviso"]');
   const regionHilo = q<HTMLElement>('[data-region="hilo"]');
@@ -104,10 +104,18 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     temporizador = null;
   }
 
+  // Al repintar el hilo o el compositor desaparece el botón o la opción que tenía el foco: sin esto cae a «body».
+  const focoEnHiloOCompositor = (): boolean => regionHilo.contains(document.activeElement) || regionCompositor.contains(document.activeElement);
+  function devolverFocoAlCampo(estaba: boolean): void {
+    const campo = q<HTMLTextAreaElement>("#mensaje");
+    if (estaba && (document.activeElement === document.body || document.activeElement === null) && !campo.disabled) campo.focus();
+  }
+
   async function enviar(contenido: string): Promise<void> {
     if (!hilo || trabajando()) return;
     const limpio = contenido.trim();
     if (motivoEnvioDeshabilitado({ texto: limpio, cerrado: vistaDeHilo(hilo).cerrado })) return;
+    const focoAlEnviar = focoEnHiloOCompositor();
     errorDeEnvio = false;
     const adjuntos = adjunto ? [adjunto] : undefined;
     // El mensaje del usuario aparece al instante; la respuesta del servicio reemplaza el hilo completo.
@@ -119,6 +127,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     iniciarReloj();
     pintarHilo();
     pintarCompositorCompleto();
+    devolverFocoAlCampo(focoAlEnviar);
     anunciar(ANUNCIO_EVALUANDO);
     const mio = control;
     try {
@@ -139,8 +148,10 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     }
     detenerReloj();
     control = null;
+    const focoAlTerminar = focoEnHiloOCompositor();
     pintarHilo();
     pintarCompositorCompleto();
+    devolverFocoAlCampo(focoAlTerminar);
     if (fase === "listo") anunciar(ANUNCIO_LISTO);
   }
 
@@ -192,6 +203,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     const accion = objetivo.closest<HTMLElement>("[data-accion]");
     switch (accion?.dataset.accion) {
       case "reintentar-hilo":
+        q("#chat-t").focus();
         return void cargarHilo();
       case "volver":
         // Q-29: a la pantalla anterior de la app; sin historial interno, al inicio (la mesa ya es solo del rol TI).
@@ -277,6 +289,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     pintarHilo();
     pintarCompositorCompleto();
   }
+  q("#chat-t").focus();
   void cargarHilo();
 
   return {
