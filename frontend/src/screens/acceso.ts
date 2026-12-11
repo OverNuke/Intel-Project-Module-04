@@ -40,7 +40,7 @@ export function montarAcceso(contenedor: HTMLElement, api: Api): PantallaMontada
   let vivo = true;
 
   function tarjetaExpirada(): Seguro {
-    return html`<div class="state-page"><main class="state-card" aria-labelledby="exp-t"><span class="wordmark">Ariadna</span><span class="estado-icono" aria-hidden="true">${icono("clock-alert", "24")}</span><h1 class="t-title sin-margen" id="exp-t" tabindex="-1">Tu sesión expiró</h1><p class="sin-margen">Por seguridad cerramos la sesión cuando pasa un rato sin actividad. Inicia sesión de nuevo para seguir.</p><button type="button" class="btn btn-primary" data-accion="continuar">${icono("log-in")}Iniciar sesión</button></main></div>`;
+    return html`<div class="state-page"><main class="state-card" aria-labelledby="exp-t"><span class="wordmark">Ariadna</span><span class="estado-icono" aria-hidden="true">${icono("clock-alert", "24")}</span><h1 class="t-title sin-margen" id="exp-t" tabindex="-1">Tu sesión expiró</h1><p class="sin-margen">Por seguridad cerramos la sesión cuando pasa un rato sin actividad. Inicia sesión de nuevo para seguir.</p><p class="sin-margen">Lo que no habías enviado no se guardó.</p><button type="button" class="btn btn-primary" data-accion="continuar">${icono("log-in")}Iniciar sesión</button></main></div>`;
   }
 
   function resumen(): Seguro {

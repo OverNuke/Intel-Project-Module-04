@@ -17,11 +17,17 @@ export interface OpcionesModal {
   devolverFoco(): HTMLElement | null;
 }
 
+// Ventanas abiertas, de la más antigua a la de arriba. Solo la de arriba atiende el teclado: así el aviso de sesión
+// puede abrirse encima de un borrador sin que las dos se disputen el foco ni se cierren con una sola tecla.
+const abiertas: OpcionesModal[] = [];
+
 export function activarModal(o: OpcionesModal): () => void {
+  abiertas.push(o);
   o.fondo.setAttribute("inert", "");
   document.documentElement.classList.add("sin-desplazamiento");
 
   const alTeclear = (e: KeyboardEvent) => {
+    if (abiertas[abiertas.length - 1] !== o) return;
     if (e.key === "Escape") {
       e.preventDefault();
       o.alCerrar();
@@ -51,8 +57,10 @@ export function activarModal(o: OpcionesModal): () => void {
 
   return () => {
     document.removeEventListener("keydown", alTeclear);
-    o.fondo.removeAttribute("inert");
-    document.documentElement.classList.remove("sin-desplazamiento");
+    abiertas.splice(abiertas.indexOf(o), 1);
+    // El fondo y el bloqueo de desplazamiento se sueltan solo si ninguna otra ventana abierta los sigue necesitando.
+    if (!abiertas.some((otra) => otra.fondo === o.fondo)) o.fondo.removeAttribute("inert");
+    if (abiertas.length === 0) document.documentElement.classList.remove("sin-desplazamiento");
     o.devolverFoco()?.focus();
   };
 }
