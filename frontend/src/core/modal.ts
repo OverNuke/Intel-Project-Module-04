@@ -57,7 +57,8 @@ export function activarModal(o: OpcionesModal): () => void {
 
   return () => {
     document.removeEventListener("keydown", alTeclear);
-    abiertas.splice(abiertas.indexOf(o), 1);
+    const posicion = abiertas.indexOf(o);
+    if (posicion >= 0) abiertas.splice(posicion, 1);
     // El fondo y el bloqueo de desplazamiento se sueltan solo si ninguna otra ventana abierta los sigue necesitando.
     if (!abiertas.some((otra) => otra.fondo === o.fondo)) o.fondo.removeAttribute("inert");
     if (abiertas.length === 0) document.documentElement.classList.remove("sin-desplazamiento");

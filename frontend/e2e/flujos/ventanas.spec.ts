@@ -115,3 +115,30 @@ test.describe("Ventanas con poca altura (S3)", () => {
     await cuerpoLegible(page);
   });
 });
+
+test.describe("La pila de ventanas es robusta (revisión)", () => {
+  test("cerrar dos veces una ventana no saca de la pila a otra que sigue abierta", async ({ page }) => {
+    await page.goto("/acceso?rol=ninguno");
+    const cerradas = await page.evaluate(async () => {
+      const modulo = "/src/core/modal.ts";
+      const { activarModal } = (await import(/* @vite-ignore */ modulo)) as typeof import("../../src/core/modal.ts");
+      const crear = (): { dialogo: HTMLElement; fondo: HTMLElement } => {
+        const fondo = document.createElement("main");
+        const dialogo = document.createElement("div");
+        document.body.append(fondo, dialogo);
+        return { dialogo, fondo };
+      };
+      const a = crear();
+      const b = crear();
+      let cierresDeB = 0;
+      const cerrarA = activarModal({ ...a, alCerrar: () => undefined, devolverFoco: () => null });
+      const cerrarB = activarModal({ ...b, alCerrar: () => { cierresDeB += 1; }, devolverFoco: () => null });
+      cerrarA();
+      cerrarA(); // segunda llamada: no debe afectar a B
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      cerrarB();
+      return cierresDeB;
+    });
+    expect(cerradas).toBe(1);
+  });
+});
