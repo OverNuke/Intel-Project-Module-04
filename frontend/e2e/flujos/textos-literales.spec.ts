@@ -5,7 +5,8 @@ import { join, resolve } from "node:path";
 // Criterio de aceptación: los textos son idénticos, carácter por carácter, a los de los tableros.
 // Se abre el tablero exportado (file://) y la app al mismo tamaño y se compara TODO el texto renderizado de la
 // página: aviso fijo, conversación, campo de mensaje, banda de tareas y ventanas. Se excluyen solo lo que no es texto
-// de pantalla: los textos para lector de pantalla (`.sr`), lo que el CSS oculta, y el chip «Datos de ejemplo»
+// de pantalla: los textos para lector de pantalla (`.sr`), lo que el CSS oculta, el aviso de datos personales del chat
+// (`.aviso-datos` y `.compositor__aviso`: textos fuera del canvas, Q-50) y el chip «Datos de ejemplo»
 // (no va en la app, Q-03). Los tooltips son atributos (`data-tooltip`) y los cubren las pruebas de flujo.
 // El proyecto no instala @types/node: se declara solo lo que se usa.
 declare const process: { env: Record<string, string | undefined> };
@@ -63,7 +64,7 @@ const extraer = (raiz: Element): string => {
   const recorrido = raiz.ownerDocument.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
   for (let n = recorrido.nextNode(); n; n = recorrido.nextNode()) {
     const padre = n.parentElement;
-    if (!padre || padre.closest(".sr, style, script, helmet") || !padre.checkVisibility()) continue;
+    if (!padre || padre.closest(".sr, .aviso-datos, .compositor__aviso, style, script, helmet") || !padre.checkVisibility()) continue;
     const texto = (n.textContent ?? "").replace(/\s+/g, " ").trim();
     if (texto && texto !== "Datos de ejemplo") partes.push(texto);
   }

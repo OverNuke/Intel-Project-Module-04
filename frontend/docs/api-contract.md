@@ -29,7 +29,7 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 | `leerTicket(folio)` | `GET /api/mesa/tickets/{folio}` | 404 → `null` (vuelve a `/ti`); otro → estado de error de la lista |
 | `cerrarTicket(folio, solucion)` | `POST /api/mesa/tickets/{folio}/cerrar` con `{ solucion }` | 409 → `ya_cerrado`; 422 → `solucion_invalida`; otro → «No pudimos cerrar el ticket.», se conserva lo escrito |
 
-- `fetch` con `credentials: "same-origin"`. **La sesión es una cookie** (`HttpOnly`, `SameSite=Strict`) que pone el servidor; el frontend nunca la lee ni guarda nada de la sesión en `localStorage` o `sessionStorage`. HTTP Basic **ya no existe** (spec 007 §6): la pantalla «Inicia sesión» (`/acceso`) lo reemplaza.
+- `fetch` con `credentials: "same-origin"`. **La sesión es una cookie** (`HttpOnly`, `SameSite=Strict`) que pone el servidor; el frontend nunca la lee ni guarda nada de la sesión en `localStorage` o `sessionStorage`. **Excepciones, solo preferencias que no son datos de nadie:** `ariadna.modo` (`oscuro`, tema; Q-17) y `ariadna.aviso-datos` (la fecha AAAA-MM-DD en que se pulsó «Entendido» en el aviso de datos personales del chat, para mostrarlo una vez al día; Q-50). Si el almacenamiento está bloqueado o el valor no es válido, la app arranca igual y el aviso se muestra. HTTP Basic **ya no existe** (spec 007 §6): la pantalla «Inicia sesión» (`/acceso`) lo reemplaza.
 - **Sin tiempo límite de cliente** (spec §8).
 - El id del hilo es un UUID: `/chat`, `/chat/nuevo` o un id que no sea UUID abren un hilo nuevo. Cada mensaje lleva `id_mensaje`; reintentar el mismo texto repite el id (solo en memoria: se pierde al recargar).
 - Con `datos.avisado = false`, el aviso fijo no dice «ya avisé» (D-17, P-8).
