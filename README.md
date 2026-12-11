@@ -123,6 +123,7 @@ Van en `backend/.env`, que git ignora. La plantilla es `backend/.env.example`. N
 | `GOOGLE_API_KEY` | Agentes reales |
 | `ARIADNA_MODELO_PRINCIPAL`, `ARIADNA_MODELO_REDACTOR`, `ARIADNA_MODELO_RESPALDO` | Agentes reales |
 | `MESA_TRANSPORT` | Opcional: `stdio` (por omisión) o `http` |
+| `ARIADNA_PROXY_SALTOS` | Opcional, de 0 a 3 (0 por omisión): cuántos proxies de confianza hay delante de la API. Con 1 (Cloud Run, lo fija `despliegue/app/Dockerfile`) el límite de intentos cuenta la última entrada de `X-Forwarded-For`, la que agrega el proxy. En local, déjala sin definir |
 | `MESA_URL` | Cliente de `mesa` por HTTP |
 | `MESA_TOKEN` | Cliente y servidor de `mesa` por HTTP |
 | `MESA_ESPERA` | Opcional: segundos que el cliente espera a `mesa` (15 por omisión; un `mesa` dormido en Cloud Run tarda más en arrancar) |

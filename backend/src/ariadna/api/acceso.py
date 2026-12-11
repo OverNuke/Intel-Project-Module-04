@@ -6,7 +6,7 @@ La clave nunca se imprime: los errores nombran la VARIABLE, nunca su valor.
 import math
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from urllib.parse import urlsplit
 
 from ariadna.aplicacion.acceso import LARGO_MINIMO_DE_CLAVE
@@ -84,6 +84,35 @@ class LimiteDeIntentos:
     def _podar(self, ahora: float) -> None:
         self._fallos = {k: v for k, v in self._fallos.items() if any(ahora - t < self._ventana for t in v)}
         self._hasta = {k: h for k, h in self._hasta.items() if h > ahora}
+
+
+SALTOS_DE_PROXY_MAXIMOS = 3
+
+
+def leer_saltos_de_proxy(entorno: Mapping[str, str]) -> int:
+    """`ARIADNA_PROXY_SALTOS`: cuantos proxies de confianza hay delante de la app (0 si no hay). Invalido -> no arranca."""
+    texto = (entorno.get("ARIADNA_PROXY_SALTOS") or "").strip()
+    if not texto:
+        return 0
+    if not texto.isdecimal() or int(texto) > SALTOS_DE_PROXY_MAXIMOS:
+        raise ConfiguracionDeEntorno(f"ARIADNA_PROXY_SALTOS debe ser un entero de 0 a {SALTOS_DE_PROXY_MAXIMOS}")
+    return int(texto)
+
+
+def ip_del_cliente(x_forwarded_for: Sequence[str], par: str, saltos: int) -> str:
+    """La IP con la que se cuentan los intentos de entrada.
+
+    Cada proxy AGREGA su entrada al final de `X-Forwarded-For`; lo que va a la izquierda lo escribe quien hace la
+    peticion. Con `saltos` proxies de confianza (Cloud Run: 1) solo vale la entrada que esta `saltos` lugares
+    desde la derecha. Con 0, o sin cabecera utilizable, se usa el par de la conexion. Si hay menos entradas que
+    saltos, la mas cercana al cliente: no se inventa una entrada que no esta.
+    """
+    if saltos <= 0:
+        return par
+    entradas = [e.strip() for linea in x_forwarded_for for e in linea.split(",") if e.strip()]
+    if not entradas:
+        return par
+    return entradas[max(len(entradas) - saltos, 0)]
 
 
 def origen_permitido(cabeceras: Mapping[str, str]) -> bool:
