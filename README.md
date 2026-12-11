@@ -192,6 +192,18 @@ Desde `frontend/`:
 | `npm run dev` y abrir `http://localhost:5173/?api=real` | Desarrollo contra la API del puerto 8080 |
 | `npm run build` | Compila a `frontend/dist`, que sirve la API |
 
+### Pruebas de usabilidad
+
+Un solo comando compila la web, arranca la API en <http://localhost:8080/> y abre el navegador. Solo Windows. Desde la raíz del repositorio:
+
+| Orden | Resultado |
+| --- | --- |
+| `powershell -ExecutionPolicy Bypass -File scripts\probar_usabilidad.ps1` | Flujo completo con agentes simulados, sin llave |
+| Añadir `-Limpio` | Empieza sin solicitudes anteriores (para cada participante). El estado previo queda en `backend/estado-api-<fecha-hora>/` |
+| Añadir `-Gemini` | Respuestas reales; requiere la llave en `backend/.env` y gasta cuota |
+
+El script imprime las cuentas y una contraseña de prueba, que vale solo mientras se arranca así. Abre el usuario en una ventana normal y TI en una de incógnito. Con agentes simulados el borrador es siempre el mismo, escriba lo que escriba el participante. Cinco contraseñas mal escritas bloquean el acceso; reiniciar el script lo desbloquea. Para cada participante usa una ventana de incógnito nueva.
+
 ### Servidor MCP `mesa` (opcional)
 
 La consola y la API ya lo lanzan solas por stdio. Para probarlo por HTTP en tu equipo, desde `backend/`, con `MESA_TOKEN` y `MESA_EMPRESA_ID=ALFA` en `.env`:
