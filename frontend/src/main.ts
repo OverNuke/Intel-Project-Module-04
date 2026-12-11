@@ -9,6 +9,7 @@ import { crearApiHttp } from "./api/http-api.ts";
 import type { Escenario, RolInicial } from "./api/mock-api.ts";
 import { instalarSprite } from "./core/icono.ts";
 import { relojReal } from "./core/reloj.ts";
+import { instalarCierreDeTooltips } from "./core/tooltip.ts";
 import { iniciarRouter, instalarEnlaces, navegar, type Ruta } from "./core/router.ts";
 import { fijarSesion, marcarExpirada, recordarDestino } from "./core/sesion.ts";
 import { iniciarVigilancia } from "./core/vigilancia.ts";
@@ -77,6 +78,7 @@ if (import.meta.env.DEV) {
 const raiz = document.getElementById("app");
 if (raiz) {
   instalarEnlaces();
+  instalarCierreDeTooltips();
   const salir = async (): Promise<void> => {
     try {
       await api.cerrarSesion();

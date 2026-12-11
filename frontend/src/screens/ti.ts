@@ -291,7 +291,10 @@ export function montarTi(contenedor: HTMLElement, params: Parametros, api: Api):
     const destino = e.target as HTMLElement;
     if (destino.closest("[data-abrir]")) abiertaDesdeLista = true; // el enlace lo navega el router
     const accion = destino.closest<HTMLElement>("[data-accion]")?.dataset.accion;
-    if (accion === "reintentar") return void cargar();
+    if (accion === "reintentar") {
+      contenedor.querySelector<HTMLElement>("#ti-t")?.focus();
+      return void cargar();
+    }
     if (accion === "cerrar") return cerrarVentana();
     if (accion === "pedir-cierre") return pedirCierre();
     if (accion === "confirmar") return void enviarCierre();

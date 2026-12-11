@@ -49,7 +49,7 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
   let desactivarModal: (() => void) | null = null;
   let vivo = true;
 
-  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera"><div class="cabecera__texto"><h1 class="t-title sin-margen">Solicitudes por aprobar</h1><p class="t-body sin-margen texto-apagado">Borradores de formulario que Ariadna preparó y que necesitan tu decisión.</p></div></header><section aria-labelledby="lista-t" class="lista" data-region="lista"></section></main><div data-region="ventana"></div></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera"><div class="cabecera__texto"><h1 class="t-title sin-margen" id="mesa-t" tabindex="-1">Solicitudes por aprobar</h1><p class="t-body sin-margen texto-apagado">Borradores de formulario que Ariadna preparó y que necesitan tu decisión.</p></div></header><section aria-labelledby="lista-t" class="lista" data-region="lista"></section></main><div data-region="ventana"></div></div>`.valor;
   const regionLista = contenedor.querySelector<HTMLElement>('[data-region="lista"]') as HTMLElement;
   const regionVentana = contenedor.querySelector<HTMLElement>('[data-region="ventana"]') as HTMLElement;
   const fondo = contenedor.querySelector<HTMLElement>("[data-fondo]") as HTMLElement;
@@ -221,7 +221,10 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
   const alHacerClic = (e: MouseEvent) => {
     const destino = e.target as HTMLElement;
     const accion = destino.closest<HTMLElement>("[data-accion]")?.dataset.accion;
-    if (accion === "reintentar") return void cargar();
+    if (accion === "reintentar") {
+      contenedor.querySelector<HTMLElement>("#mesa-t")?.focus();
+      return void cargar();
+    }
     if (accion === "cerrar") return cerrar();
     if (accion === "aprobar") return void decidir("aprobar");
     if (accion === "rechazar") {
@@ -250,6 +253,8 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
 
   const reloj30s = setInterval(() => refrescarSla(contenedor, reloj.ahora()), 30_000);
 
+  // Con un borrador en la URL el foco es de la ventana; sin él, del título de la pantalla.
+  if (!abiertaId) contenedor.querySelector<HTMLElement>("#mesa-t")?.focus();
   void cargar();
   if (abiertaId) void sincronizarVentana();
 
