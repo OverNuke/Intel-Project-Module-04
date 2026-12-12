@@ -283,3 +283,14 @@ test("RC-15: las primeras cifras de los dos paneles del supervisor empiezan a la
     expect(Math.abs(tops[0]! - tops[1]!), `${ancho} px`).toBeLessThanOrEqual(1);
   }
 });
+
+test("RC-16: el nombre de la barra se lee completo en un teléfono", async ({ page }) => {
+  await page.goto("/ti?rol=ti");
+  const nombre = page.locator("#perfil-boton .t-strong");
+  await expect(nombre).toBeVisible();
+  for (const ancho of [320, 375]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    expect(await nombre.evaluate((n) => n.scrollWidth - n.clientWidth), `${ancho} px`).toBeLessThanOrEqual(0);
+    expect(await exceso(page), `desborde a ${ancho} px`).toBe(0);
+  }
+});
