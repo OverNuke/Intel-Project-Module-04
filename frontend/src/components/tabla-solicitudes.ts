@@ -1,5 +1,5 @@
 // Tabla ordenable de «Solicitudes por aprobar» (A1) y su versión compacta en tarjetas (≤ 1100 px).
-// Columnas: Referencia, Resumen, Categoría (se oculta a ≤ 1100), Prioridad (ordenable), Vence en (ordenable).
+// Columnas: Referencia, Resumen, Categoría, Prioridad (ordenable), Vence en (ordenable).
 // Estados de la columna ordenable: sin orden (`aria-sort="none"`), ascendente, descendente.
 import type { Seguro } from "../core/html.ts";
 import { html } from "../core/html.ts";
@@ -29,8 +29,8 @@ function enlaceResumen(s: Solicitud, clase = "id-link enlace-resumen"): Seguro {
 }
 
 export function tablaSolicitudes(lista: readonly Solicitud[], ahora: number, orden: Orden, activa?: string): Seguro {
-  return html`<div class="tabla-scroll"><table class="table" aria-labelledby="lista-t"><caption class="sr">Solicitudes por aprobar, ordenadas por quién vence antes</caption><thead><tr><th scope="col">Referencia</th><th scope="col">Resumen</th><th scope="col" class="col-cat">Categoría</th>${encabezadoOrdenable("Prioridad", "prioridad", orden)}${encabezadoOrdenable("Vence en", "vence", orden)}<th scope="col">Estado</th><th scope="col"><span class="sr">Abrir</span></th></tr></thead><tbody>${lista.map(
-    (s) => html`<tr class="fila-abrible${activa === s.id ? " fila-activa" : ""}" data-ref="${s.id}"><td><span class="t-id">${s.referencia}</span></td><td class="td-fill">${enlaceResumen(s)}</td><td class="col-cat">${s.categoria}</td><td>${pastillaPrioridad(s.prioridad)}</td><td>${slaVivo(s.venceEn, ahora)}</td><td>${pastillaPorAprobar()}</td><td class="td-actions"><span class="icono-fin" aria-hidden="true">${icono("chevron-right")}</span></td></tr>`,
+  return html`<div class="tabla-scroll"><table class="table" aria-labelledby="lista-t"><caption class="sr">Solicitudes por aprobar, ordenadas por quién vence antes</caption><thead><tr><th scope="col">Referencia</th><th scope="col">Resumen</th><th scope="col">Categoría</th>${encabezadoOrdenable("Prioridad", "prioridad", orden)}${encabezadoOrdenable("Vence en", "vence", orden)}<th scope="col">Estado</th><th scope="col"><span class="sr">Abrir</span></th></tr></thead><tbody>${lista.map(
+    (s) => html`<tr class="fila-abrible${activa === s.id ? " fila-activa" : ""}" data-ref="${s.id}"><td><span class="t-id">${s.referencia}</span></td><td class="td-fill">${enlaceResumen(s)}</td><td>${s.categoria}</td><td>${pastillaPrioridad(s.prioridad)}</td><td>${slaVivo(s.venceEn, ahora)}</td><td>${pastillaPorAprobar()}</td><td class="td-actions"><span class="icono-fin" aria-hidden="true">${icono("chevron-right")}</span></td></tr>`,
   )}</tbody></table></div>`;
 }
 

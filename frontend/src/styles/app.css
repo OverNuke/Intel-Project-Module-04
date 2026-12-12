@@ -42,7 +42,6 @@ html.sin-desplazamiento { overflow: hidden; }
 .enlace-resumen { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .fila-abrible { cursor: pointer; }
 .fila-activa > td { background: var(--color-accent-tint); }
-@media (max-width: 1100px) { .col-cat { display: none; } }
 .vista-tarjetas { display: none; margin: 0; padding: 0; gap: var(--space-3); }
 @media (max-width: 767px) {
   .vista-tabla { display: none; }
