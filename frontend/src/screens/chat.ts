@@ -59,6 +59,8 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   let hiloPintado: Array<{ html: string; nodos: Node[] }> = [];
   let avisoPintado = "";
   let guiaPintada = "";
+  /** Cuántos mensajes hay ya en pantalla: solo los que pasen de ahí entran con el fundido del sistema. */
+  let mensajesPintados = 0;
 
   /** La guía vive fuera de `#hilo` (que es una región en vivo): no se anuncia en cada carga, y se repinta solo si cambia. */
   function pintarGuia(contenido: string): void {
@@ -67,23 +69,30 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     guiaPintada = contenido;
   }
 
-  function pintarPartes(region: HTMLElement, partes: string[]): void {
+  /** Las primeras `mensajes` partes son mensajes; el resto (borrador, tarjeta, error, opciones) no se anima. */
+  function pintarPartes(region: HTMLElement, partes: string[], mensajes: number): void {
     let i = 0;
     while (i < partes.length && i < hiloPintado.length && hiloPintado[i]?.html === partes[i]) i += 1;
     for (const vieja of hiloPintado.splice(i)) for (const nodo of vieja.nodos) nodo.parentNode?.removeChild(nodo);
-    for (const nueva of partes.slice(i)) {
+    for (const [desde, nueva] of partes.slice(i).entries()) {
       const plantilla = document.createElement("template");
       plantilla.innerHTML = nueva;
       const nodos = Array.from(plantilla.content.childNodes);
       region.append(plantilla.content);
       hiloPintado.push({ html: nueva, nodos });
+      // La clase va al nodo ya insertado, nunca al HTML guardado: si no, el siguiente repintado vería una diferencia,
+      // volvería a dibujar el mensaje y el lector de pantalla lo anunciaría otra vez.
+      const indice = i + desde;
+      if (indice >= mensajesPintados && indice < mensajes) for (const nodo of nodos) if (nodo instanceof Element) nodo.classList.add("is-new");
     }
+    mensajesPintados = mensajes;
   }
 
   /** Vacía el hilo (p. ej. al cargarlo o al fallar la carga) y olvida lo pintado. */
   function vaciarHilo(): void {
     regionHilo.innerHTML = "";
     hiloPintado = [];
+    mensajesPintados = 0;
   }
 
   function pintarHilo(): void {
@@ -104,7 +113,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     if (errorDeEnvio) partes.push(html`<p class="note sin-margen" role="alert">${icono("octagon-alert", "16")}${errorDeEnvio === "interrumpido" ? AVISO_INTERRUMPIDO : "No pudimos enviar tu mensaje. Inténtalo de nuevo."}</p>`);
     partes.push(opcionesRespuesta(v.cerrado || v.trabajando ? [] : v.opciones));
     pintarGuia(v.mensajes.length === 0 && !v.cerrado ? guiaDeChatNuevo().valor : "");
-    pintarPartes(regionHilo, partes.map((p) => p.valor));
+    pintarPartes(regionHilo, partes.map((p) => p.valor), v.mensajes.length);
   }
 
   function pintarCompositorCompleto(): void {
