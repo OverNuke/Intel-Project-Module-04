@@ -151,3 +151,26 @@ test.describe("RC-5: en «Mi equipo» los valores de cada tarjeta empiezan en la
     }
   });
 });
+
+/** Visible references that break into more than one line. */
+const foliosPartidos = (page: Page): Promise<string[]> =>
+  page.locator(".t-id:visible").evaluateAll((ids) =>
+    ids.filter((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      return new Set([...r.getClientRects()].filter((c) => c.width > 1 && c.height > 1).map((c) => Math.round(c.top))).size > 1;
+    }).map((el) => el.textContent ?? ""));
+
+test.describe("RC-8: cada folio en una sola línea", () => {
+  for (const [ruta, rol] of [["/ti", "ti"], ["/ti/ALFA-TI-2026-000118", "ti"], ["/mesa/solicitudes", "ti"], ["/inicio", "usuario"], ["/tickets", "usuario"]] as const) {
+    test(ruta, async ({ page }) => {
+      await page.goto(`${ruta}?rol=${rol}`);
+      await expect(page.locator(".t-id:visible").first()).toBeVisible();
+      for (const ancho of ANCHOS) {
+        await page.setViewportSize({ width: ancho, height: 900 });
+        expect(await foliosPartidos(page), `${ancho} px`).toEqual([]);
+        expect(await exceso(page), `desborde a ${ancho} px`).toBe(0);
+      }
+    });
+  }
+});

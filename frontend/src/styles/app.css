@@ -102,6 +102,8 @@ html.sin-desplazamiento { overflow: hidden; }
 .kv { display: grid; grid-template-columns: var(--size-kv-label) minmax(0, 1fr); gap: var(--space-3); }
 @media (max-width: 767px) { .kv { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 .marca { min-height: var(--size-icon-lg); padding: 0 var(--space-2); }
+/* A reference is one token: breaking it at its hyphens makes it unreadable. */
+.t-id { white-space: nowrap; }
 
 /* ---------- Mesa: resultado (A3) ---------- */
 .resultado {
