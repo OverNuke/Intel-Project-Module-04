@@ -114,6 +114,10 @@ html.sin-desplazamiento { overflow: hidden; }
 .columna-chat { width: 100%; max-width: var(--size-chat-max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-5); }
 .columna-chat > :empty { display: none; }
 .guia-chat__texto { display: grid; gap: var(--space-2); }
+/* Waiting indicator (SDD 014, approved deviation Q-7a): a state, not decoration, and still under reduced motion. */
+.girando { display: inline-flex; animation: ar-giro calc(var(--duration-value) * 5) linear infinite; }
+@keyframes ar-giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .girando { animation: none; } }
 .hilo { display: grid; align-content: start; gap: var(--space-4); }
 .opciones { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: var(--space-2); }
 .etiqueta-mensaje { margin-top: var(--space-1); }

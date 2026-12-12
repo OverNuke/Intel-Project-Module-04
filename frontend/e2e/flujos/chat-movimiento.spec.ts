@@ -43,3 +43,22 @@ test.describe("RC-11: cada mensaje nuevo aparece con el fundido del sistema una 
     expect(await fundidos(page)).toEqual(hasta(await mensajes.count()));
   });
 });
+
+test.describe("RC-17: la carga de la conversación muestra actividad", () => {
+  const iconoDeCarga = (page: Page) => page.locator('[data-region="guia"] [role="status"] .girando');
+  const enCurso = (page: Page): Promise<number> =>
+    iconoDeCarga(page).evaluate((el) => el.getAnimations().filter((a) => a.playState === "running").length);
+
+  test("el icono gira mientras carga", async ({ page }) => {
+    await page.goto("/chat/seguimiento?rol=usuario&escenario=lento");
+    await expect(page.getByText("Cargando la conversación…")).toBeVisible();
+    expect(await enCurso(page)).toBe(1);
+  });
+
+  test("con movimiento reducido no gira", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/chat/seguimiento?rol=usuario&escenario=lento");
+    await expect(page.getByText("Cargando la conversación…")).toBeVisible();
+    await expect(iconoDeCarga(page)).toHaveCSS("animation-name", "none");
+  });
+});

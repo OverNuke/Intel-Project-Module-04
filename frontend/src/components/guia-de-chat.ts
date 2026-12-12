@@ -10,5 +10,5 @@ export function guiaDeChatNuevo(): Seguro {
 }
 
 export function cargandoConversacion(): Seguro {
-  return html`<p class="note sin-margen" role="status">${icono("rotate-cw", "16")}Cargando la conversación…</p>`;
+  return html`<p class="note sin-margen" role="status"><span class="girando">${icono("rotate-cw", "16")}</span>Cargando la conversación…</p>`;
 }
