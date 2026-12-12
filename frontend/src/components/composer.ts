@@ -1,5 +1,5 @@
 // Campo de mensaje (composer). Plano: sin sombra. Enter envía, Mayús + Enter agrega una línea, sin pista de teclado.
-// Estados: en reposo, con texto y adjunto, Ariadna trabajando («Detener», Esc), listo, hilo cerrado, chat oculto.
+// Estados: en reposo, con texto y adjunto, Ariadna trabajando («Detener», Esc), listo, hilo cerrado.
 // «Enviar» deshabilitado lleva su motivo en un tooltip visible y para el lector de pantalla.
 // A ≤ 767 px los botones pasan a solo icono con tooltip.
 import type { Seguro } from "../core/html.ts";
@@ -15,7 +15,6 @@ export interface EstadoCompositor {
   texto: string;
   cerrado: boolean;
   trabajando: boolean;
-  chatOculto: boolean;
   /** Nombre de la captura adjunta, si hay. */
   adjunto?: string;
   /** `false` si el cliente de datos no lo permite: el control queda desactivado con su motivo. */
@@ -24,12 +23,11 @@ export interface EstadoCompositor {
 }
 
 /** Botón de pastilla del campo de mensaje: icono + texto (el texto se oculta a ≤ 767 px). */
-function botonPastilla(o: { accion: string; etiqueta: string; icono: string; tooltip: string; ancla?: string; deshabilitado?: boolean; controla?: string; descripcion?: string }): Seguro {
+function botonPastilla(o: { accion: string; etiqueta: string; icono: string; tooltip: string; ancla?: string; deshabilitado?: boolean; descripcion?: string }): Seguro {
   const idMotivo = o.descripcion ? `${o.descripcion}-${++contadorDeMotivos}` : undefined;
   return html`<button type="button"${atributos({
     class: "btn btn-secondary boton-compositor",
     "data-accion": o.accion,
-    "aria-controls": o.controla,
     "aria-label": o.etiqueta,
     "aria-disabled": o.deshabilitado ? "true" : undefined,
     "aria-describedby": o.deshabilitado ? idMotivo : undefined,
@@ -69,9 +67,6 @@ export function barraCompositor(e: EstadoCompositor): Seguro {
       })}>${icono("arrow-up")}${motivo ? html`<span class="sr" id="${idMotivoEnviar}">${motivo}</span>` : ""}</button>`;
   const nota = motivo === MOTIVO_LARGO ? html`<p class="note sin-margen" role="status">${icono("octagon-alert", "16")}${MOTIVO_LARGO}</p>` : "";
   return html`${nota}<div class="compositor__barra"><div class="row compositor__izquierda">${botonPastilla({
-    accion: "alternar-chat", etiqueta: e.chatOculto ? "Mostrar chat" : "Ocultar chat", icono: e.chatOculto ? "eye" : "eye-off",
-    tooltip: e.chatOculto ? "Mostrar chat" : "Ocultar chat", ancla: "start", controla: "hilo",
-  })}${botonPastilla({
     accion: "adjuntar", etiqueta: "Adjuntar captura", icono: "paperclip", tooltip: e.cerrado ? MOTIVO_CERRADO : sinAdjuntar ? MOTIVO_SIN_ADJUNTOS : MOTIVO_ADJUNTO,
     ancla: sinAdjuntar ? "start" : undefined, deshabilitado: e.cerrado || sinAdjuntar, descripcion: "motivo-adjuntar",
   })}</div>${enviar}</div>`;

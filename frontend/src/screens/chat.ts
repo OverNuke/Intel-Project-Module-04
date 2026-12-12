@@ -1,6 +1,6 @@
 // Chat del usuario con Ariadna (`/chat/:hilo`): las 17 situaciones del canvas y el campo de mensaje.
 // El texto lo ponen los datos (dominio + API); aquí solo se pinta y se conectan los controles.
-// El aviso fijo de emergencia o escalamiento vive FUERA de `#hilo`: «Ocultar chat» no lo esconde (BR-15).
+// El aviso fijo de emergencia o escalamiento vive FUERA de `#hilo` y no se puede ocultar (BR-15).
 import type { Api } from "../api/api.ts";
 import { ErrorDeApi } from "../api/api.ts";
 import { alerta } from "../components/alerta.ts";
@@ -29,7 +29,6 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   let hilo: Hilo | null = null;
   let texto = "";
   let adjunto: string | undefined;
-  let chatOculto = false;
   let fase: FaseBanda | null = null;
   let segundos = 0;
   let temporizador: ReturnType<typeof setInterval> | null = null;
@@ -52,7 +51,7 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   const estadoCompositor = (): EstadoCompositor => {
     const v = hilo ? vistaDeHilo(hilo) : null;
     const { adjuntar: puedeAdjuntar, detener: puedeDetener } = api.capacidades;
-    return { texto, cerrado: v?.cerrado ?? false, trabajando: v?.trabajando ?? false, chatOculto, adjunto, puedeAdjuntar, puedeDetener };
+    return { texto, cerrado: v?.cerrado ?? false, trabajando: v?.trabajando ?? false, adjunto, puedeAdjuntar, puedeDetener };
   };
 
   // El hilo es una región en vivo: reescribirlo entero haría que el lector de pantalla vuelva a leer todo. Se guarda lo
@@ -106,7 +105,6 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     partes.push(opcionesRespuesta(v.cerrado || v.trabajando ? [] : v.opciones));
     pintarGuia(v.mensajes.length === 0 && !v.cerrado ? guiaDeChatNuevo().valor : "");
     pintarPartes(regionHilo, partes.map((p) => p.valor));
-    regionHilo.hidden = chatOculto;
   }
 
   function pintarCompositorCompleto(): void {
@@ -261,12 +259,6 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
         return void enviar(texto);
       case "detener":
         return detener();
-      case "alternar-chat":
-        chatOculto = !chatOculto;
-        regionHilo.hidden = chatOculto;
-        pintarBarra();
-        q('[data-accion="alternar-chat"]').focus();
-        return;
       case "adjuntar":
         if (accion.getAttribute("aria-disabled") === "true") return;
         return q<HTMLInputElement>("#archivo").click();

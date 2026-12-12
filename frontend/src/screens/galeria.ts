@@ -42,12 +42,11 @@ const seccion = (nombre: Nombre, titulo: string, cuerpo: Seguro): Seguro =>
 const estado = (rotulo: string, cuerpo: Seguro): Seguro => html`<div class="galeria__estado"><span class="t-meta">${rotulo}</span>${cuerpo}</div>`;
 
 const ESTADOS_DEL_CAMPO: ReadonlyArray<{ rotulo: string; campo: EstadoCompositor; banda?: { fase: "evaluando" | "listo"; segundos: number } }> = [
-  { rotulo: "En reposo", campo: { texto: "", cerrado: false, trabajando: false, chatOculto: false } },
-  { rotulo: "Con texto y adjunto", campo: { texto: "No puedo conectarme a la VPN desde ayer.", cerrado: false, trabajando: false, chatOculto: false, adjunto: "captura-vpn.png" } },
-  { rotulo: "Ariadna trabajando", campo: { texto: "", cerrado: false, trabajando: true, chatOculto: false }, banda: { fase: "evaluando", segundos: 4 } },
-  { rotulo: "Listo", campo: { texto: "", cerrado: false, trabajando: false, chatOculto: false }, banda: { fase: "listo", segundos: 6 } },
-  { rotulo: "Hilo cerrado", campo: { texto: "", cerrado: true, trabajando: false, chatOculto: false } },
-  { rotulo: "Chat oculto", campo: { texto: "", cerrado: false, trabajando: false, chatOculto: true } },
+  { rotulo: "En reposo", campo: { texto: "", cerrado: false, trabajando: false } },
+  { rotulo: "Con texto y adjunto", campo: { texto: "No puedo conectarme a la VPN desde ayer.", cerrado: false, trabajando: false, adjunto: "captura-vpn.png" } },
+  { rotulo: "Ariadna trabajando", campo: { texto: "", cerrado: false, trabajando: true }, banda: { fase: "evaluando", segundos: 4 } },
+  { rotulo: "Listo", campo: { texto: "", cerrado: false, trabajando: false }, banda: { fase: "listo", segundos: 6 } },
+  { rotulo: "Hilo cerrado", campo: { texto: "", cerrado: true, trabajando: false } },
 ];
 
 export async function montarGaleria(contenedor: HTMLElement, api: Api): Promise<PantallaMontada> {

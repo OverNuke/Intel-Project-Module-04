@@ -40,16 +40,16 @@ test.describe("Chat · campo de mensaje", () => {
     await expect(page.getByText("Evaluando el riesgo…")).toHaveCount(0);
   });
 
-  test("Ocultar chat esconde el hilo pero nunca el aviso de emergencia", async ({ page }) => {
+  test("el aviso de emergencia está siempre visible, fuera del hilo y sin forma de ocultarlo", async ({ page }) => {
     await page.goto("/chat/emergencia");
     const aviso = page.getByRole("alert");
     await expect(aviso).toContainText("911");
     await expect(aviso).toContainText("5100");
-    await page.getByRole("button", { name: "Ocultar chat" }).click();
-    await expect(page.locator("#hilo")).toBeHidden();
     await expect(aviso).toBeVisible();
-    await expect(page.getByRole("button", { name: "Mostrar chat" })).toHaveAttribute("aria-controls", "hilo");
+    await expect(aviso.getByRole("button")).toHaveCount(0);
+    await expect(page.locator("#hilo")).toBeVisible();
     await expect(page.locator("#hilo").getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Ocultar chat|Mostrar chat/ })).toHaveCount(0);
   });
 
   test("el aviso de escalamiento no tiene forma de cerrarse", async ({ page }) => {

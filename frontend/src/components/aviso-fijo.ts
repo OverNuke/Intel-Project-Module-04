@@ -1,5 +1,5 @@
 // Aviso fijo (sticky) de emergencia y escalamiento. role="alert". El usuario no lo puede ocultar (BR-15):
-// no tiene botón de cerrar y vive fuera de `#hilo`, así que «Ocultar chat» tampoco lo esconde.
+// no tiene botón de cerrar y vive fuera de `#hilo`, que es lo que se repinta.
 // Estados: emergencia (tono error, siempre muestra el 911 y la extensión), escalamiento (tono warning).
 import type { Seguro } from "../core/html.ts";
 import { html } from "../core/html.ts";

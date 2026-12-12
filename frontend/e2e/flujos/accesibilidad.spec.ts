@@ -15,7 +15,7 @@ for (const ruta of RUTAS) {
 
 test("los botones del chat miden al menos 44 px de alto", async ({ page }) => {
   await page.goto("/chat/seguimiento");
-  for (const nombre of ["Ocultar chat", "Adjuntar captura", "Enviar", "Volver"]) {
+  for (const nombre of ["Adjuntar captura", "Enviar", "Volver"]) {
     const caja = await page.getByRole("button", { name: nombre }).boundingBox();
     expect(caja?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
@@ -74,7 +74,7 @@ test.describe("compacto (≤ 767 px)", () => {
 
   test("los botones del campo de mensaje son solo icono, con nombre accesible y tooltip", async ({ page }) => {
     await page.goto("/chat/seguimiento");
-    for (const [nombre, tooltip] of [["Ocultar chat", "Ocultar chat"], ["Adjuntar captura", "PNG o JPG · hasta 5 MB"]]) {
+    for (const [nombre, tooltip] of [["Adjuntar captura", "PNG o JPG · hasta 5 MB"]]) {
       const boton = page.getByRole("button", { name: nombre });
       await expect(boton).toHaveAttribute("data-tooltip", tooltip ?? "");
       const caja = await boton.boundingBox();

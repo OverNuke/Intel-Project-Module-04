@@ -10,7 +10,6 @@ test.describe("El tooltip se cierra con Esc sin mover el foco ni el cursor (S1)"
     await page.goto("/chat/seguimiento?rol=usuario");
     const boton = page.getByRole("button", { name: "Adjuntar captura" });
     await page.getByLabel("Mensaje", { exact: true }).focus();
-    await page.keyboard.press("Tab"); // «Ocultar chat»
     await page.keyboard.press("Tab"); // «Adjuntar captura»
     await expect(boton).toBeFocused();
     expect(await tooltipVisible(boton)).toBe(true);
