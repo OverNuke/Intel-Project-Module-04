@@ -165,7 +165,9 @@ html.sin-desplazamiento { overflow: hidden; }
 .banda > summary { list-style: none; cursor: pointer; }
 .banda > summary::-webkit-details-marker { display: none; }
 .banda[open] .chev { transform: rotate(180deg); }
-.chev { display: inline-grid; }
+.chev { display: inline-grid; transition: transform var(--duration-micro) var(--easing-out); }
+.banda.is-new { animation: tg-fade var(--duration-micro) var(--easing-out); }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
 .banda__resumen { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--size-control); padding: 0 var(--space-2); }
 .banda__estado { display: inline-flex; align-items: center; gap: var(--space-2); }
 .banda__contador { gap: var(--space-1); }

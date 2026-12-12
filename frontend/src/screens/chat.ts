@@ -116,12 +116,29 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     pintarPartes(regionHilo, partes.map((p) => p.valor), v.mensajes.length);
   }
 
+  /** El bloque del campo se desliza desde donde estaba en vez de saltar (desviación aprobada, SDD 014 Q-7b). */
+  function deslizando(repintar: () => void): void {
+    const antes = regionCompositor.getBoundingClientRect().top;
+    repintar();
+    const salto = antes - regionCompositor.getBoundingClientRect().top;
+    if (salto === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const sistema = getComputedStyle(document.documentElement);
+    regionCompositor.animate([{ transform: `translateY(${salto}px)` }, { transform: "none" }], {
+      duration: parseFloat(sistema.getPropertyValue("--duration-micro")),
+      easing: sistema.getPropertyValue("--easing-out").trim(),
+    });
+  }
+
   function pintarCompositorCompleto(): void {
     const foco = document.activeElement?.id === "mensaje";
     // La región que anuncia el estado de Ariadna se conserva: si se recreara justo antes de escribir en ella,
     // el lector de pantalla podría no anunciar el cambio.
     const salidaVieja = regionCompositor.querySelector("output");
-    regionCompositor.innerHTML = html`${compositor(estadoCompositor())}${fase ? bandaTareas({ fase, segundos }) : ""}`.valor;
+    // La banda se vuelve a crear en cada repintado: se respeta si la persona la plegó y solo se funde al aparecer.
+    const bandaVieja = regionCompositor.querySelector<HTMLDetailsElement>("details.banda");
+    const abierta = bandaVieja?.open ?? true;
+    regionCompositor.innerHTML = html`${compositor(estadoCompositor())}${fase ? bandaTareas({ fase, segundos, abierta }) : ""}`.valor;
+    if (!bandaVieja) regionCompositor.querySelector(".banda")?.classList.add("is-new");
     if (salidaVieja) regionCompositor.querySelector("output")?.replaceWith(salidaVieja);
     if (foco) q<HTMLTextAreaElement>("#mensaje").focus();
   }
@@ -176,8 +193,10 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     adjunto = undefined;
     control = new AbortController();
     iniciarReloj();
-    pintarHilo();
-    pintarCompositorCompleto();
+    deslizando(() => {
+      pintarHilo();
+      pintarCompositorCompleto();
+    });
     devolverFocoAlCampo(focoAlEnviar);
     anunciar(ANUNCIO_EVALUANDO);
     const mio = control;
@@ -200,8 +219,10 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     detenerReloj();
     control = null;
     const focoAlTerminar = focoEnHiloOCompositor();
-    pintarHilo();
-    pintarCompositorCompleto();
+    deslizando(() => {
+      pintarHilo();
+      pintarCompositorCompleto();
+    });
     devolverFocoAlCampo(focoAlTerminar);
     if (fase === "listo") anunciar(ANUNCIO_LISTO);
   }

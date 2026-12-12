@@ -62,3 +62,66 @@ test.describe("RC-17: la carga de la conversación muestra actividad", () => {
     await expect(iconoDeCarga(page)).toHaveCSS("animation-name", "none");
   });
 });
+
+test.describe("RC-18: al enviar y recibir, el campo de mensaje se desliza y la banda respeta lo que dejaste", () => {
+  interface Muestra { t: number; y: number }
+
+  /** Sends one message with the slow API and records the field position on every frame, for both changes. */
+  async function recorrido(page: Page): Promise<Array<number[]>> {
+    // Animations play at a tenth of their speed, so sampling frames does not depend on how fast the machine is.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+    await page.goto("/chat/nuevo?rol=usuario&escenario=lento");
+    await expect(page.locator(".guia-chat")).toBeVisible({ timeout: 15_000 });
+    await page.getByLabel("Mensaje", { exact: true }).fill("No puedo conectarme a la VPN desde casa.");
+    await page.evaluate(() => {
+      const w = window as unknown as { muestras: Muestra[] };
+      w.muestras = [];
+      const t0 = performance.now();
+      const paso = (): void => {
+        w.muestras.push({ t: performance.now() - t0, y: Math.round(document.querySelector(".compositor")!.getBoundingClientRect().top) });
+        if (performance.now() - t0 < 6000) requestAnimationFrame(paso);
+      };
+      paso();
+    });
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(6200);
+    const muestras = await page.evaluate(() => (window as unknown as { muestras: Muestra[] }).muestras);
+    // The slow API answers 3 s after sending: before 2.5 s is the change on send, after it the change on reply.
+    const envio = muestras.filter((m) => m.t < 2500).map((m) => m.y);
+    return [envio, [envio.at(-1)!, ...muestras.filter((m) => m.t >= 2500).map((m) => m.y)]];
+  }
+
+  const intermedias = (ys: number[]): number => {
+    const [a, b] = [ys[0]!, ys.at(-1)!];
+    return new Set(ys.filter((y) => y > Math.min(a, b) && y < Math.max(a, b))).size;
+  };
+  const mayorSalto = (ys: number[]): number => Math.max(...ys.slice(1).map((y, i) => Math.abs(y - ys[i]!))) / Math.abs(ys.at(-1)! - ys[0]!);
+
+  test("el campo pasa por posiciones intermedias", async ({ page }) => {
+    for (const ys of await recorrido(page)) {
+      expect(Math.abs(ys.at(-1)! - ys[0]!)).toBeGreaterThan(20);
+      expect(intermedias(ys)).toBeGreaterThanOrEqual(3);
+      expect(mayorSalto(ys)).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  test("con movimiento reducido se mueve en un solo paso", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const ys of await recorrido(page)) expect(intermedias(ys)).toBe(0);
+  });
+
+  test("la banda entra con fundido solo cuando aparece y sigue plegada si la plegaste", async ({ page }) => {
+    await page.goto("/chat/nuevo?rol=usuario&escenario=lento");
+    await expect(page.locator(".guia-chat")).toBeVisible({ timeout: 15_000 });
+    await enviar(page, "No puedo conectarme a la VPN desde casa.");
+    const banda = page.locator("details.banda");
+    await expect(banda).toHaveCSS("animation-name", "tg-fade");
+    await expect(banda.locator(".chev")).toHaveCSS("transition-property", "transform");
+    await banda.locator("summary").click();
+    await expect(page.locator("#hilo .msg")).toHaveCount(2, { timeout: 15_000 });
+    await expect(banda).not.toHaveAttribute("open");
+    await expect(banda).toHaveCSS("animation-name", "none");
+  });
+});
