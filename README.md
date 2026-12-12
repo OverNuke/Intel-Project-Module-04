@@ -349,7 +349,7 @@ Volver a una revisión también crea instancias nuevas: el estado en disco se pi
 | Comparación visual en rojo | 26 casos de `visual.spec.ts` superan el 2 % de diferencia y solo corren con `ARIADNA_TABLEROS`. Causa sin diagnosticar |
 | Modo simulado | No ejercita Gemini, `mesa` ni festivos: no dice nada sobre la calidad de las respuestas |
 | Filtro de privacidad | Por patrones. Pueden pasar datos de salud, nombres fuera de la lista, domicilio, fecha de nacimiento o algunas cuentas. Las contraseñas se ocultan solo en las formas probadas |
-| Emergencias | Las exclusiones no entienden la negación: «Hay fuego, no es simulacro» no activa la emergencia |
+| Emergencias | Las exclusiones («simulacro», «ejemplo») entienden solo una lista cerrada de negaciones: «no es», «no fue», «no era» y «no se trata de», solas o con «un/una» («Hay fuego, no es simulacro» sí activa). Cualquier otra, como «nunca fue simulacro», sigue sin entenderse y la oración queda excluida. Los falsos positivos «No hay fuego» y «No hay nadie herido» siguen activando (se prefiere avisar de más) |
 | Aviso a las 24 h | No hay planificador: vence al usar la API (arranque o consultas) o con `/expirar` |
 | Una sola empresa | Datos sintéticos de `ALFA` |
 
