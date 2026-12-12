@@ -48,6 +48,16 @@ html.sin-desplazamiento { overflow: hidden; }
   .vista-tabla { display: none; }
   .vista-tarjetas { display: grid; }
 }
+/* The approval table has six columns: below 1101 px it does not fit, so the desk switches to cards earlier. Above
+   that, the summary keeps a readable width and the table scrolls inside its own area. */
+@media (max-width: 1100px) {
+  .vista-tabla--mesa { display: none; }
+  .vista-tarjetas--mesa { display: grid; }
+}
+@media (min-width: 1101px) {
+  .tabla-scroll .td-fill { max-width: none; }
+  .tabla-scroll .enlace-resumen { width: calc(var(--size-card-min) * 0.75); min-width: 100%; }
+}
 .tarjeta-borrador { padding: var(--space-4); display: grid; gap: var(--space-3); list-style: none; }
 .tarjeta-borrador .enlace-resumen { overflow: visible; white-space: normal; text-overflow: clip; min-height: var(--size-control); font-weight: var(--text-label-weight); }
 .alerta { background: var(--tint); color: var(--ink); }

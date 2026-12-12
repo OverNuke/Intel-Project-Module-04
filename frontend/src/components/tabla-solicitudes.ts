@@ -1,4 +1,4 @@
-// Tabla ordenable de «Solicitudes por aprobar» (A1) y su versión compacta en tarjetas (≤ 767 px).
+// Tabla ordenable de «Solicitudes por aprobar» (A1) y su versión compacta en tarjetas (≤ 1100 px).
 // Columnas: Referencia, Resumen, Categoría (se oculta a ≤ 1100), Prioridad (ordenable), Vence en (ordenable).
 // Estados de la columna ordenable: sin orden (`aria-sort="none"`), ascendente, descendente.
 import type { Seguro } from "../core/html.ts";
@@ -35,7 +35,7 @@ export function tablaSolicitudes(lista: readonly Solicitud[], ahora: number, ord
 }
 
 export function tarjetasSolicitudes(lista: readonly Solicitud[], ahora: number): Seguro {
-  return html`<ul class="vista-tarjetas">${lista.map(
+  return html`<ul class="vista-tarjetas vista-tarjetas--mesa">${lista.map(
     (s) => html`<li class="card tarjeta-borrador" data-ref="${s.id}"><div class="row-between"><span class="t-id texto-apagado">${s.referencia}</span>${slaVivo(s.venceEn, ahora)}</div>${enlaceResumen(s, "id-link enlace-resumen")}<div class="row">${pastillaPrioridad(s.prioridad)}${pastillaPorAprobar()}</div></li>`,
   )}</ul>`;
 }

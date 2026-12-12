@@ -174,3 +174,32 @@ test.describe("RC-8: cada folio en una sola línea", () => {
     });
   }
 });
+
+test.describe("RC-7: la mesa se puede leer en pantallas medianas", () => {
+  for (const ancho of [768, 1024, 1100]) {
+    test(`a ${ancho} px son tarjetas con todos los datos`, async ({ page }) => {
+      await page.setViewportSize({ width: ancho, height: 900 });
+      await page.goto("/mesa/solicitudes?rol=ti");
+      const tarjetas = page.locator(".vista-tarjetas li");
+      await expect(tarjetas.first()).toBeVisible();
+      await expect(page.locator("table")).toBeHidden();
+      for (const tarjeta of await tarjetas.all()) {
+        await expect(tarjeta.locator(".t-id")).toBeVisible();
+        await expect(tarjeta.locator("[data-abrir]")).toBeVisible();
+        await expect(tarjeta.locator("[data-vence]")).not.toBeEmpty();
+        await expect(tarjeta.getByText("Por aprobar")).toBeVisible();
+      }
+      expect(await exceso(page)).toBe(0);
+    });
+  }
+
+  test("a 1101 px hay tabla y «Resumen» conserva un ancho legible", async ({ page }) => {
+    await page.setViewportSize({ width: 1101, height: 900 });
+    await page.goto("/mesa/solicitudes?rol=ti");
+    await expect(page.locator("table")).toBeVisible();
+    const minimo = (await token(page, "--size-card-min")) * 0.75;
+    const celda = await page.locator("td.td-fill").first().boundingBox();
+    expect(celda!.width).toBeGreaterThanOrEqual(minimo);
+    expect(await exceso(page)).toBe(0);
+  });
+});

@@ -99,11 +99,11 @@ test.describe("compacto (≤ 767 px)", () => {
     });
   }
 
-  test("a 767 px ya son tarjetas y a 768 px sigue la tabla", async ({ page }) => {
-    await page.setViewportSize({ width: 767, height: 900 });
+  test("a 1100 px son tarjetas y a 1101 px hay tabla", async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 900 });
     await page.goto("/mesa/solicitudes");
     await expect(page.locator(".vista-tarjetas")).toBeVisible();
-    await page.setViewportSize({ width: 768, height: 900 });
+    await page.setViewportSize({ width: 1101, height: 900 });
     await expect(page.locator("table")).toBeVisible();
     await expect(page.locator(".vista-tarjetas")).toBeHidden();
   });

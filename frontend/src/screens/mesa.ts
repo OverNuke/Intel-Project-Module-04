@@ -75,7 +75,7 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
       case "ok": {
         const lista = ordenar(carga.lista, orden);
         const porVencer = orden.columna === "vence" && orden.sentido === "ascendente";
-        cuerpo = html`<div class="lista__cabecera"><div class="sec-head"><h2 class="t-section sin-margen" id="lista-t">Por aprobar (${lista.length})</h2>${porVencer ? html`<span class="t-meta row sec-head__orden">${icono("arrow-up-down", "16")}Primero los que vencen antes</span>` : ""}</div><p class="note sin-margen">${icono("info", "16")}Abre un borrador con clic, Enter o Alt + clic.</p></div><div class="card tarjeta-recorte vista-tabla">${tablaSolicitudes(lista, ahora, orden, abiertaId ?? undefined)}</div>${tarjetasSolicitudes(lista, ahora)}`;
+        cuerpo = html`<div class="lista__cabecera"><div class="sec-head"><h2 class="t-section sin-margen" id="lista-t">Por aprobar (${lista.length})</h2>${porVencer ? html`<span class="t-meta row sec-head__orden">${icono("arrow-up-down", "16")}Primero los que vencen antes</span>` : ""}</div><p class="note sin-margen">${icono("info", "16")}Abre un borrador con clic, Enter o Alt + clic.</p></div><div class="card tarjeta-recorte vista-tabla vista-tabla--mesa">${tablaSolicitudes(lista, ahora, orden, abiertaId ?? undefined)}</div>${tarjetasSolicitudes(lista, ahora)}`;
         break;
       }
     }
