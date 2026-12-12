@@ -1,0 +1,53 @@
+// SDD 014: layout defects, checked by measuring geometry (a screenshot alone proves nothing).
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+/** How many of 6 points of the visible tooltip are not covered by anything else. */
+async function puntosLibresDelGlobo(page: Page, boton: Locator): Promise<number> {
+  // Tooltips ignore the pointer, so hit testing needs it switched on. Stacking order does not change.
+  await page.addStyleTag({ content: "[data-tooltip]::after { pointer-events: auto !important; }" });
+  await boton.hover();
+  return boton.evaluate((el) => {
+    const s = getComputedStyle(el, "::after");
+    const n = (v: string): number => parseFloat(v) || 0;
+    const b = el.getBoundingClientRect();
+    const ancho = n(s.width) + (s.boxSizing === "border-box" ? 0 : n(s.paddingLeft) + n(s.paddingRight));
+    const alto = n(s.height) + (s.boxSizing === "border-box" ? 0 : n(s.paddingTop) + n(s.paddingBottom));
+    const izquierda = b.left + n(s.left);
+    const arriba = b.top + b.height / 2 - alto / 2;
+    const puntos = [4, ancho / 2, ancho - 4].flatMap((x) => [3, alto - 3].map((y) => [izquierda + x, arriba + y] as const));
+    return puntos.filter(([x, y]) => el.contains(document.elementFromPoint(x, y))).length;
+  });
+}
+
+test.describe("RC-1: el globo del menú queda encima del contenido", () => {
+  for (const [rol, ruta] of [["ti", "/ti"], ["supervisor", "/supervisor"], ["usuario", "/inicio"]] as const) {
+    for (const ancho of [768, 1024, 1100]) {
+      test(`${rol} a ${ancho} px`, async ({ page }) => {
+        await page.setViewportSize({ width: ancho, height: 900 });
+        await page.goto(`${ruta}?rol=${rol}`);
+        const botones = page.locator(".rail .rail-btn");
+        await expect(botones.first()).toBeVisible();
+        for (let i = 0; i < (await botones.count()); i++) {
+          expect(await puntosLibresDelGlobo(page, botones.nth(i)), `botón ${i}`).toBe(6);
+        }
+      });
+    }
+  }
+
+  test("con el aviso de emergencia debajo, el globo queda encima", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 500 });
+    await page.goto("/chat/emergencia?rol=usuario");
+    await expect(page.getByRole("alert")).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    expect(await puntosLibresDelGlobo(page, page.locator(".rail .rail-btn").nth(1))).toBe(6);
+  });
+
+  test("una ventana modal sigue por encima del menú", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.goto("/mesa/solicitudes/PROV-0039?rol=ti");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    const caja = await page.locator(".rail .rail-btn").first().boundingBox();
+    const encima = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest(".scrim"), [caja!.x + caja!.width / 2, caja!.y + caja!.height / 2]);
+    expect(encima).toBe(true);
+  });
+});

@@ -181,6 +181,9 @@ html.sin-desplazamiento { overflow: hidden; }
 
 /* ---------- armazón (riel + barra superior + contenido) ---------- */
 .contenido { grid-area: main; min-width: 0; }
+/* The menu tooltips stick out over the page, which comes later in the DOM. The overlay layer also beats the sticky
+   emergency notice (island layer); a modal scrim shares it and still wins because it comes later. */
+.rail { z-index: var(--z-overlay); }
 .contenido .pagina { min-height: 0; }
 .marca-barra { display: flex; align-items: center; gap: var(--space-3); }
 a.rail-btn { text-decoration: none; }
