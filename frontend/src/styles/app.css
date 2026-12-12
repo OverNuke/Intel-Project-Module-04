@@ -331,4 +331,7 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
 .profile .avatar { flex: none; }
 .profile .t-strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* On a phone there is no way to read a cut name, so it wraps inside the top bar instead. */
-@media (max-width: 767px) { .profile .t-strong { white-space: normal; } }
+@media (max-width: 767px) {
+  .profile { flex-wrap: wrap; justify-content: flex-end; row-gap: 0; }
+  .profile .t-strong { min-width: min-content; white-space: normal; }
+}

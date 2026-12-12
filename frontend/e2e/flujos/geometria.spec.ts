@@ -284,8 +284,8 @@ test("RC-15: las primeras cifras de los dos paneles del supervisor empiezan a la
   }
 });
 
-test("RC-16: el nombre de la barra se lee completo en un teléfono", async ({ page }) => {
-  await page.goto("/ti?rol=ti");
+for (const [rol, ruta] of [["ti", "/ti"], ["supervisor", "/supervisor"], ["usuario", "/inicio"]] as const) test(`RC-16: el nombre de la barra se lee completo en un teléfono (${rol})`, async ({ page }) => {
+  await page.goto(`${ruta}?rol=${rol}`);
   const nombre = page.locator("#perfil-boton .t-strong");
   await expect(nombre).toBeVisible();
   for (const ancho of [320, 375]) {
