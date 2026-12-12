@@ -22,7 +22,7 @@ function cuerpo(s: SolicitudPropia): Seguro {
   const solucion = s.solucion
     ? html`<div class="card rcard"><h2 class="t-section sin-margen">Solución</h2><p class="sin-margen">${fragmentos(s.solucion)}</p></div>`
     : "";
-  return html`<div class="row">${pastillaDe(s)}</div><h1 class="t-title sin-margen" id="detalle-t" tabindex="-1">${tituloDe(s)}</h1><p class="sin-margen">${situacionDeSolicitud(s).explicacion}</p><div class="card">${filasDatos(filas)}</div>${solucion}<div class="row"><a class="btn btn-primary" href="/chat/${encodeURIComponent(s.id)}">${icono("message-square-text")}Abrir conversación</a></div>`;
+  return html`<div class="row">${pastillaDe(s)}</div><h1 class="t-title sin-margen" id="detalle-t" tabindex="-1">${tituloDe(s)}</h1><p class="sin-margen">${situacionDeSolicitud(s).explicacion}</p><div class="card">${filasDatos(filas, "datos-tarjeta")}</div>${solucion}<div class="row"><a class="btn btn-primary" href="/chat/${encodeURIComponent(s.id)}">${icono("message-square-text")}Abrir conversación</a></div>`;
 }
 
 export function montarDetalle(contenedor: HTMLElement, params: Parametros, api: Api): PantallaMontada {

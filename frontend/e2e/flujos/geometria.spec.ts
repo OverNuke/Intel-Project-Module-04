@@ -67,3 +67,31 @@ test.describe("RC-6: la mesa no desplaza la página en horizontal", () => {
     });
   }
 });
+
+/** Distance from each row icon to the inner left edge of its card. */
+const sangrias = (card: Locator): Promise<number[]> =>
+  card.evaluate((c) => [...c.querySelectorAll(".rail-row > .icon")].map((i) => Math.round(i.getBoundingClientRect().left - c.getBoundingClientRect().left - parseFloat(getComputedStyle(c).borderLeftWidth))));
+const token = (page: Page, nombre: string): Promise<number> => page.evaluate((n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)), nombre);
+
+test.describe("RC-3: las filas de datos no tocan el borde de su tarjeta", () => {
+  for (const ruta of ["/tickets/seguimiento", "/tickets/aprobada"]) {
+    test(`detalle ${ruta}`, async ({ page }) => {
+      await page.goto(`${ruta}?rol=usuario`);
+      const card = page.locator(".card:has(> .rail-rows)");
+      await expect(card).toBeVisible();
+      const margen = await token(page, "--space-5");
+      const medidas = await sangrias(card);
+      expect(medidas.length).toBeGreaterThan(0);
+      expect(medidas).toEqual(medidas.map(() => margen));
+    });
+  }
+
+  test("la tarjeta de estado del chat conserva su margen", async ({ page }) => {
+    await page.goto("/chat/aprobada?rol=usuario");
+    const card = page.locator(".tarjeta-estado");
+    await expect(card).toBeVisible();
+    const margen = await token(page, "--space-4");
+    const medidas = await sangrias(card);
+    expect(medidas).toEqual(medidas.map(() => margen));
+  });
+});
