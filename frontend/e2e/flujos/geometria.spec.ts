@@ -51,3 +51,19 @@ test.describe("RC-1: el globo del menú queda encima del contenido", () => {
     expect(encima).toBe(true);
   });
 });
+
+const ANCHOS = [320, 375, 768, 1024, 1100, 1101, 1440, 1920] as const;
+const exceso = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+test.describe("RC-6: la mesa no desplaza la página en horizontal", () => {
+  for (const ruta of ["/mesa/solicitudes", "/mesa/solicitudes/PROV-0039", "/mesa/solicitudes/PROV-0039/resultado"]) {
+    test(ruta, async ({ page }) => {
+      await page.goto(`${ruta}?rol=ti`);
+      await expect(page.locator("[data-ref]").first()).toBeAttached();
+      for (const ancho of ANCHOS) {
+        await page.setViewportSize({ width: ancho, height: 900 });
+        expect(await exceso(page), `${ancho} px`).toBe(0);
+      }
+    });
+  }
+});
