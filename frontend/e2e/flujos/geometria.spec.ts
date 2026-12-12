@@ -115,3 +115,22 @@ test.describe("RC-9: como máximo dos columnas de tarjetas hasta 1100 px", () =>
     });
   }
 });
+
+test.describe("RC-2: los rótulos del menú se leen completos y caben en su botón", () => {
+  for (const [rol, ruta] of [["ti", "/ti"], ["supervisor", "/supervisor"]] as const) {
+    test(rol, async ({ page }) => {
+      await page.goto(`${ruta}?rol=${rol}`);
+      await expect(page.locator(".rail-label").first()).toBeVisible();
+      for (const ancho of [1101, 1440, 1920]) {
+        await page.setViewportSize({ width: ancho, height: 900 });
+        const malos = await page.locator(".rail-label").evaluateAll((rotulos) =>
+          rotulos.filter((r) => {
+            const t = r.getBoundingClientRect();
+            const b = r.closest(".rail-btn")!.getBoundingClientRect();
+            return r.scrollWidth > r.clientWidth || t.top < b.top - 0.5 || t.bottom > b.bottom + 0.5;
+          }).map((r) => r.textContent));
+        expect(malos, `${ancho} px`).toEqual([]);
+      }
+    });
+  }
+});

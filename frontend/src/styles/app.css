@@ -185,6 +185,11 @@ html.sin-desplazamiento { overflow: hidden; }
 /* The menu tooltips stick out over the page, which comes later in the DOM. The overlay layer also beats the sticky
    emergency notice (island layer); a modal scrim shares it and still wins because it comes later. */
 .rail { z-index: var(--z-overlay); }
+/* With the labelled menu there is no tooltip, so a long name wraps and its button grows instead of being cut. */
+@media (min-width: 1101px) {
+  .app--labeled .rail-label { white-space: normal; }
+  .app--labeled .rail-btn { height: auto; min-height: var(--size-control); }
+}
 .contenido .pagina { min-height: 0; }
 .marca-barra { display: flex; align-items: center; gap: var(--space-3); }
 a.rail-btn { text-decoration: none; }
