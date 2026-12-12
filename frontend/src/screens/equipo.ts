@@ -10,7 +10,7 @@ import { EQUIPOS, type EquipoDeEjemplo } from "../ejemplos/fuera-de-v1.ts";
 function tarjeta(e: EquipoDeEjemplo, indice: number) {
   const id = `equipo-${indice}`;
   const tickets = e.tickets.length
-    ? html`<ul class="sin-lista">${e.tickets.map((t) => html`<li class="row">${t.titulo}<span class="t-meta">· ${t.estado}</span></li>`)}</ul>`
+    ? html`<ul class="sin-lista">${e.tickets.map((t) => html`<li>${t.titulo}${"\u00a0"}<span class="t-meta">·${"\u00a0"}${t.estado}</span></li>`)}</ul>`
     : html`<p class="t-meta sin-margen">Sin tickets relacionados.</p>`;
   return html`<article class="card rcard" aria-labelledby="${id}"><div class="row">${icono(e.icono, "24")}<div><h2 class="t-section sin-margen" id="${id}">${e.nombre}</h2><span class="t-id">${e.inventario}</span></div>${pastilla({ tono: "neutral", icono: "circle-check", texto: e.estado })}</div><dl class="rail-rows">${e.datos.map(([k, v]) => html`<div class="rail-row"><dt>${k}</dt><dd class="sin-margen">${v}</dd></div>`)}</dl><h3 class="t-label sin-margen">Tickets relacionados</h3>${tickets}</article>`;
 }

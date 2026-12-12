@@ -245,3 +245,31 @@ test("RC-13: el icono queda igual de alineado en todas las alertas", async ({ pa
   const chat = await desfase("/chat/nuevo?rol=usuario");
   expect(Math.abs(acceso - chat)).toBeLessThanOrEqual(0.5);
 });
+
+test("RC-12: en «Mi equipo» ninguna línea empieza con el separador «·»", async ({ page }) => {
+  await page.goto("/equipo?rol=usuario");
+  await expect(page.locator(".rcard li").first()).toBeVisible();
+  for (const ancho of ANCHOS) {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    const sueltos = await page.locator(".rcard li").evaluateAll((filas) =>
+      filas.filter((li) => {
+        // Every visible character of the row, in reading order.
+        const letras: DOMRect[] = [];
+        let punto = -1;
+        const recorrido = document.createTreeWalker(li, NodeFilter.SHOW_TEXT);
+        for (let nodo = recorrido.nextNode(); nodo; nodo = recorrido.nextNode()) {
+          [...(nodo.textContent ?? "")].forEach((c, i) => {
+            if (!c.trim()) return;
+            const r = document.createRange();
+            r.setStart(nodo, i);
+            r.setEnd(nodo, i + 1);
+            if (c === "·") punto = letras.length;
+            letras.push(r.getBoundingClientRect());
+          });
+        }
+        const previo = letras[punto - 1];
+        return punto > 0 && previo !== undefined && Math.abs(previo.top - letras[punto]!.top) > previo.height / 2;
+      }).map((li) => li.textContent));
+    expect(sueltos, `${ancho} px`).toEqual([]);
+  }
+});
