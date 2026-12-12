@@ -14,7 +14,7 @@ export function montarTickets(contenedor: HTMLElement, api: Api): PantallaMontad
 
   const cargador = cargadorDeTickets(api, (carga: CargaDeTickets) => {
     conteoEl.textContent = carga.tipo === "ok" && carga.lista.length > 0 ? `${carga.lista.length} ${carga.lista.length === 1 ? "solicitud" : "solicitudes"}` : "";
-    listaEl.innerHTML = cuerpoDeCarga(carga, TEXTOS_DE_LISTA, (lista) => html`<div class="grid-3">${lista.map((s) => tarjetaDeTicket(s, 2))}</div>`).valor;
+    listaEl.innerHTML = cuerpoDeCarga(carga, TEXTOS_DE_LISTA, (lista) => html`<div class="grid-3 rejilla-registros">${lista.map((s) => tarjetaDeTicket(s, 2))}</div>`).valor;
   });
   contenedor.addEventListener("click", (e) => {
     if (!(e.target as HTMLElement).closest('[data-accion="reintentar"]')) return;

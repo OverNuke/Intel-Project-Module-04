@@ -34,7 +34,7 @@ export function montarInicio(contenedor: HTMLElement, api: Api): PantallaMontada
     const hay = carga.tipo === "ok" && carga.lista.length > 0;
     resumenEl.innerHTML = hay ? resumen(carga.lista).valor : "";
     verTodosEl.innerHTML = hay ? html`<a class="link" href="/tickets">Ver todos (${carga.lista.length})</a>`.valor : "";
-    listaEl.innerHTML = cuerpoDeCarga(carga, TEXTOS_DE_LISTA, (lista) => html`<div class="grid-3">${lista.slice(0, RECIENTES).map((s) => tarjetaDeTicket(s, 3))}</div>`).valor;
+    listaEl.innerHTML = cuerpoDeCarga(carga, TEXTOS_DE_LISTA, (lista) => html`<div class="grid-3 rejilla-registros">${lista.slice(0, RECIENTES).map((s) => tarjetaDeTicket(s, 3))}</div>`).valor;
   });
   contenedor.addEventListener("click", (e) => {
     if (!(e.target as HTMLElement).closest('[data-accion="reintentar"]')) return;

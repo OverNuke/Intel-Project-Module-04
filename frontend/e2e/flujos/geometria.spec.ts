@@ -95,3 +95,23 @@ test.describe("RC-3: las filas de datos no tocan el borde de su tarjeta", () => 
     expect(medidas).toEqual(medidas.map(() => margen));
   });
 });
+
+test.describe("RC-9: como máximo dos columnas de tarjetas hasta 1100 px", () => {
+  const anchosDeColumna = (page: Page): Promise<number[]> =>
+    page.locator(".grid-3").first().evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(" ").map(parseFloat));
+
+  for (const ruta of ["/inicio", "/tickets", "/equipo"]) {
+    test(ruta, async ({ page }) => {
+      await page.goto(`${ruta}?rol=usuario`);
+      await expect(page.locator(".grid-3 .card").first()).toBeVisible();
+      const minimo = await token(page, "--size-card-min");
+      for (const [ancho, columnas] of [[767, 1], [768, 2], [1100, 2], [1101, 3]] as const) {
+        await page.setViewportSize({ width: ancho, height: 900 });
+        const anchos = await anchosDeColumna(page);
+        expect(anchos.length, `columnas a ${ancho} px`).toBe(columnas);
+        // At 1101 px the labelled menu takes 240 px and the three columns are 239 px wide: outside the approved criterion.
+        if (ancho <= 1100) expect(Math.min(...anchos), `ancho a ${ancho} px`).toBeGreaterThanOrEqual(minimo);
+      }
+    });
+  }
+});

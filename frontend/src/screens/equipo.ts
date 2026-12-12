@@ -16,7 +16,7 @@ function tarjeta(e: EquipoDeEjemplo, indice: number) {
 }
 
 export function montarEquipo(contenedor: HTMLElement): PantallaMontada {
-  contenedor.innerHTML = html`<div class="pagina"><main class="fondo"><div class="greet"><div class="greet-text"><h1 class="t-title sin-margen" id="equipo-t" tabindex="-1">Mi equipo</h1><p class="t-meta sin-margen">Los equipos que tienes asignados. Si algo falla, crea un ticket.</p></div><div class="row">${rotuloFueraDeV1()}<a class="btn btn-primary" href="/chat/${nuevoUuid()}">${icono("plus")}Nuevo ticket</a></div></div><div class="grid-3">${EQUIPOS.map(tarjeta)}</div></main></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo"><div class="greet"><div class="greet-text"><h1 class="t-title sin-margen" id="equipo-t" tabindex="-1">Mi equipo</h1><p class="t-meta sin-margen">Los equipos que tienes asignados. Si algo falla, crea un ticket.</p></div><div class="row">${rotuloFueraDeV1()}<a class="btn btn-primary" href="/chat/${nuevoUuid()}">${icono("plus")}Nuevo ticket</a></div></div><div class="grid-3 rejilla-registros">${EQUIPOS.map(tarjeta)}</div></main></div>`.valor;
   contenedor.querySelector<HTMLElement>("#equipo-t")?.focus();
   return { desmontar: () => undefined };
 }
