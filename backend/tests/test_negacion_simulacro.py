@@ -8,6 +8,7 @@ import re
 
 import pytest
 
+from ariadna.dominio.guardian import guardar
 from ariadna.dominio.riesgo import TipoRiesgo, criterio_desde_fila, evaluar_listas
 
 NEGACIONES = ("no es", "no fue", "no era", "no se trata de")
@@ -110,6 +111,53 @@ def test_una_oracion_con_la_palabra_sin_negar_sigue_excluida(criterios, palabra)
 def test_limite_una_negacion_fuera_de_la_lista_sigue_sin_entenderse(criterios, texto):
     # H-12 sigue abierto para estas: ampliar la lista exige una frase que falle de verdad y su prueba.
     assert not evaluar(texto, criterios).emergencia
+
+
+# --- Sondas del verificador independiente (spec 013, D2)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Qué pasa si no es un simulacro y hay fuego",  # hipotetico: «que pasa si» sigue ganando
+        "En caso de que no sea simulacro, hay fuego",
+        "Política de incendio: no es simulacro",
+        "Ya se resolvió el fuego, no es simulacro",
+    ],
+)
+def test_una_negacion_no_le_quita_fuerza_a_las_otras_exclusiones(criterios, texto):
+    assert not evaluar(texto, criterios).emergencia
+
+
+@pytest.mark.parametrize("texto", ["Hay fuego, no es simulacro de incendio", "Hay fuego, no es un simulacro de incendio"])
+def test_una_negacion_seguida_de_mas_texto_tambien_activa(criterios, texto):
+    assert evaluar(texto, criterios).emergencia
+
+
+def test_p9_con_el_guardian_real_una_negacion_activa_con_datos_personales_enmascarados(criterios):
+    texto = "Soy Pedro Ramírez, mi correo es pedro@alfa.example, hay fuego en el almacén y no es simulacro"
+    enmascarado = guardar(texto).texto_enmascarado
+    assert "pedro@alfa.example" not in enmascarado
+    resultado = evaluar_listas(texto_original=texto, texto_enmascarado=enmascarado, criterios=criterios)
+    assert resultado.emergencia
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Hay fuego, no es un simulacro ni un ejemplo",  # la segunda palabra, sin negar, basta para excluir
+        "Hay fuego, no se trató de un simulacro",  # pretérito: fuera de la lista
+        "Hay fuego, no  es simulacro",  # espacio doble: normalizar no lo colapsa
+        "Hay fuego, no es el simulacro",
+    ],
+)
+def test_limite_mas_frases_fuera_de_la_lista_cerrada_siguen_sin_entenderse(criterios, texto):
+    assert not evaluar(texto, criterios).emergencia
+
+
+def test_limite_la_negacion_no_exige_limite_de_palabra_y_solo_suma_un_aviso_de_mas(criterios):
+    # «sino es simulacro» termina en «no es »: se trata como negacion. Es avisar de mas, el error aceptado (BR-15).
+    assert evaluar("Hay fuego, sino es simulacro", criterios).emergencia
 
 
 # --- Criterio 5: la precedencia no cambia
