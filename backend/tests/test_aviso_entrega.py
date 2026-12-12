@@ -15,6 +15,7 @@ from ayudas_correo import BUZON, CLAVE, REMITENTE, TransporteFalso
 
 from ariadna.agentes.simulados import AgenteSimulado
 from ariadna.aplicacion.enviar_mensaje import enviar_mensaje
+from ariadna.aplicacion.vista_hilo import ver_hilo
 from ariadna.composicion import crear_aplicacion
 from ariadna.dominio import mensajes
 from ariadna.grafo.puertos import Agentes, ConjuntoAgentes
@@ -53,9 +54,9 @@ def abrir(tmp_path):
         app.cerrar()
 
 
-def enviar(app, texto, *, id_mensaje="m1"):
+def enviar(app, texto, *, id_mensaje="m1", id_hilo="h1"):
     return enviar_mensaje(
-        app.ctx, empresa_id="ALFA", id_hilo="h1", id_mensaje=id_mensaje, canal="chat",
+        app.ctx, empresa_id="ALFA", id_hilo=id_hilo, id_mensaje=id_mensaje, canal="chat",
         texto=texto, contacto="persona@alfa.example",
     )
 
@@ -173,6 +174,30 @@ def test_p8_la_segunda_activacion_con_entrega_real_sigue_diciendo_ya_avise(abrir
 
     assert segunda == _emergencia(app, avisado=True)
     assert len(transporte.enviados) == 1
+
+
+# --- Sondas del verificador independiente (spec 012, D2)
+
+
+def test_si_el_smtp_acepto_el_correo_un_fallo_al_cerrar_la_conexion_cuenta_como_entregado(abrir):
+    app = abrir(REAL, transporte=TransporteFalso(falla_al_salir=TimeoutError()))
+
+    respuesta = enviar(app, FUEGO).respuesta
+
+    assert respuesta == _emergencia(app, avisado=True)
+    assert app.ctx.registro.aviso_entregado("ALFA", "h1", "emergencia")
+
+
+def test_dos_hilos_con_el_mismo_tipo_guardan_cada_uno_su_propio_resultado(abrir):
+    transporte = TransporteFalso()
+    app = abrir(REAL, transporte=transporte)
+
+    enviar(app, FUEGO, id_hilo="h1")  # llega a TI
+    enviar(app, DEMANDA, id_hilo="h2", id_mensaje="m2")  # a Juridico: simulado
+
+    assert ver_hilo(app.ctx, id_hilo="h1")["datos"]["avisado"] is True
+    assert ver_hilo(app.ctx, id_hilo="h2")["datos"]["avisado"] is False
+    assert not app.ctx.registro.aviso_entregado("ALFA", "h1", "legal")  # otro tipo del mismo hilo
 
 
 # --- Criterio 7: NFR-16
