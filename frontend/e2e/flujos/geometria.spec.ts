@@ -221,3 +221,12 @@ test.describe("RC-4: el icono de cada fila está centrado con su etiqueta", () =
     });
   }
 });
+
+test("RC-14: en la ventana, cada etiqueta está alineada con la primera línea de su valor", async ({ page }) => {
+  await page.goto("/mesa/solicitudes/PROV-0039?rol=ti");
+  await expect(page.getByRole("dialog").locator(".kv").first()).toBeVisible();
+  const diferencias = await page.evaluate(`[...document.querySelectorAll('[role="dialog"] .kv')].map((k) =>
+    Math.abs((${PRIMERA_LINEA})(k.children[0]) - (${PRIMERA_LINEA})(k.children[1])))`) as number[];
+  expect(diferencias.length).toBeGreaterThan(0);
+  expect(Math.max(...diferencias)).toBeLessThanOrEqual(1);
+});
