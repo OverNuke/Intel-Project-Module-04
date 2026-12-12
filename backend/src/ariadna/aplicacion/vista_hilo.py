@@ -124,7 +124,8 @@ def _aviso_fijo(ctx: Contexto, id_hilo: str, datos: dict[str, Any]) -> str | Non
         aviso, tipo = "escalamiento", escalados[0]
     else:
         return None
-    datos["avisado"] = ctx.registro.aviso_enviado(empresa_id, id_hilo, tipo)  # D-17, P-8
+    # D-17, P-8 y spec 012: «avisado» es que el aviso SALIO A UNA PERSONA, lo mismo que dice el texto del chat.
+    datos["avisado"] = ctx.registro.aviso_entregado(empresa_id, id_hilo, tipo)
     return aviso
 
 

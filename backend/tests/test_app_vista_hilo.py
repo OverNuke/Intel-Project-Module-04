@@ -256,3 +256,32 @@ def test_un_hilo_a_medias_se_ve_cerrado_y_conserva_el_aviso_tecnico(abrir):
     hilo = _ver(banco)
     assert hilo["estado"] == "hilo_cerrado"
     assert _textos(hilo, "ariadna") == [mensajes.servicio_no_disponible(401)]
+
+
+# --- Spec 012: el aviso fijo y el texto del chat dicen lo mismo sobre la entrega
+
+NO_PUDE_AVISAR = "No pude avisar a una persona del área; comunícate directamente con la mesa de TI."
+
+
+@pytest.mark.parametrize(("texto", "aviso"), [(FUEGO, "emergencia"), (DEMANDA, "escalamiento")])
+def test_si_el_correo_no_se_entrega_el_aviso_fijo_y_el_chat_lo_dicen(abrir, texto, aviso):
+    banco = abrir(finge_entrega=False)
+    enviar(banco, texto)
+
+    hilo = _ver(banco)
+
+    assert hilo["avisoFijo"] == aviso
+    assert hilo["datos"]["avisado"] is False
+    assert any(NO_PUDE_AVISAR in t for t in _textos(hilo))
+
+
+@pytest.mark.parametrize(("texto", "aviso"), [(FUEGO, "emergencia"), (DEMANDA, "escalamiento")])
+def test_si_el_correo_se_entrega_el_aviso_fijo_y_el_chat_lo_dicen(abrir, texto, aviso):
+    banco = abrir(finge_entrega=True)
+    enviar(banco, texto)
+
+    hilo = _ver(banco)
+
+    assert hilo["avisoFijo"] == aviso
+    assert hilo["datos"]["avisado"] is True
+    assert not any(NO_PUDE_AVISAR in t for t in _textos(hilo))
