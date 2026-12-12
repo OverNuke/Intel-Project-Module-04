@@ -41,17 +41,13 @@ test.describe("Landing (pública)", () => {
 });
 
 test.describe("Inicia sesión", () => {
-  test("no ofrece datos de demostración ni selector de cuenta; el SSO no está disponible y dice por qué", async ({ page }) => {
+  test("no ofrece datos de demostración, selector de cuenta ni cuenta de la organización", async ({ page }) => {
     await page.goto("/acceso?rol=ninguno");
     await expect(page.getByRole("heading", { level: 1, name: "Inicia sesión" })).toBeVisible();
     await expect(page.getByText("Usar datos de ejemplo")).toHaveCount(0);
     await expect(page.getByText(/demo2026|contraseña demo/i)).toHaveCount(0);
     await expect(page.getByText("Elige tu cuenta")).toHaveCount(0);
-    const sso = page.getByRole("button", { name: /cuenta de la organización/ });
-    await expect(sso).toHaveAttribute("aria-disabled", "true");
-    await expect(sso).toContainText("No disponible en este entorno");
-    await sso.click({ force: true });
-    await expect(page).toHaveURL(/\/acceso(\?|$)/);
+    await expect(page.getByRole("button", { name: /cuenta de la organización/ })).toHaveCount(0);
   });
 
   test("solo hay un botón primario y es «Iniciar sesión»", async ({ page }) => {

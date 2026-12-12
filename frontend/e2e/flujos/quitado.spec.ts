@@ -30,3 +30,15 @@ test.describe("RC-19: el chat no se puede ocultar", () => {
     await expect(page.getByRole("button", { name: "Enviar" })).toBeFocused();
   });
 });
+
+test.describe("RC-20: el acceso es solo con correo y contraseña", () => {
+  test("no hay cuenta de la organización ni separador; queda el aviso de práctica", async ({ page }) => {
+    await page.goto("/acceso?rol=ninguno");
+    await expect(page.getByRole("heading", { level: 1, name: "Inicia sesión" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /cuenta de la organización/ })).toHaveCount(0);
+    await expect(page.getByText("No disponible en este entorno")).toHaveCount(0);
+    await expect(page.locator(".or-divider")).toHaveCount(0);
+    await expect(page.getByText("Este es un entorno de práctica. No escribas datos reales.")).toBeVisible();
+    await expect(page.locator(".btn-primary")).toHaveCount(1);
+  });
+});

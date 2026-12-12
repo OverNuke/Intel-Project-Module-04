@@ -1,6 +1,6 @@
-// «Inicia sesión» (A1) con correo y contraseña, y la tarjeta «Tu sesión expiró» (A2). El inicio con la cuenta de la
-// organización (SSO) no existe en esta versión: el botón se muestra desactivado y dice por qué. No hay datos de
-// demostración ni selector de cuenta: las cuentas son reales y sus claves nunca salen en pantalla.
+// «Inicia sesión» (A1) con correo y contraseña, y la tarjeta «Tu sesión expiró» (A2). No hay inicio con la cuenta de
+// la organización, datos de demostración ni selector de cuenta: las cuentas son reales y sus claves nunca salen en
+// pantalla.
 import type { Api } from "../api/api.ts";
 import { ErrorDeAcceso } from "../api/api.ts";
 import { boton } from "../components/boton.ts";
@@ -12,7 +12,6 @@ import { fijarSesion, hayExpirada, limpiarExpirada, tomarDestino } from "../core
 import { fijarTitulo } from "../core/titulo.ts";
 
 const CORREO_COMPLETO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MOTIVO_SSO = "No disponible en este entorno";
 
 interface Errores {
   correo?: string;
@@ -76,7 +75,7 @@ export function montarAcceso(contenedor: HTMLElement, api: Api): PantallaMontada
       return;
     }
     fijarTitulo("Inicia sesión");
-    contenedor.innerHTML = html`<div class="auth">${lateral()}<main class="auth-main"><a class="btn btn-ghost acc-back" href="/">${icono("arrow-left")}Volver al inicio</a><div class="auth-card"><div class="acc-head"><h1 class="t-title sin-margen" id="acceso-t" tabindex="-1">Inicia sesión</h1><p class="t-meta sin-margen">Usa tu correo institucional.</p></div>${resumen()}<div class="alert tone-info acc-alert" role="note">${icono("info")}<p class="sin-margen">Este es un entorno de práctica. No escribas datos reales.</p></div><div class="acc-sso">${boton({ variante: "secondary", texto: "Entrar con la cuenta de la organización", icono: "building-2", clase: "btn-block", motivoDeshabilitado: MOTIVO_SSO })}<p class="t-meta sin-margen">${MOTIVO_SSO}.</p></div><div class="or-divider" role="separator" aria-label="o">o</div><form class="acc-form" novalidate aria-labelledby="acceso-t">${campoCorreo()}${campoClave()}<button type="button" class="btn btn-ghost acc-forgot" aria-expanded="${olvido ? "true" : "false"}" aria-controls="olvido-nota" data-accion="olvido">¿Olvidaste tu contraseña?</button><p class="acc-note sin-margen" id="olvido-nota" role="status"${olvido ? "" : " hidden"}>Aquí no se restablecen contraseñas. Pide el cambio a la mesa de ayuda (Soporte TI).</p><button type="submit" class="btn btn-primary btn-block" aria-busy="${ocupado}">${ocupado ? "Entrando…" : "Iniciar sesión"}</button></form></div></main></div>`.valor;
+    contenedor.innerHTML = html`<div class="auth">${lateral()}<main class="auth-main"><a class="btn btn-ghost acc-back" href="/">${icono("arrow-left")}Volver al inicio</a><div class="auth-card"><div class="acc-head"><h1 class="t-title sin-margen" id="acceso-t" tabindex="-1">Inicia sesión</h1><p class="t-meta sin-margen">Usa tu correo institucional.</p></div>${resumen()}<div class="alert tone-info acc-alert" role="note">${icono("info")}<p class="sin-margen">Este es un entorno de práctica. No escribas datos reales.</p></div><form class="acc-form" novalidate aria-labelledby="acceso-t">${campoCorreo()}${campoClave()}<button type="button" class="btn btn-ghost acc-forgot" aria-expanded="${olvido ? "true" : "false"}" aria-controls="olvido-nota" data-accion="olvido">¿Olvidaste tu contraseña?</button><p class="acc-note sin-margen" id="olvido-nota" role="status"${olvido ? "" : " hidden"}>Aquí no se restablecen contraseñas. Pide el cambio a la mesa de ayuda (Soporte TI).</p><button type="submit" class="btn btn-primary btn-block" aria-busy="${ocupado}">${ocupado ? "Entrando…" : "Iniciar sesión"}</button></form></div></main></div>`.valor;
   }
 
   function enfocar(selector: string): void {

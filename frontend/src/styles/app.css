@@ -206,7 +206,6 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
 .acc-alert-body ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .acc-alert-body .link { color: var(--ink); min-height: var(--size-control); display: inline-flex; align-items: center; }
 .acc-alert:focus { outline: none; }
-.acc-sso { display: grid; gap: var(--space-2); }
 .acc-form { display: grid; gap: var(--space-4); }
 .acc-pass { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .acc-pass .input-wrap { flex: 1 1 calc(var(--size-card-min) * 0.75); min-width: 0; }
@@ -292,8 +291,6 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
 
 /* ---------- reflujo a 320 px (WCAG 1.4.10): nada ensancha la página ---------- */
 .panel { grid-template-columns: minmax(0, 1fr); min-width: 0; }
-.acc-sso { grid-template-columns: minmax(0, 1fr); }
-.acc-sso .btn { white-space: normal; text-align: center; padding-block: var(--space-2); }
 .menu-wrap { min-width: 0; }
 .profile { max-width: 100%; }
 .profile .avatar { flex: none; }
