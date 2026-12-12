@@ -231,7 +231,6 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
 .acc-back { align-self: flex-start; padding-left: var(--space-3); }
 .acc-head { display: grid; gap: var(--space-1); }
 .acc-alert { background: var(--tint); color: var(--ink); }
-.acc-alert .icon { margin-top: var(--space-1); }
 .acc-alert-body { display: grid; gap: var(--space-1); }
 .acc-alert-body ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .acc-alert-body .link { color: var(--ink); min-height: var(--size-control); display: inline-flex; align-items: center; }

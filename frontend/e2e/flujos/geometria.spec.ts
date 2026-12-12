@@ -230,3 +230,18 @@ test("RC-14: en la ventana, cada etiqueta está alineada con la primera línea d
   expect(diferencias.length).toBeGreaterThan(0);
   expect(Math.max(...diferencias)).toBeLessThanOrEqual(1);
 });
+
+test("RC-13: el icono queda igual de alineado en todas las alertas", async ({ page }) => {
+  const desfase = async (ruta: string): Promise<number> => {
+    await page.goto(ruta);
+    await expect(page.locator(".alert > .icon").first()).toBeVisible({ timeout: 15_000 });
+    return page.evaluate(`(() => {
+      const a = document.querySelector(".alert");
+      const i = a.querySelector(":scope > .icon").getBoundingClientRect();
+      return i.top + i.height / 2 - (${PRIMERA_LINEA})(a.querySelector("p"));
+    })()`) as Promise<number>;
+  };
+  const acceso = await desfase("/acceso?rol=ninguno");
+  const chat = await desfase("/chat/nuevo?rol=usuario");
+  expect(Math.abs(acceso - chat)).toBeLessThanOrEqual(0.5);
+});
