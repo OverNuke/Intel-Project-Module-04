@@ -134,3 +134,20 @@ test.describe("RC-2: los rótulos del menú se leen completos y caben en su bot�
     });
   }
 });
+
+test.describe("RC-5: en «Mi equipo» los valores de cada tarjeta empiezan en la misma posición", () => {
+  test("a 320, 768, 1440 y 1920 px", async ({ page }) => {
+    await page.goto("/equipo?rol=usuario");
+    await expect(page.locator(".rcard").first()).toBeVisible();
+    for (const ancho of [320, 768, 1440, 1920]) {
+      await page.setViewportSize({ width: ancho, height: 900 });
+      const diferencias = await page.locator(".rcard .rail-rows").evaluateAll((listas) =>
+        listas.map((l) => {
+          const x = [...l.querySelectorAll("dd")].map((d) => d.getBoundingClientRect().left);
+          return Math.round(Math.max(...x) - Math.min(...x));
+        }));
+      expect(diferencias, `${ancho} px`).toEqual(diferencias.map(() => 0));
+      expect(await exceso(page), `desborde a ${ancho} px`).toBe(0);
+    }
+  });
+});

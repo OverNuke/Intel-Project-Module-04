@@ -277,6 +277,9 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
 .datos-tarjeta { padding: 0 var(--space-5); }
 .rcard ul:not(.sin-lista) { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
 .rcard .btn { justify-self: start; }
+/* Data rows without an icon share one label column per card, so every value starts at the same position. */
+.rcard .rail-rows { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
+.rcard .rail-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
 /* Spec 008: en la tarjeta, la solución se recorta a tres líneas; el detalle la muestra entera. */
 .recorte-3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
 /* Record cards must not go below --size-card-min: the system grid keeps three columns down to 767 px. */
