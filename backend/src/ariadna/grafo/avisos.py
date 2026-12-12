@@ -38,10 +38,13 @@ def armar_correo(
 
 
 def enviar_aviso_unico(*, registro: Registro, notificador: Notificador, correo: Correo) -> bool:
-    """Un correo por hilo y tipo (P-8). Devuelve True si el aviso ya quedo enviado.
+    """Un correo por hilo y tipo (P-8). Devuelve True si el aviso ya quedo enviado (registrado).
 
     Solo un envio exitoso lo marca. Si falla devuelve False y la siguiente activacion
     lo reintenta. El usuario recibe su respuesta en ambos casos (D-17).
+
+    «Enviado» no es «entregado» (spec 012): junto con la marca se guarda si el notificador lo mando a una persona
+    (`aviso_entregado`). El texto que lee el usuario depende de eso, no de que no haya habido una excepcion.
     """
     if registro.aviso_enviado(correo.empresa_id, correo.id_hilo, correo.tipo):
         return True
@@ -49,5 +52,7 @@ def enviar_aviso_unico(*, registro: Registro, notificador: Notificador, correo: 
         notificador.enviar(correo)
     except ErrorDeEnvio:
         return False
-    registro.marcar_aviso(correo.empresa_id, correo.id_hilo, correo.tipo)
+    registro.marcar_aviso(
+        correo.empresa_id, correo.id_hilo, correo.tipo, entregado=notificador.entrega_a_personas(correo)
+    )
     return True

@@ -77,6 +77,9 @@ class Notificador(Protocol):
     def enviar(self, correo: Correo) -> None:
         """Lanza `ErrorDeEnvio` si no pudo entregarlo."""
 
+    def entrega_a_personas(self, correo: Correo) -> bool:
+        """`True` solo si este correo sale a una persona fuera del sistema (spec 012). Registrarlo no es entregarlo."""
+
 
 class Festivos(Protocol):
     def consultar(self, anio: int) -> Collection[date]:
@@ -91,7 +94,8 @@ class Reloj(Protocol):
 class Registro(Protocol):
     def registrar_ticket(self, ticket: Mapping[str, object]) -> ResultadoRegistro: ...
     def aviso_enviado(self, empresa_id: str, id_hilo: str, tipo: str) -> bool: ...
-    def marcar_aviso(self, empresa_id: str, id_hilo: str, tipo: str) -> None: ...
+    def marcar_aviso(self, empresa_id: str, id_hilo: str, tipo: str, entregado: bool = False) -> None: ...
+    def aviso_entregado(self, empresa_id: str, id_hilo: str, tipo: str) -> bool: ...
     def leer_contacto(self, empresa_id: str, id_hilo: str) -> str: ...
     def guardar_activaciones(
         self, empresa_id: str, id_hilo: str, activaciones: Sequence[Activacion]

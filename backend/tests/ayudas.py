@@ -112,13 +112,17 @@ AGENTES = ("enrutador", "validador", "clasificador", "redactor")
 
 def armar_contexto(
     ruta, *, guiones=None, respaldos=None, festivos=None, esperas=(0, 0, 0), reloj=None,
-    empresa_id="ALFA", fallos_de_envio=0, config=None, sustitutos=None, envolver=None,
+    empresa_id="ALFA", fallos_de_envio=0, config=None, sustitutos=None, envolver=None, finge_entrega=True,
 ):
     """Arma el grafo real. Los agentes sin guion fallan si se les llama (GuionAgotado).
 
     `envolver(agente)` se aplica a los ocho agentes antes de entregarlos al grafo (p. ej. el traductor
     de errores de modelo). `Armado.principal` y `Armado.respaldo` guardan los simulados SIN envolver,
     para poder contar llamadas.
+
+    `finge_entrega` (spec 012): el notificador simulado dice que sus correos salen a una persona. Es verdadero por
+    omision para que las pruebas del grafo que no hablan de entrega sigan viendo «ya avise»; las que si hablan
+    de ella lo ponen en falso, que es lo que hace el servicio de verdad.
     """
     from datetime import datetime
     from zoneinfo import ZoneInfo
@@ -138,7 +142,7 @@ def armar_contexto(
     config = config or cargar_configuracion(empresa_id)
     db = MesaDB(ruta / "mesa.db", reloj=reloj)
     saver = abrir_checkpointer(ruta / "estado.db")
-    notificador = NotificadorSimulado(db, reloj)
+    notificador = NotificadorSimulado(db, reloj, finge_entrega=finge_entrega)
     notificador.fallar_siguientes(fallos_de_envio)
     festivos = festivos or FestivosSimulados([])
     guiones, respaldos = guiones or {}, respaldos or {}

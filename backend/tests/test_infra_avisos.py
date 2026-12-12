@@ -1,15 +1,19 @@
 """Notificador y festivos simulados; aviso unico por hilo y tipo (P-8, P-1, D-17)."""
 
+import sqlite3
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import pytest
+from ayudas_correo import BUZON, CLAVE, REMITENTE, TransporteFalso
 
 from ariadna.grafo.avisos import armar_correo, enviar_aviso_unico
 from ariadna.grafo.puertos import Correo, ErrorDeEnvio
+from ariadna.infraestructura.esquema import COLUMNAS_NUEVAS, DDL
 from ariadna.infraestructura.festivos_simulados import FestivosSimulados
 from ariadna.infraestructura.mesa_db import MesaDB
 from ariadna.infraestructura.notificador_simulado import NotificadorSimulado
+from ariadna.infraestructura.notificador_smtp import NotificadorSmtp
 from ariadna.infraestructura.reloj import RelojFijo
 from ariadna.infraestructura.semillas import cargar_configuracion
 
@@ -169,3 +173,80 @@ def test_festivos_simulados_pueden_fallar_a_proposito():
     with pytest.raises(RuntimeError, match="festivos"):
         festivos.consultar(2026)
     assert festivos.consultas == 1
+
+
+# --- Entrega del aviso (spec 012): «registrado» no es «entregado»
+
+
+def test_marcar_aviso_guarda_si_se_entrego_y_por_omision_no(db):
+    db.marcar_aviso("ALFA", "h1", "emergencia")
+    db.marcar_aviso("ALFA", "h1", "legal", entregado=True)
+
+    assert db.aviso_enviado("ALFA", "h1", "emergencia") and not db.aviso_entregado("ALFA", "h1", "emergencia")
+    assert db.aviso_enviado("ALFA", "h1", "legal") and db.aviso_entregado("ALFA", "h1", "legal")
+    assert not db.aviso_entregado("ALFA", "h1", "nunca-se-envio")
+
+
+@pytest.mark.parametrize(("primero", "despues"), [(True, False), (False, True)])
+def test_una_segunda_marca_no_cambia_lo_que_ya_se_guardo(db, primero, despues):
+    db.marcar_aviso("ALFA", "h1", "emergencia", entregado=primero)
+    db.marcar_aviso("ALFA", "h1", "emergencia", entregado=despues)  # P-8: INSERT OR IGNORE
+
+    assert db.aviso_entregado("ALFA", "h1", "emergencia") is primero
+
+
+def test_enviar_aviso_unico_marca_la_entrega_segun_el_notificador(db, notificador):
+    assert enviar_aviso_unico(registro=db, notificador=notificador, correo=correo()) is True
+    assert db.aviso_enviado("ALFA", "h1", "emergencia") and not db.aviso_entregado("ALFA", "h1", "emergencia")
+
+    finge = NotificadorSimulado(db, RelojFijo(HOY), finge_entrega=True)
+    assert enviar_aviso_unico(registro=db, notificador=finge, correo=correo(id_hilo="h2")) is True
+    assert db.aviso_enviado("ALFA", "h2", "emergencia") and db.aviso_entregado("ALFA", "h2", "emergencia")
+
+
+def test_un_envio_que_falla_no_marca_ni_registra_entrega(db, notificador):
+    notificador.fallar_siguientes(1)
+
+    assert enviar_aviso_unico(registro=db, notificador=notificador, correo=correo()) is False
+    assert not db.aviso_enviado("ALFA", "h1", "emergencia") and not db.aviso_entregado("ALFA", "h1", "emergencia")
+
+
+def test_una_mesa_db_anterior_a_la_columna_entregado_se_migra_sin_perder_filas_y_se_puede_reabrir(tmp_path):
+    ruta = tmp_path / "mesa.db"
+    vieja = sqlite3.connect(ruta)
+    vieja.executescript(DDL)
+    for tabla, columnas in COLUMNAS_NUEVAS.items():  # todo lo que existia antes de esta columna
+        for columna in columnas:
+            if not (tabla == "avisos_enviados" and columna == "entregado"):
+                vieja.execute(f"ALTER TABLE {tabla} ADD COLUMN {columna} TEXT")
+    vieja.execute("INSERT INTO avisos_enviados (empresa_id, id_hilo, tipo) VALUES ('ALFA', 'h1', 'emergencia')")
+    vieja.commit()
+    vieja.close()
+    for _ in range(2):  # reabrir no repite ni rompe la migracion
+        db = MesaDB(ruta, reloj=RelojFijo(HOY))
+        columnas = {fila[1] for fila in db.conexion.execute("PRAGMA table_info(avisos_enviados)")}
+        assert "entregado" in columnas
+        assert db.aviso_enviado("ALFA", "h1", "emergencia")  # la fila vieja sigue ahi
+        assert not db.aviso_entregado("ALFA", "h1", "emergencia")  # y cuenta como «no entregado» (lado seguro)
+        db.cerrar()
+
+
+# --- El notificador decide por cada correo (spec 012)
+
+
+def _correo_a(destinatario):
+    return Correo("emergencia", "ALFA", "h1", destinatario, "Asunto", "Cuerpo")
+
+
+def test_el_simulado_no_entrega_a_nadie_salvo_que_las_pruebas_lo_finjan(db, notificador):
+    assert notificador.entrega_a_personas(_correo_a("ti@alfa.example")) is False
+    assert NotificadorSimulado(db, RelojFijo(HOY), finge_entrega=True).entrega_a_personas(_correo_a("ti@alfa.example")) is True
+
+
+def test_el_smtp_entrega_lo_dirigido_a_ti_y_no_lo_demas(db, notificador):
+    smtp = NotificadorSmtp(
+        notificador, contacto_ti="ti@alfa.example", usuario=REMITENTE, clave=CLAVE, buzon=BUZON, abrir=TransporteFalso()
+    )
+
+    assert smtp.entrega_a_personas(_correo_a("ti@alfa.example")) is True
+    assert smtp.entrega_a_personas(_correo_a("juridico@alfa.example")) is False
