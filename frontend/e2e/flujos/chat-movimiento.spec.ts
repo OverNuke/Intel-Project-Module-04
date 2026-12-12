@@ -99,13 +99,16 @@ test.describe("RC-18: al enviar y recibir, el campo de mensaje se desliza y la b
   };
   const mayorSalto = (ys: number[]): number => Math.max(...ys.slice(1).map((y, i) => Math.abs(y - ys[i]!))) / Math.abs(ys.at(-1)! - ys[0]!);
 
-  test("el campo pasa por posiciones intermedias", async ({ page }) => {
-    for (const ys of await recorrido(page)) {
-      expect(Math.abs(ys.at(-1)! - ys[0]!)).toBeGreaterThan(20);
-      expect(intermedias(ys)).toBeGreaterThanOrEqual(3);
-      expect(mayorSalto(ys)).toBeLessThanOrEqual(0.5);
-    }
-  });
+  for (const [ancho, alto] of [[375, 812], [1440, 900]] as const) {
+    test(`el campo pasa por posiciones intermedias (${ancho} px)`, async ({ page }) => {
+      await page.setViewportSize({ width: ancho, height: alto });
+      for (const ys of await recorrido(page)) {
+        expect(Math.abs(ys.at(-1)! - ys[0]!)).toBeGreaterThan(20);
+        expect(intermedias(ys)).toBeGreaterThanOrEqual(3);
+        expect(mayorSalto(ys)).toBeLessThanOrEqual(0.5);
+      }
+    });
+  }
 
   test("con movimiento reducido se mueve en un solo paso", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
