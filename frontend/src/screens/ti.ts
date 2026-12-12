@@ -5,7 +5,7 @@
 import type { Api } from "../api/api.ts";
 import { alerta } from "../components/alerta.ts";
 import { lineasDeDescripcion } from "../components/borrador.ts";
-import { boton } from "../components/boton.ts";
+import { boton, marcarOcupado } from "../components/boton.ts";
 import { campoLectura, grupoLectura } from "../components/campo.ts";
 import { estadoVacio } from "../components/estado-vacio.ts";
 import { filasDatos } from "../components/fila-datos.ts";
@@ -258,6 +258,8 @@ export function montarTi(contenedor: HTMLElement, params: Parametros, api: Api):
     const folio = ticket.folio;
     enviando = folio;
     enVentana('[role="dialog"]')?.setAttribute("aria-busy", "true");
+    const pulsado = enVentana('[data-accion="confirmar"]');
+    if (pulsado) marcarOcupado(pulsado);
     try {
       const resultado = await api.cerrarTicket(folio, solucion);
       if (!vivo) return;

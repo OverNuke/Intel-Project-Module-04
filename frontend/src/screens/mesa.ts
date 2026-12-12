@@ -4,7 +4,7 @@
 import type { Api } from "../api/api.ts";
 import { ErrorDeApi } from "../api/api.ts";
 import { alerta } from "../components/alerta.ts";
-import { boton } from "../components/boton.ts";
+import { boton, marcarOcupado } from "../components/boton.ts";
 import { cuerpoBorrador } from "../components/borrador.ts";
 import { estadoVacio } from "../components/estado-vacio.ts";
 import { pastillaPorAprobar } from "../components/pastilla.ts";
@@ -202,6 +202,8 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
     errorDeDecision = false;
     const id = abiertaId;
     regionVentana.querySelector('[role="dialog"]')?.setAttribute("aria-busy", "true");
+    const pulsado = regionVentana.querySelector<HTMLElement>(`[data-accion="${decision === "aprobar" ? "aprobar" : "confirmar-rechazo"}"]`);
+    if (pulsado) marcarOcupado(pulsado);
     try {
       if (decision === "aprobar") await api.aprobar(id);
       else await api.rechazar(id);

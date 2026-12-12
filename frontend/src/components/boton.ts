@@ -56,3 +56,11 @@ export function botonIcono(o: OpcionesBotonIcono): Seguro {
     ...o.extra,
   })}>${icono(o.icono, o.tam ?? "md")}</button>`;
 }
+
+/** Marca el botón pulsado como «trabajando» sin quitarle el foco ni cambiar su texto (SDD 014, RC-10). */
+export function marcarOcupado(pulsado: HTMLElement): void {
+  pulsado.setAttribute("aria-busy", "true");
+  pulsado.setAttribute("aria-disabled", "true");
+  pulsado.querySelector("svg.icon")?.remove();
+  pulsado.insertAdjacentHTML("afterbegin", icono("rotate-cw").valor);
+}
