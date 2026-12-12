@@ -203,3 +203,21 @@ test.describe("RC-7: la mesa se puede leer en pantallas medianas", () => {
     expect(await exceso(page)).toBe(0);
   });
 });
+
+/** Vertical centre of the first rendered line of an element. */
+const PRIMERA_LINEA = `(el) => { const r = document.createRange(); r.selectNodeContents(el); const c = [...r.getClientRects()].find((x) => x.height > 1); return c.top + c.height / 2; }`;
+
+test.describe("RC-4: el icono de cada fila está centrado con su etiqueta", () => {
+  for (const [ruta, rol] of [["/tickets/seguimiento", "usuario"], ["/mesa/solicitudes/PROV-0039", "ti"], ["/ti/ALFA-TI-2026-000118", "ti"]] as const) {
+    test(ruta, async ({ page }) => {
+      await page.goto(`${ruta}?rol=${rol}`);
+      await expect(page.locator(".rail-row > .icon").first()).toBeVisible();
+      const diferencias = await page.evaluate(`[...document.querySelectorAll(".rail-row")].filter((f) => f.querySelector(":scope > .icon")).map((f) => {
+        const i = f.querySelector(":scope > .icon").getBoundingClientRect();
+        return Math.abs(i.top + i.height / 2 - (${PRIMERA_LINEA})(f.querySelector("dt")));
+      })`) as number[];
+      expect(diferencias.length).toBeGreaterThan(0);
+      expect(Math.max(...diferencias)).toBeLessThanOrEqual(1);
+    });
+  }
+});
