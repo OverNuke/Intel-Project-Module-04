@@ -23,8 +23,8 @@ Fuentes: [NIST AI 100-1 (AI RMF 1.0)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.
 | --- | --- |
 | El límite de intentos de acceso cuenta la IP que agrega el proxy y no la que escribe el cliente (`ARIADNA_PROXY_SALTOS`) | **Probado** en pruebas automáticas y con un servidor real, en el código del repositorio |
 | El chat recuerda no escribir datos personales: una línea fija y un aviso al abrir, una vez al día (se guarda solo la fecha en el navegador) | **Probado** con pruebas de navegador; sin comprobar contra los tableros de diseño |
-| El aviso «ya avisé a una persona» solo debe decirse si el correo se entregó (especificación 012) | **Diseñado**, en revisión; sin código |
-| La detección de emergencia debe cubrir formulaciones que hoy no reconoce, sin quitar ninguna detección (especificación 013) | **Diseñado**, en revisión; sin código |
+| El aviso «ya avisé a una persona» solo se dice si el correo se entregó (especificación 012) | **Probado** en pruebas automáticas, con una comparación contra el código anterior y una revisión independiente, en el código del repositorio |
+| La detección de emergencia debe cubrir formulaciones que hoy no reconoce, sin quitar ninguna detección (especificación 013): una negación de «simulacro» o «ejemplo» de una lista cerrada ya no excluye | **Probado** en pruebas automáticas, con una comparación contra el código anterior (0 detecciones perdidas) y una revisión independiente, en el código del repositorio |
 
 ## Mapeo de AI RMF 1.0
 
@@ -38,7 +38,7 @@ Fuentes: [NIST AI 100-1 (AI RMF 1.0)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.
 | MAP 2.2 | Límites del conocimiento y supervisión de la salida | Lista de límites; el borrador lo revisa TI | `README.md`, «Límites conocidos» | Documentado | Quien aprueba no siempre sabe qué no se pudo comprobar |
 | MAP 3.5 | Procesos de supervisión humana definidos y evaluados | Pausa obligatoria antes de registrar | `test_grafo_aprobacion.py` | Probado (la mecánica) | No se evaluó si quien aprueba detecta errores |
 | MAP 5.1 | Probabilidad y magnitud de cada impacto | Tres riesgos nombrados | Documento de diseño `gobernanza.md` (fuera del repositorio) | **No atendido** | Hay riesgos, sin probabilidad ni magnitud |
-| MEASURE 2.6 | Seguridad: evaluar, fallar de forma segura | Listas de emergencia y escalamiento; textos de falla | Pruebas de `backend/tests/` | Probado, con límites | Las listas son cerradas: no reconocen toda formulación (especificación 013 en revisión) |
+| MEASURE 2.6 | Seguridad: evaluar, fallar de forma segura | Listas de emergencia y escalamiento; textos de falla | Pruebas de `backend/tests/` | Probado, con límites | Las listas son cerradas: no reconocen toda formulación; la especificación 013 cubre una lista cerrada de negaciones y el resto queda como límite declarado |
 | MEASURE 2.7 | Seguridad y resiliencia evaluadas | Guardian, sesiones, cabeceras, el modelo sin herramientas de escritura | `test_modelo_sin_herramientas_de_escritura.py`, `test_reintentos.py` | Probado en parte | El Guardian es una barrera parcial, no completa |
 | MEASURE 2.8 | Transparencia y rendición de cuentas | Tabla de auditoría con veredicto, motivo, hilo y hora | Código y pruebas de la mesa | Implementado en parte | La auditoría vive en el mismo disco efímero que el estado (ver «Límites del servidor» del `README.md`) |
 | MEASURE 2.10 | Riesgo de privacidad examinado y documentado | Enmascarado antes del grafo, del estado y de las trazas; aviso al usuario | `backend/tests/test_guardian_claves.py`, pruebas del chat | Probado, con límites | El filtro cubre una lista de categorías; **no** todo dato personal. No hay borrado ni retención definidos |
@@ -55,13 +55,13 @@ Fuentes: [NIST AI 100-1 (AI RMF 1.0)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.
 | --- | --- | --- | --- | --- |
 | Privacidad de datos | El texto libre llega a Gemini y se guarda | Enmascarado antes del grafo; datos sintéticos; aviso al usuario | Probado, con límites | El filtro es una lista de categorías. El proveedor del modelo aplica sus propios términos: según el responsable, el proyecto de la llave tiene facturación activa, por lo que aplican las condiciones del plan pagado (**declarado, no comprobado en este documento**) |
 | Seguridad de la información | Superficie web e instrucciones dentro del texto | Roles, política de origen, cabeceras, modelo sin escritura | Probado, con límites | Hay mediciones privadas de esta revisión; el detalle no se publica |
-| Confabulación | El Redactor puede inventar un dato | Catálogo cerrado, prioridad por matriz, formato validado, aprobación humana | Implementado; **la veracidad no se midió** | El texto del aviso afirmaba más de lo que ocurría en algunos modos (especificación 012) |
+| Confabulación | El Redactor puede inventar un dato | Catálogo cerrado, prioridad por matriz, formato validado, aprobación humana | Implementado; **la veracidad no se midió** | El texto del aviso afirmaba más de lo que ocurría en algunos modos (corregido en la especificación 012, en el código del repositorio) |
 | Configuración humano-IA | Sesgo de automatización al aprobar | Aprobación explícita | Implementado en parte | No se evaluó cuánto aprueba una persona sin leer |
 | Cadena de valor y componentes | Gemini, LangChain, Nager.Date, Cloud Run, correo | Versiones fijas, reintentos, degradación | Probado en parte | Una dependencia de terceros con avisos sin parche publicados; no hay evaluación al cambiar de modelo |
 
 ## Lo que sigue
 
-1. Aprobar o ajustar las especificaciones 012 (aviso) y 013 (emergencia y negación) y, si se aprueban, implementarlas con su prueba.
+1. Ampliar la lista de negaciones de la especificación 013 solo con una frase que falle de verdad y su prueba.
 2. Medir el filtro de privacidad con el modelo real y decidir qué categorías faltan.
 3. Escribir un plan de incidentes y un registro mínimo (MANAGE 4.1 y 4.3) y un criterio de apagado (MANAGE 2.4).
 4. Volver a correr esta autoevaluación después de cada cambio de modelo o de proveedor.
