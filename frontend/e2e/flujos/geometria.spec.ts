@@ -323,3 +323,14 @@ test.describe("RC-8: en un teléfono los tickets de TI son tarjetas", () => {
     });
   }
 });
+
+test("F-22: en la ventana, cada valor queda a la misma distancia de su etiqueta", async ({ page }) => {
+  await page.goto("/mesa/solicitudes/PROV-0039?rol=ti");
+  await expect(page.getByRole("dialog").locator(".datos .rail-row").first()).toBeVisible();
+  for (const ancho of [768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    const huecos = await page.locator('[role="dialog"] .datos .rail-row').evaluateAll((filas) =>
+      filas.map((f) => Math.round(f.querySelector("dd")!.getBoundingClientRect().top - f.querySelector("dt")!.getBoundingClientRect().bottom)));
+    expect(Math.max(...huecos) - Math.min(...huecos), `${ancho} px: ${huecos.join(", ")}`).toBeLessThanOrEqual(1);
+  }
+});
