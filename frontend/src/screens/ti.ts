@@ -38,7 +38,14 @@ function tabla(lista: readonly TicketResumen[]): Seguro {
   const filas = lista.map(
     (t) => html`<tr><th scope="row" class="t-id"><a href="/ti/${encodeURIComponent(t.folio)}" data-abrir="${t.folio}">${t.folio}</a></th><td>${t.resumen}</td><td>${pastillaPrioridad(t.prioridad)}</td><td>${pastillaDeEstado(t.estado)}</td><td>${fecha(t.registradoEn)}</td></tr>`,
   );
-  return html`<div class="table-wrap"><table class="data-table" aria-labelledby="ti-seg-tabla"><caption class="t-label" id="ti-seg-tabla">Tickets registrados</caption><thead><tr><th scope="col">Folio</th><th scope="col">Resumen</th><th scope="col">Prioridad</th><th scope="col">Estado</th><th scope="col">Registrado</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+  return html`<div class="table-wrap vista-tabla"><table class="data-table" aria-labelledby="ti-seg-tabla"><caption class="t-label" id="ti-seg-tabla">Tickets registrados</caption><thead><tr><th scope="col">Folio</th><th scope="col">Resumen</th><th scope="col">Prioridad</th><th scope="col">Estado</th><th scope="col">Registrado</th></tr></thead><tbody>${filas}</tbody></table></div>${tarjetas(lista)}`;
+}
+
+/** A ≤ 767 px la tabla se sustituye por tarjetas, como en la mesa. */
+function tarjetas(lista: readonly TicketResumen[]): Seguro {
+  return html`<ul class="vista-tarjetas" aria-label="Tickets registrados">${lista.map(
+    (t) => html`<li class="card tarjeta-borrador"><div class="row-between"><a class="id-link t-id" href="/ti/${encodeURIComponent(t.folio)}" data-abrir="${t.folio}">${t.folio}</a>${pastillaDeEstado(t.estado)}</div><p class="sin-margen">${t.resumen}</p><div class="row-between">${pastillaPrioridad(t.prioridad)}<span class="t-meta">${fecha(t.registradoEn)}</span></div></li>`,
+  )}</ul>`;
 }
 
 function encabezado(t: TicketDetalle): Seguro {
@@ -205,7 +212,8 @@ export function montarTi(contenedor: HTMLElement, params: Parametros, api: Api):
       dialogo: enVentana('[role="dialog"]') as HTMLElement,
       fondo,
       alCerrar: cerrarVentana,
-      devolverFoco: () => regionLista.querySelector<HTMLElement>(`[data-abrir="${CSS.escape(t.folio)}"]`),
+      // Hay un enlace en la tabla y otro en las tarjetas: el foco vuelve al que se ve.
+      devolverFoco: () => Array.from(regionLista.querySelectorAll<HTMLElement>(`[data-abrir="${CSS.escape(t.folio)}"]`)).find((e) => e.getClientRects().length > 0) ?? null,
     });
   }
 

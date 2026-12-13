@@ -133,7 +133,7 @@ const PANTALLAS_NUEVAS = [
   ["/tickets/aprobada?rol=usuario", "h1"],
   ["/necesitas?rol=usuario", "article"],
   ["/equipo?rol=usuario", "article"],
-  ["/ti?rol=ti", "table"],
+  ["/ti?rol=ti", "[data-abrir]:visible"],
   ["/supervisor?rol=supervisor", "table"],
   ["/no-existe?rol=usuario", "h1"],
   // Spec 008

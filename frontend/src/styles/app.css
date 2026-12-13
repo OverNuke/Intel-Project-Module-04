@@ -58,6 +58,7 @@ html.sin-desplazamiento { overflow: hidden; }
   .tabla-scroll .enlace-resumen { width: calc(var(--size-card-min) * 0.75); min-width: 100%; }
 }
 .tarjeta-borrador { padding: var(--space-4); display: grid; gap: var(--space-3); list-style: none; }
+.tarjeta-borrador a.id-link { display: inline-flex; align-items: center; min-height: var(--size-control); }
 .tarjeta-borrador .enlace-resumen { overflow: visible; white-space: normal; text-overflow: clip; min-height: var(--size-control); font-weight: var(--text-label-weight); }
 .alerta { background: var(--tint); color: var(--ink); }
 .alerta--con-accion { align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }

@@ -294,3 +294,32 @@ for (const [rol, ruta] of [["ti", "/ti"], ["supervisor", "/supervisor"], ["usuar
     expect(await exceso(page), `desborde a ${ancho} px`).toBe(0);
   }
 });
+
+test.describe("RC-8: en un teléfono los tickets de TI son tarjetas", () => {
+  const FOLIO = "ALFA-TI-2026-000118";
+
+  test("a 375 px no hay tabla y cada tarjeta trae sus datos", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/ti?rol=ti");
+    const tarjetas = page.getByRole("list", { name: "Tickets registrados" }).getByRole("listitem");
+    await expect(tarjetas.first()).toBeVisible();
+    await expect(page.locator("table")).toBeHidden();
+    const tarjeta = tarjetas.filter({ hasText: FOLIO });
+    await expect(tarjeta.getByRole("link", { name: FOLIO })).toBeVisible();
+    await expect(tarjeta.locator(".pill")).toHaveCount(2);
+    expect((await tarjeta.getByRole("link", { name: FOLIO }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  });
+
+  for (const ancho of [375, 1024]) {
+    test(`al cerrar la ventana el foco vuelve al enlace visible (${ancho} px)`, async ({ page }) => {
+      await page.setViewportSize({ width: ancho, height: 800 });
+      await page.goto("/ti?rol=ti");
+      const enlace = page.getByRole("link", { name: FOLIO });
+      await enlace.click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(enlace).toBeFocused();
+    });
+  }
+});
