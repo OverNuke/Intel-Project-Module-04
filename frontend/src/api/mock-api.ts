@@ -8,8 +8,9 @@ import { hiloVacio, horaDeLaCiudad, solucionDiceAlgo, TEXTO } from "../domain/in
 import type { Reloj } from "../core/reloj.ts";
 import { relojReal } from "../core/reloj.ts";
 import type { Api, ArchivoAdjunto, OpcionesDeEnvio, Rol, Sesion, SolicitudPropia } from "./api.ts";
-import { ErrorDeAcceso, ErrorDeApi } from "./api.ts";
+import { ErrorDeAcceso, ErrorDeApi, ErrorDeFormulario } from "./api.ts";
 import { CLAVE_DE_EJEMPLO, CUENTAS_DE_EJEMPLO } from "../fixtures/cuentas.ts";
+import { CATALOGO_DE_EJEMPLO } from "../fixtures/catalogo.ts";
 import { SOLICITUDES_DE_EJEMPLO, detalleDePROV0039, detalleParcial } from "../fixtures/solicitudes.ts";
 import {
   ariadna, hilosDeEjemplo, misSolicitudesDeEjemplo, OPCIONES_DE_SEGUIMIENTO, usuario, REFERENCIA_DE_EJEMPLO,
@@ -280,6 +281,24 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
       // El doble no enmascara: eso lo hace el backend. Solo convierte las marcas escritas.
       Object.assign(ticket, { estado: "cerrado", cerradoEn: new Date(reloj.ahora()).toISOString(), solucion: fragmentosDeTexto(solucion.trim()) });
       return { tipo: "cerrado", ticket: structuredClone(ticket) };
+    },
+    async leerCatalogo() {
+      await pausa();
+      revisarAcceso();
+      return structuredClone(CATALOGO_DE_EJEMPLO);
+    },
+    async enviarFormulario(hiloOrigen, datos) {
+      await pausa();
+      revisarAcceso();
+      if (!hilos.get(hiloOrigen)?.datos.formularioDisponible) throw new ErrorDeFormulario("formulario_no_disponible", []);
+      const fila = CATALOGO_DE_EJEMPLO.categorias.find((c) => c.categoria === datos.categoria && c.subcategoria === datos.subcategoria);
+      if (!fila) throw new ErrorDeFormulario("categoria_invalida", []);
+      const faltan = [...fila.campos.map((c) => c.nombre), ...fila.requeridos].filter((n) => !datos.valores[n]?.trim());
+      if (faltan.length) throw new ErrorDeFormulario("faltan_datos", faltan);
+      const referencia = `PROV-${String(siguienteReferencia++).padStart(4, "0")}`;
+      const nuevo: Hilo = { id: `formulario-${referencia.toLowerCase()}`, estado: "en_revision", mensajes: [ariadna(TEXTO.enRevision)], opciones: [], datos: { ...DATOS_POR_OMISION, referencia } };
+      hilos.set(nuevo.id, nuevo);
+      return structuredClone(nuevo);
     },
     async detener(id) {
       const actual = hilos.get(id) ?? hiloVacio(id, { ...DATOS_POR_OMISION });

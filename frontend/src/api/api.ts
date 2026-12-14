@@ -1,6 +1,6 @@
 // Contrato del frontend con el backend (ver docs/api-contract.md). Lo implementan `http-api.ts` (el cliente real,
 // el único en producción) y `mock-api.ts` (doble de prueba, solo en desarrollo).
-import type { Borrador, EstadoDeHilo, Fragmento, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
+import type { Borrador, CatalogoDeFormulario, DatosDeFormulario, EstadoDeHilo, Fragmento, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 
 export type Rol = "usuario" | "ti" | "supervisor";
 
@@ -64,6 +64,10 @@ export interface Api {
   enviarMensaje(hilo: string, texto: string, opciones?: OpcionesDeEnvio): Promise<Hilo>;
   detener(hilo: string): Promise<Hilo>;
   adjuntar(hilo: string, archivo: ArchivoAdjunto): Promise<{ nombre: string }>;
+  /** Categories and fields of the manual form (SDD 015). */
+  leerCatalogo(): Promise<CatalogoDeFormulario>;
+  /** Files the request in a new thread and returns it. Throws `ErrorDeFormulario` when the server rejects it. */
+  enviarFormulario(hiloOrigen: string, datos: DatosDeFormulario): Promise<Hilo>;
   /** Cuenta y sesión (SDD 007). Lanza `ErrorDeAcceso` con `credenciales_invalidas` o `demasiados_intentos`. */
   iniciarSesion(correo: string, clave: string): Promise<Sesion>;
   /** `null` si no hay sesión. No cuenta como actividad: no alarga la sesión. */
@@ -88,6 +92,17 @@ export class ErrorDeApi extends Error {
     super(mensaje);
     this.name = "ErrorDeApi";
     this.codigoServidor = codigo;
+  }
+}
+
+/** A rejected manual form: `campos` are the field names the server wants fixed. */
+export class ErrorDeFormulario extends ErrorDeApi {
+  constructor(
+    codigo: string | undefined,
+    readonly campos: readonly string[],
+  ) {
+    super("La API rechazó el formulario", codigo);
+    this.name = "ErrorDeFormulario";
   }
 }
 

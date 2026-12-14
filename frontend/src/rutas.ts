@@ -13,6 +13,7 @@ import { montarEnArmazon } from "./screens/armazon.ts";
 import { montarAcceso } from "./screens/acceso.ts";
 import { montarChat } from "./screens/chat.ts";
 import { montarEquipo } from "./screens/equipo.ts";
+import { montarFormulario } from "./screens/formulario.ts";
 import { montarInicio } from "./screens/inicio.ts";
 import { montarNecesitas } from "./screens/necesitas.ts";
 import { montarSupervisor } from "./screens/supervisor.ts";
@@ -91,6 +92,7 @@ export function crearRutas(api: Api, reloj: Reloj): Ruta[] {
     { patron: "/mesa/solicitudes/:id", clave: "mesa", titulo: "Revisar borrador", acceso: "ti", montar: (c, p) => montarMesa(c, p, api, reloj) },
     { patron: "/mesa/solicitudes/:id/resultado", clave: "resultado", titulo: "Resultado de la decisión", seccion: "mesa", acceso: "ti", montar: (c, p) => montarResultado(c, p, api) },
     { patron: "/chat/:hilo", clave: "chat", titulo: "Tu solicitud", seccion: "inicio", acceso: "sesion", montar: (c, p) => montarChat(c, p, api, reloj) },
+    { patron: "/formulario/:hilo", clave: "formulario", titulo: "Llenar la solicitud", seccion: "inicio", acceso: "sesion", montar: (c, p) => montarFormulario(c, p, api) },
     { patron: "/sin-acceso", clave: "sin-acceso", titulo: "Sin acceso", seccion: "inicio", acceso: "sesion", montar: (c) => montarSinAcceso(c) },
   ];
   return definiciones.map((d) => aRuta(d, api));

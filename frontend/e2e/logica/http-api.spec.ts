@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { ErrorDeApi } from "../../src/api/api.ts";
+import { ErrorDeApi, ErrorDeFormulario } from "../../src/api/api.ts";
 import { crearApiHttp } from "../../src/api/http-api.ts";
 import { esUuid, nuevoUuid } from "../../src/core/uuid.ts";
 
@@ -173,5 +173,37 @@ test.describe("Api real: tickets de TI (spec 008)", () => {
     expect(await api.cerrarTicket(FOLIO, "abc")).toEqual({ tipo: "ya_cerrado" });
     expect(await api.cerrarTicket(FOLIO, "abc")).toEqual({ tipo: "solucion_invalida" });
     for (let i = 0; i < 3; i++) await expect(api.cerrarTicket(FOLIO, "abc")).rejects.toBeInstanceOf(ErrorDeApi);
+  });
+});
+
+test.describe("Api real: formulario manual (SDD 015)", () => {
+  const datos = { categoria: "Red y VPN", subcategoria: "VPN", valores: { que_ocurre: "No conecta" } };
+
+  test("manda solo las claves del contrato y repite los dos ids al reintentar lo mismo", async () => {
+    const { api, llamadas } = doble("red", { cuerpo: hilo }, { cuerpo: hilo });
+    await expect(api.enviarFormulario(HILO, datos)).rejects.toBeInstanceOf(ErrorDeApi);
+    await api.enviarFormulario(HILO, datos);
+    await api.enviarFormulario(HILO, datos);
+    const [primera, reintento, otra] = llamadas.map((l) => ({ url: l.url, cuerpo: JSON.parse(String(l.init.body)) as Record<string, unknown> }));
+    expect(Object.keys(primera!.cuerpo).sort()).toEqual(["categoria", "hilo_origen", "id_mensaje", "subcategoria", "valores"]);
+    expect(primera!.cuerpo.hilo_origen).toBe(HILO);
+    expect(esUuid(String(primera!.url.split("/")[3]))).toBe(true);
+    expect(primera!.url).toMatch(/^\/api\/hilos\/[0-9a-f-]+\/formulario$/);
+    expect(reintento).toEqual(primera);
+    expect(otra!.url).not.toBe(primera!.url); // already delivered: a new request gets new ids
+    expect(otra!.cuerpo.id_mensaje).not.toBe(primera!.cuerpo.id_mensaje);
+  });
+
+  test("de un 422 solo conserva el código y los nombres de campo", async () => {
+    const { api } = doble({ estado: 422, cuerpo: { error: "faltan_datos", campos: ["sistema_operativo", "<b>"], detalle: "x" } });
+    const error = (await api.enviarFormulario(HILO, datos).catch((e: unknown) => e)) as ErrorDeFormulario;
+    expect(error).toBeInstanceOf(ErrorDeFormulario);
+    expect([error.codigoServidor, error.campos]).toEqual(["faltan_datos", ["sistema_operativo"]]);
+  });
+
+  test("pide el catálogo", async () => {
+    const { api, llamadas } = doble({ cuerpo: { categorias: [], generales: [], largoDeCampo: 100 } });
+    await api.leerCatalogo();
+    expect(llamadas[0]?.url).toBe("/api/catalogo");
   });
 });
