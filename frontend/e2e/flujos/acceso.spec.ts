@@ -26,6 +26,14 @@ test.describe("Landing (pública)", () => {
     await expect(page).toHaveURL(/\/acceso(\?|$)/);
   });
 
+  test("lo observado no publica tiempos sin fuente (SDD 016)", async ({ page }) => {
+    await page.goto("/?rol=ninguno");
+    const observado = page.getByRole("region", { name: "Lo que observamos" });
+    await expect(observado).toContainText("7 pasos");
+    await expect(observado.getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByText(/60 a 180|25 a 35/)).toHaveCount(0);
+  });
+
   test("los espacios de imagen dicen qué van a llevar y que están pendientes", async ({ page }) => {
     await page.goto("/?rol=ninguno");
     await expect(page.getByRole("img", { name: "Espacio reservado para una imagen del producto" })).toBeVisible();

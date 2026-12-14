@@ -9,3 +9,4 @@ export * from "./sla.ts";
 export * from "./fechas.ts";
 export * from "./textos.ts";
 export * from "./ticket.ts";
+export * from "./cambio-semanal.ts";

@@ -25,8 +25,6 @@ const CUIDA: ReadonlyArray<[string, string]> = [
 ];
 const OBSERVAMOS: ReadonlyArray<[string, string, string]> = [
   ["7 pasos", "list-checks", "en el proceso observado"],
-  ["60 a 180 min", "clock", "tiempo conocido por solicitud"],
-  ["25 a 35 min", "clock", "preparar y validar (estimado)"],
 ];
 
 const logo = (): Seguro => html`<span class="ar-logo" role="img" aria-label="Espacio reservado para el logo">${icono("image")}</span>`;
