@@ -4,7 +4,7 @@
 
 **Estado:** los datos de `medicion` **se escriben hoy** (implementado). Ninguna métrica se calcula ni se muestra todavía: los cálculos están **diseñados**. Lo de LangSmith está **diseñado** y sin comprobar con datos reales. Leído en el código el 2026-12-14.
 
-**Aprobado** por Keff el 2026-12-14, con los mínimos propuestos.
+**Aprobado** por Keff el 2026-12-14, con los mínimos propuestos. Las reglas del formulario manual (spec 015) se aprobaron el mismo día.
 
 ## Dos fuentes
 
@@ -21,29 +21,35 @@ Hay una fila por empresa y conversación (`empresa_id`, `id_hilo`). Se escribe a
 
 ### Cómo se clasifica una fila
 
-La tabla no guarda el resultado; se deduce. Los grupos no se solapan.
+La tabla no guarda el resultado; se deduce. Las reglas se aplican en este orden y los grupos no se solapan.
 
 | Grupo | Regla |
 | --- | --- |
-| Registrada | `decision_aprobacion` = `aprobado` |
 | Rechazada | `decision_aprobacion` = `rechazado` |
 | Vencida | `decision_aprobacion` = `expirado` |
+| Registrada | Tiene hora de registro (`registrado_en`): existe un folio |
 | Transferida | `motivo_rechazo_o_transferencia` es `emergencia`, `escalamiento`, `preguntas_agotadas`, `categoria_sensible`, `prioridad_critica`, `falla_modelo` o `formato_invalido` |
 | Bloqueada | `motivo_rechazo_o_transferencia` = `bloqueado` |
 | Mensaje vacío | `motivo_rechazo_o_transferencia` = `entrada_vacia` |
-| Fuera de TI | `motivo_rechazo_o_transferencia` vacío y `decision_aprobacion` vacía |
+| Fuera de TI | Sin `registrado_en`, sin `decision_aprobacion` y sin motivo |
 
 **Solicitudes de TI terminadas** = registradas + rechazadas + vencidas + transferidas. Es el denominador habitual.
+
+### Formulario manual (spec 015)
+
+- Sus filas llevan `canal` = `formulario` y **cuentan junto con las del chat**, salvo en «Preguntas por solicitud»: el formulario no hace preguntas.
+- Una solicitud crítica o sensible del formulario se aprueba y **aun así se transfiere**, sin folio: cuenta solo como transferida.
+- Si de una conversación que falló salió un formulario (`mensajes_recibidos.hilo_origen`), **cuenta una sola vez**: cuando el formulario ya tiene su fila, la de la conversación que falló no se cuenta. Mientras el formulario espera aprobación, cuenta la que falló. Costo: esa falla deja de aparecer en «Falla del modelo».
 
 ### Métricas
 
 | Métrica | Numerador | Denominador | Periodo | n mínimo propuesto | Columna de origen | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| Solicitudes de TI terminadas | Los cuatro grupos | — | Desde la primera fila | Se muestra siempre | `decision_aprobacion`, `motivo_rechazo_o_transferencia` | Diseñado |
+| Solicitudes de TI terminadas | Los cuatro grupos | — | Desde la primera fila | Se muestra siempre | `decision_aprobacion`, `registrado_en`, `motivo_rechazo_o_transferencia`, `mensajes_recibidos.hilo_origen` | Diseñado |
 | Tasa de transferencia | Transferidas | Solicitudes de TI terminadas | Desde la primera fila | 10 | `motivo_rechazo_o_transferencia` | Diseñado |
 | Motivos de transferencia | Transferidas de cada motivo | Transferidas | Desde la primera fila | 10 | `motivo_rechazo_o_transferencia` | Diseñado |
-| Resultado de la aprobación | Registradas, rechazadas y vencidas | Filas con decisión | Desde la primera fila | 10 | `decision_aprobacion` | Diseñado |
-| Preguntas de seguimiento por solicitud | Suma de preguntas | Solicitudes de TI terminadas | Desde la primera fila | 10 | `preguntas_seguimiento` | Diseñado |
+| Resultado de la aprobación | Registradas, rechazadas y vencidas | Registradas + rechazadas + vencidas | Desde la primera fila | 10 | `decision_aprobacion`, `registrado_en` | Diseñado |
+| Preguntas de seguimiento por solicitud | Suma de preguntas, sin el formulario | Solicitudes de TI terminadas que no son del formulario | Desde la primera fila | 10 | `preguntas_seguimiento`, `canal` | Diseñado |
 | Escalamientos por fuente (`lista` o `enrutador`) | Conversaciones con un riesgo de cada fuente | Conversaciones con algún riesgo | Desde la primera fila | Se muestra como conteo | `activaciones.fuente` | Diseñado |
 | Tiempo hasta el registro (mediana) | Diferencia entre las dos marcas, incluida la espera de aprobación | Registradas | Desde la primera fila | 10 | `recibido_en`, `registrado_en` | Diseñado |
 
@@ -71,7 +77,7 @@ Ejecuciones principales llamadas `mensaje`, filtradas por `empresa_id`, de los �
 
 - Una falla técnica no es una respuesta equivocada.
 - **No incluye** las transferencias por `falla_modelo`: el grafo las atrapa y termina bien; se ven en la fuente 1. Las fallas técnicas son justo las conversaciones que no tienen fila allí. Leído en el código; se confirma en la tarea T5.3.
-- «Mensajes atendidos» no es todo lo recibido: un duplicado, un mensaje a una conversación cerrada o en espera de aprobación (sin riesgo) se responde sin ejecutar el grafo.
+- «Mensajes atendidos» no es todo lo recibido: un duplicado, un mensaje a una conversación cerrada o en espera de aprobación (sin riesgo) se responde sin ejecutar el grafo, y los envíos del formulario manual no se llaman `mensaje`.
 - Por comprobar con la primera consulta real: que la ejecución principal traiga los tokens, que Gemini los informe y la unidad del tiempo.
 - El plan gratuito admite 5,000 trazas al mes; pasado el tope, las cifras quedan cortas.
 
@@ -83,7 +89,7 @@ Ejecuciones principales llamadas `mensaje`, filtradas por `empresa_id`, de los �
 | Satisfacción | No hay encuesta |
 | Tiempo ahorrado | No hay línea base de cuánto tardaba antes |
 | Tiempo de la mesa por ticket | No se registra cuánto trabaja una persona en un ticket |
-| Aprobadas «con corrección» | Quien aprueba no puede corregir la categoría |
+| Aprobadas «con corrección» | En el chat quien aprueba no puede corregir. En el formulario sí, pero la fila guarda solo la categoría ya corregida |
 | Acierto de la categoría | `categoria_final` es una copia de `categoria_sugerida` al registrar: compararlas daría siempre 100 % |
 | Reasignaciones entre áreas | No están construidas (FR-46): `reasignaciones` queda vacía |
 | Veces que alguien pide hablar con una persona | Ningún código lo detecta (`aplicacion/vista_hilo.py`) |
@@ -96,8 +102,4 @@ Ejecuciones principales llamadas `mensaje`, filtradas por `empresa_id`, de los �
 | G1, mala clasificación (D-65) | **No sale de la operación.** Se mide con casos sintéticos y una clave escrita antes de correr |
 | G3, tiempo de la mesa por ticket (D-65) | **No se mide.** «Tiempo hasta el registro» es otra cosa: incluye la espera |
 | NFR-13, categoría correcta ≥ 80 % de 10 casos | Igual que G1: prueba con clave, no esta pantalla |
-| NFR-25, paso a modo autónomo | **No alcanza:** sin poder corregir, «aprobado sin cambios» no distingue nada |
-
-## Pendiente
-
-La spec 015 (formulario manual) todavía no está en `main`. En su rama, esas solicitudes llevan `canal` = `formulario` y una aprobada puede terminar transferida, con lo que una fila tendría decisión y motivo a la vez. Al integrarla hay que revisar la clasificación y decidir si se cuentan aparte (tarea T4.0).
+| NFR-25, paso a modo autónomo | **No alcanza:** no queda guardado si hubo corrección, así que «aprobado sin cambios» no distingue nada |
