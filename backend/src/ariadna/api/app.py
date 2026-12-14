@@ -27,7 +27,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.exceptions import HTTPException as ErrorHttp
 
-from ariadna.api.acceso import COOKIE, POR_CUENTA, POR_IP, LimiteDeIntentos, origen_permitido
+from ariadna.api.acceso import COOKIE, POR_CUENTA, POR_IP, LimiteDeIntentos, ip_del_cliente, origen_permitido
 from ariadna.api.candados import CandadosPorLlave
 from ariadna.api.estaticos import TIPOS, buscar, listar_dist
 from ariadna.aplicacion import mesa, tickets
@@ -152,6 +152,7 @@ def construir_app(
     al_cerrar: Callable[[], None] | None = None,
     reloj_de_intentos: Callable[[], float] = time.monotonic,
     anotar: Callable[[str], None] | None = None,
+    saltos_de_proxy: int = 0,
 ) -> FastAPI:
     anotar = anotar or Salida(sys.stderr, {}).escribir
     candados = CandadosPorLlave()
@@ -254,7 +255,11 @@ def construir_app(
 
     @app.post("/api/sesion")
     def entrar(cuerpo: EntradaSesion, request: Request):
-        ip = request.client.host if request.client else ""
+        # Detras de un proxy, uvicorn pone en `client` la PRIMERA entrada de `X-Forwarded-For`, que escribe el cliente:
+        # la IP se cuenta desde la derecha (`ip_del_cliente`).
+        ip = ip_del_cliente(
+            request.headers.getlist("x-forwarded-for"), request.client.host if request.client else "", saltos_de_proxy
+        )
         llave = cuerpo.correo.strip().lower()  # tambien si no existe: asi el bloqueo no delata quien tiene cuenta
         espera = max(por_ip.espera(ip), por_cuenta.espera(llave))
         if espera:

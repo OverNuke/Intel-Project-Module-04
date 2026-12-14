@@ -28,6 +28,7 @@ COLUMNAS_NUEVAS = {
     "mensajes_recibidos": ("texto_enmascarado", "resultado"),
     "aprobaciones": ("id_solicitud", "referencia", "resumen", "categoria", "prioridad", "aprobador_cuenta_id"),
     "tickets": ("cerrado_en", "cerrado_por_cuenta_id", "solucion"),
+    "avisos_enviados": ("entregado",),  # spec 012: '1' si el aviso salio a una persona; NULL = no entregado
 }
 
 DDL = """

@@ -1,10 +1,11 @@
-// Alerta en línea del sistema (`alert`). Estados: error con acción («Reintentar»), warning (confirmación de rechazo).
+// Alerta en línea del sistema (`alert`). Estados: error con acción («Reintentar»), warning (confirmación de rechazo),
+// info (aviso de datos personales del chat, con «Entendido»).
 import type { Seguro } from "../core/html.ts";
 import { clases, html } from "../core/html.ts";
 import { icono } from "../core/icono.ts";
 
 export interface OpcionesAlerta {
-  tono: "error" | "warning";
+  tono: "error" | "warning" | "info";
   icono: string;
   titulo: string;
   detalle?: string;

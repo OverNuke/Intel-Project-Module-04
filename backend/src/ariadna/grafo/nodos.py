@@ -439,6 +439,14 @@ def crear_nodos(
         fecha = fecha_legible(reloj.ahora())
         enviados: dict[str, bool] = {}
 
+        def avisado(tipo: str) -> bool:
+            """Lo que se le dice al usuario (D-17, spec 012): que se avisó solo si el aviso SALIO A UNA PERSONA.
+
+            `enviados` (y `avisos` del estado) siguen diciendo «registrado»: con el correo simulado el envio no falla,
+            pero tampoco llega a nadie.
+            """
+            return enviados[tipo] and registro.aviso_entregado(empresa_id, id_hilo, tipo)
+
         def enviar(tipo: str, asunto: str, cuerpo: str) -> None:
             correo = armar_correo(
                 config=config, tipo=tipo, id_hilo=id_hilo, asunto=asunto, cuerpo=cuerpo
@@ -469,12 +477,12 @@ def crear_nodos(
             respuesta = mensajes.emergencia(
                 numero_emergencias=config.numero_emergencias,
                 numero_interno=config.numero_interno,
-                avisado=enviados["emergencia"],
+                avisado=avisado("emergencia"),
             )
         elif tipos:
             motivo = "escalamiento"
             tipo = tipos[0]
-            respuesta = mensajes.escalamiento(tipo=tipo.value, avisado=enviados[tipo.value])
+            respuesta = mensajes.escalamiento(tipo=tipo.value, avisado=avisado(tipo.value))
         else:
             motivo = estado["motivo"]
             asunto, cuerpo = mensajes.correo_transferencia(
@@ -483,7 +491,7 @@ def crear_nodos(
                 campos=_campos_como_texto(estado.get("campos")),
             )
             enviar("transferencia", asunto, cuerpo)
-            respuesta = mensajes.texto_de_motivo(motivo, avisado=enviados["transferencia"])
+            respuesta = mensajes.texto_de_motivo(motivo, avisado=avisado("transferencia"))
 
         return {
             "respuesta": respuesta,

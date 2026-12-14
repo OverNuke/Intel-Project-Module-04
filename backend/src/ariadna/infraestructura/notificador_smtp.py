@@ -40,8 +40,12 @@ class NotificadorSmtp:
         self._abrir = abrir  # las pruebas inyectan un transporte falso
         self._anotar = anotar  # solo recibe la clase de la falla
 
+    def entrega_a_personas(self, correo: Correo) -> bool:
+        """Solo lo dirigido al contacto de TI sale por SMTP; lo demas sigue simulado (spec 010 y 012)."""
+        return correo.destinatario == self._contacto_ti
+
     def enviar(self, correo: Correo) -> None:
-        if correo.destinatario != self._contacto_ti:
+        if not self.entrega_a_personas(correo):
             self._simulado.enviar(correo)
             return
         falla = self._entregar(correo)

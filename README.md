@@ -123,6 +123,7 @@ Van en `backend/.env`, que git ignora. La plantilla es `backend/.env.example`. N
 | `GOOGLE_API_KEY` | Agentes reales |
 | `ARIADNA_MODELO_PRINCIPAL`, `ARIADNA_MODELO_REDACTOR`, `ARIADNA_MODELO_RESPALDO` | Agentes reales |
 | `MESA_TRANSPORT` | Opcional: `stdio` (por omisión) o `http` |
+| `ARIADNA_PROXY_SALTOS` | Opcional, de 0 a 3 (0 por omisión): cuántos proxies de confianza hay delante de la API. Con 1 (Cloud Run, lo fija `despliegue/app/Dockerfile`) el límite de intentos cuenta la última entrada de `X-Forwarded-For`, la que agrega el proxy. En local, déjala sin definir |
 | `MESA_URL` | Cliente de `mesa` por HTTP |
 | `MESA_TOKEN` | Cliente y servidor de `mesa` por HTTP |
 | `MESA_ESPERA` | Opcional: segundos que el cliente espera a `mesa` (15 por omisión; un `mesa` dormido en Cloud Run tarda más en arrancar) |
@@ -342,13 +343,13 @@ Volver a una revisión también crea instancias nuevas: el estado en disco se pi
 
 | Límite | Detalle |
 | --- | --- |
-| **El correo es simulado por omisión** | Los avisos se guardan en la base (`/correos` en la consola). Con `ARIADNA_CORREO=real` (solo demostración) lo dirigido a TI sale por SMTP a un único buzón y lo demás sigue simulado. «Enviado» significa aceptado por el servidor, no entregado; `/correos` no lista los envíos reales |
+| **El correo es simulado por omisión** | Los avisos se guardan en la base (`/correos` en la consola). Con `ARIADNA_CORREO=real` (solo demostración) lo dirigido a TI sale por SMTP a un único buzón y lo demás sigue simulado. «Enviado» significa aceptado por el servidor, no leído; `/correos` no lista los envíos reales. **La respuesta solo dice «ya avisé» (o «lo pasé de inmediato…») si el aviso salió a una persona**: con el correo simulado, o en modo real para lo que no va a TI, dice «No pude avisar a una persona del área; comunícate directamente con la mesa de TI» (spec 012). Los hilos guardados antes de ese cambio cuentan como «no entregado» |
 | MCP en línea probado en parte | `mesa` corre en Cloud Run (HTTPS, token Bearer, máximo 1 instancia) y la consola se conectó a él el 2026-12-08 (`diseno/evidencia/despliegue-mesa-cloud-run.txt` y `despliegue-mesa-consola-nube.txt`). Falta probarlo desde otra red y con una solicitud completa |
 | Despliegue en la nube probado en parte | `ariadna-app` y `mesa` responden como describe [Servidor](#servidor). La cookie de sesión con `Secure` detrás de Cloud Run y una solicitud completa en la nube no se han probado |
 | Comparación visual en rojo | 26 casos de `visual.spec.ts` superan el 2 % de diferencia y solo corren con `ARIADNA_TABLEROS`. Causa sin diagnosticar |
 | Modo simulado | No ejercita Gemini, `mesa` ni festivos: no dice nada sobre la calidad de las respuestas |
 | Filtro de privacidad | Por patrones. Pueden pasar datos de salud, nombres fuera de la lista, domicilio, fecha de nacimiento o algunas cuentas. Las contraseñas se ocultan solo en las formas probadas |
-| Emergencias | Las exclusiones no entienden la negación: «Hay fuego, no es simulacro» no activa la emergencia |
+| Emergencias | Las exclusiones («simulacro», «ejemplo») entienden solo una lista cerrada de negaciones: «no es», «no fue», «no era» y «no se trata de», solas o con «un/una» («Hay fuego, no es simulacro» sí activa). Cualquier otra, como «nunca fue simulacro», sigue sin entenderse y la oración queda excluida. Los falsos positivos «No hay fuego» y «No hay nadie herido» siguen activando (se prefiere avisar de más) |
 | Aviso a las 24 h | No hay planificador: vence al usar la API (arranque o consultas) o con `/expirar` |
 | Una sola empresa | Datos sintéticos de `ALFA` |
 

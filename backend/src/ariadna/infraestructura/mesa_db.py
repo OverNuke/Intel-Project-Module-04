@@ -360,11 +360,21 @@ class MesaDB:
         return fila is not None
 
     @_serializado
-    def marcar_aviso(self, empresa_id: str, id_hilo: str, tipo: str) -> None:
+    def marcar_aviso(self, empresa_id: str, id_hilo: str, tipo: str, entregado: bool = False) -> None:
+        # INSERT OR IGNORE (P-8): la segunda activacion conserva lo que paso con el primer envio.
         self.conexion.execute(
-            "INSERT OR IGNORE INTO avisos_enviados (empresa_id, id_hilo, tipo) VALUES (?, ?, ?)",
-            (empresa_id, id_hilo, tipo),
+            "INSERT OR IGNORE INTO avisos_enviados (empresa_id, id_hilo, tipo, entregado) VALUES (?, ?, ?, ?)",
+            (empresa_id, id_hilo, tipo, "1" if entregado else None),
         )
+
+    @_serializado
+    def aviso_entregado(self, empresa_id: str, id_hilo: str, tipo: str) -> bool:
+        """`True` solo si el aviso salio a una persona. Las filas anteriores a la columna cuentan como «no»."""
+        fila = self.conexion.execute(
+            "SELECT entregado FROM avisos_enviados WHERE empresa_id = ? AND id_hilo = ? AND tipo = ?",
+            (empresa_id, id_hilo, tipo),
+        ).fetchone()
+        return fila is not None and fila[0] == "1"
 
     # --- Activaciones, medicion y auditoria
 

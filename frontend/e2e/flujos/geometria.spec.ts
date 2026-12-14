@@ -237,7 +237,7 @@ test("RC-13: el icono queda igual de alineado en todas las alertas", async ({ pa
     await expect(page.locator(".alert > .icon").first()).toBeVisible({ timeout: 15_000 });
     return page.evaluate(`(() => {
       const a = document.querySelector(".alert");
-      const i = a.querySelector(":scope > .icon").getBoundingClientRect();
+      const i = a.querySelector(".icon").getBoundingClientRect();
       return i.top + i.height / 2 - (${PRIMERA_LINEA})(a.querySelector("p"));
     })()`) as Promise<number>;
   };

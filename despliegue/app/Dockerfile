@@ -35,6 +35,9 @@ RUN useradd --no-create-home --uid 10001 ariadna \
     && chown ariadna estado-api
 USER ariadna
 
-# Cloud Run entrega PORT y termina el TLS: --proxy-headers hace que la cookie de sesion lleve `Secure` y que el limite
-# de intentos use la IP real. Las claves, GOOGLE_API_KEY y MESA_TOKEN llegan como secretos del servicio, no en la imagen.
+# Cloud Run entrega PORT y termina el TLS: --proxy-headers hace que la cookie de sesion lleve `Secure`. Con
+# --forwarded-allow-ips='*' uvicorn toma la PRIMERA entrada de X-Forwarded-For, y esa la escribe el cliente; por eso el
+# limite de intentos no usa `client` sino la ultima entrada (la que agrega Cloud Run): ARIADNA_PROXY_SALTOS=1.
+# Las claves, GOOGLE_API_KEY y MESA_TOKEN llegan como secretos del servicio, no en la imagen.
+ENV ARIADNA_PROXY_SALTOS=1
 CMD ["sh", "-c", "exec uvicorn ariadna.api:crear_app --factory --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers --forwarded-allow-ips='*'"]

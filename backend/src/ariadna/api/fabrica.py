@@ -12,7 +12,7 @@ from typing import Any
 from fastapi import FastAPI
 
 from ariadna.agentes.simulados import AgenteDeDiagnostico
-from ariadna.api.acceso import leer_claves
+from ariadna.api.acceso import leer_claves, leer_saltos_de_proxy
 from ariadna.api.app import CONTACTO_SINTETICO, construir_app
 from ariadna.api.estaticos import listar_dist
 from ariadna.aplicacion.acceso import Acceso, ParametrosScrypt
@@ -48,6 +48,7 @@ def crear_app(
     entorno = os.environ if entorno is None else entorno
     escribir = escribir or Salida(sys.stdout, entorno).escribir
     claves = leer_claves(entorno)
+    saltos_de_proxy = leer_saltos_de_proxy(entorno)  # antes de abrir nada, como las claves
     modo = (entorno.get("ARIADNA_AGENTES") or "").strip().lower() or "gemini"
     if modo not in MODOS:
         raise ConfiguracionDeEntorno("ARIADNA_AGENTES debe ser gemini o simulados")
@@ -80,5 +81,5 @@ def crear_app(
 
     return construir_app(
         real.ctx, acceso=acceso, contacto=contacto, agentes=modo, dist=dist, al_cerrar=cerrar,
-        anotar=anotar,
+        anotar=anotar, saltos_de_proxy=saltos_de_proxy,
     )

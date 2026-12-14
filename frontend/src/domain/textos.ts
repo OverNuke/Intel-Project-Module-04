@@ -56,7 +56,9 @@ export function mensajeAprobada(folio: string, prioridad: Prioridad, fechaLimite
 // D-17, P-8: si el aviso a la persona no se pudo enviar, no se dice «ya avisé». El canvas no trae estos textos:
 // la frase es la del backend (`dominio/mensajes.py`, `_NO_PUDE_AVISAR`). Aprobado por Keff (Q-32).
 export const NO_PUDE_AVISAR = "No pude avisar a una persona del área; comunícate directamente con la mesa de TI.";
-const NO_COMPARTIR = "Por favor no compartas datos personales ni confidenciales por este canal.";
+export const NO_COMPARTIR = "Por favor no compartas datos personales ni confidenciales por este canal.";
+/** La frase del aviso del login (`screens/acceso.ts`); el chat la repite al abrirse (Q-44). */
+export const ENTORNO_DE_PRACTICA = "Este es un entorno de práctica. No escribas datos reales.";
 
 /** «Esto parece una emergencia. ... llama ahora al 911 y a la ext. {numero_interno}. ...» */
 export function textoEmergencia(extension: string, avisado = true): Fragmento[] {

@@ -7,6 +7,7 @@ import { atributos, html } from "../core/html.ts";
 import { icono } from "../core/icono.ts";
 import { MOTIVO_ADJUNTO, MOTIVO_CERRADO, MOTIVO_LARGO, MOTIVO_SIN_ADJUNTOS, MOTIVO_SIN_DETENER, motivoEnvioDeshabilitado } from "../domain/composer.ts";
 import { TEXTO } from "../domain/index.ts";
+import { NO_COMPARTIR } from "../domain/textos.ts";
 import { botonIcono } from "./boton.ts";
 
 let contadorDeMotivos = 0;
@@ -76,5 +77,5 @@ export function compositor(e: EstadoCompositor, idTexto = "mensaje"): Seguro {
   const cerrada = e.cerrado ? html`<p class="t-meta aviso-hilo-cerrado">${icono("lock", "16")}${TEXTO.hiloCerradoCampo}</p>` : "";
   return html`<div class="compositor-bloque">${cerrada}<div class="compositor"><div data-region="adjuntos">${adjuntosCompositor(e)}</div><label class="sr" for="${idTexto}">Mensaje</label><textarea${atributos({
     id: idTexto, class: "compositor__texto", rows: 2, placeholder: "Escribe tu mensaje", disabled: e.cerrado,
-  })}>${e.texto}</textarea><div data-region="barra">${barraCompositor(e)}</div></div><output class="sr" aria-live="polite"></output></div>`;
+  })}>${e.texto}</textarea><div data-region="barra">${barraCompositor(e)}</div></div><output class="sr" aria-live="polite"></output><p class="t-meta compositor__aviso">${NO_COMPARTIR}</p></div>`;
 }

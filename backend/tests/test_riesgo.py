@@ -309,7 +309,7 @@ def test_falso_positivo_aceptado_una_clave_que_contiene_una_palabra_de_riesgo(cr
 
 
 def test_dp3_no_pierde_lo_que_u3_detectaba(criterios):
-    # El corte nuevo deja "simulacro" en la misma oracion y excluye; el corte de
+    # El corte nuevo deja "no es simulacro" en la misma oracion que "hay fuego"; el corte de
     # U3 en "1.500" separa "hay fuego". Se aplican los dos y se suman.
     texto = "Hay fuego donde guardamos 1.500 cajas, no es simulacro"
     (activacion,) = evaluar(texto, criterios).activaciones
@@ -321,9 +321,10 @@ def test_con_los_dos_cortes_la_evidencia_prefiere_la_oracion_completa(criterios)
     assert activacion.evidencia == "hay fuego y perdimos 1.5 cajas"
 
 
-def test_limite_una_negacion_en_la_misma_oracion_no_se_entiende(criterios):
-    # Limite heredado de U3 (H-12): "no es simulacro" activa la exclusion.
-    assert not evaluar("Hay fuego, no es simulacro", criterios).emergencia
+def test_una_negacion_de_simulacro_en_la_misma_oracion_si_activa_la_emergencia(criterios):
+    # Spec 013 (H-12 cerrado para las negaciones de la lista cerrada; Keff, Q-5): antes esta prueba afirmaba lo
+    # contrario, "no es simulacro" no activaba. Lo que sigue fuera de la lista esta en test_negacion_simulacro.py.
+    assert evaluar("Hay fuego, no es simulacro", criterios).emergencia
 
 
 @pytest.mark.parametrize("invisible", ["​", "‍", "﻿", "­"])

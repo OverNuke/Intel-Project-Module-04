@@ -4,6 +4,7 @@
 import type { Api } from "../api/api.ts";
 import { ErrorDeApi } from "../api/api.ts";
 import { alerta } from "../components/alerta.ts";
+import { avisoDeDatos } from "../components/aviso-datos.ts";
 import { avisoFijo } from "../components/aviso-fijo.ts";
 import { ANUNCIO_EVALUANDO, ANUNCIO_LISTO, bandaTareas, type FaseBanda } from "../components/banda-tareas.ts";
 import { boton } from "../components/boton.ts";
@@ -15,6 +16,7 @@ import { opcionesRespuesta } from "../components/opciones-respuesta.ts";
 import { pastilla } from "../components/pastilla.ts";
 import { tarjetaEstado } from "../components/tarjeta-estado.ts";
 import { ventanaModal } from "../components/ventana-modal.ts";
+import { avisoDeDatosVisto, recordarAvisoDeDatos } from "../core/aviso-datos.ts";
 import { html, type Seguro } from "../core/html.ts";
 import { icono } from "../core/icono.ts";
 import { activarModal } from "../core/modal.ts";
@@ -24,7 +26,7 @@ import { hayHistorialInterno, navegar, volver } from "../core/router.ts";
 import { AVISO_INTERRUMPIDO } from "../domain/composer.ts";
 import { accionDeTeclado, aplicarEvento, crearMensaje, fragmentosDeTexto, motivoEnvioDeshabilitado, validarAdjunto, vistaDeHilo, type Hilo } from "../domain/index.ts";
 
-export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api, _reloj: Reloj): PantallaMontada {
+export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api, reloj: Reloj): PantallaMontada {
   const idHilo = params.hilo ?? "nuevo";
   let hilo: Hilo | null = null;
   let texto = "";
@@ -37,10 +39,12 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
   let errorDeEnvio: false | "generico" | "interrumpido" = false;
   let desactivarModal: (() => void) | null = null;
   let vivo = true;
+  let avisoDeDatosCerrado = false;
 
-  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen" id="chat-t" tabindex="-1">Tu solicitud con Ariadna</h1></header><div class="columna-chat"><div data-region="aviso"></div><div data-region="guia"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo" data-fondo><header class="cabecera cabecera--chat">${boton({ variante: "ghost", texto: "Volver", icono: "arrow-left", extra: { "data-accion": "volver" } })}<h1 class="t-title sin-margen" id="chat-t" tabindex="-1">Tu solicitud con Ariadna</h1></header><div class="columna-chat"><div data-region="aviso"></div><div data-region="aviso-datos"></div><div data-region="guia"></div><section id="hilo" aria-label="Conversación" aria-live="polite" class="hilo" data-region="hilo"></section><div data-region="compositor"></div></div></main><div data-region="ventana"></div></div>`.valor;
   const q = <T extends HTMLElement>(sel: string): T => contenedor.querySelector(sel) as T;
   const regionAviso = q('[data-region="aviso"]');
+  const regionAvisoDatos = q('[data-region="aviso-datos"]');
   const regionGuia = q('[data-region="guia"]');
   const regionHilo = q<HTMLElement>('[data-region="hilo"]');
   const regionCompositor = q('[data-region="compositor"]');
@@ -274,6 +278,12 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     if (opcion) return void enviar(opcion);
     const accion = objetivo.closest<HTMLElement>("[data-accion]");
     switch (accion?.dataset.accion) {
+      case "entender-aviso":
+        // Se recuerda solo al cerrarlo: si no se puede guardar, la próxima visita se muestra otra vez.
+        recordarAvisoDeDatos(reloj);
+        avisoDeDatosCerrado = true; // aunque no se pueda guardar, «Reintentar» no lo vuelve a mostrar en esta visita
+        regionAvisoDatos.innerHTML = "";
+        return q<HTMLTextAreaElement>("#mensaje").focus();
       case "reintentar-hilo":
         q("#chat-t").focus();
         return void cargarHilo();
@@ -357,6 +367,9 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
     if (vistaDeHilo(hilo).trabajando) iniciarReloj();
     pintarHilo();
     pintarCompositorCompleto();
+    // Una vez al día, y junto con el campo de mensaje (así «Entendido» siempre tiene a dónde devolver el foco).
+    // Si hoy ya se pulsó, o en esta visita, no vuelve; si no se puede saber, se muestra (Q-44).
+    if (!avisoDeDatosCerrado && !avisoDeDatosVisto(reloj)) regionAvisoDatos.innerHTML = avisoDeDatos().valor;
   }
   q("#chat-t").focus();
   void cargarHilo();
