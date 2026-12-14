@@ -16,7 +16,7 @@ from ariadna.aplicacion.contexto import Contexto
 from ariadna.dominio import mensajes
 from ariadna.dominio.guardian import guardar
 from ariadna.dominio.riesgo import EvaluacionRiesgo, Salida, decidir_precedencia, evaluar_listas
-from ariadna.grafo.estado import activaciones_a_dicts
+from ariadna.grafo.estado import SUFIJO_DE_RIESGO, activaciones_a_dicts
 
 # Registro M3. El valor por defecto de LangGraph 1.2.24 es 10007: no protege de un bucle. El contador es por llamada a
 # `invoke` (cada pausa lo reinicia). Medido sobre el grafo real con `diseno/evidencia/recursion_limit.py`, el tramo
@@ -95,7 +95,7 @@ def _correr_riesgo(
     enmascarado: str, bandera: str, evaluacion: list[dict[str, Any]], empresa_id: str,
 ) -> Respuesta:
     """Corrida auxiliar de DP-15: el grafo atiende el riesgo sin tocar el hilo que espera aprobacion."""
-    config = configuracion_de_hilo(f"{id_hilo}:riesgo")
+    config = configuracion_de_hilo(f"{id_hilo}{SUFIJO_DE_RIESGO}")
     entrada: dict[str, Any] = {
         "empresa_id": empresa_id, "id_hilo": id_hilo, "id_mensaje": id_mensaje, "canal": canal,
         "recibido_en": recibido_en, "mensajes": Overwrite([enmascarado]),

@@ -134,7 +134,7 @@ const PANTALLAS_NUEVAS = [
   ["/necesitas?rol=usuario", "article"],
   ["/equipo?rol=usuario", "article"],
   ["/ti?rol=ti", "[data-abrir]:visible"],
-  ["/supervisor?rol=supervisor", "table"],
+  ["/supervisor?rol=supervisor", ".cifras article"],
   ["/no-existe?rol=usuario", "h1"],
   // Spec 008
   ["/ti/ALFA-TI-2026-000118?rol=ti", "role=dialog"],

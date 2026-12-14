@@ -30,7 +30,7 @@ from starlette.exceptions import HTTPException as ErrorHttp
 from ariadna.api.acceso import COOKIE, POR_CUENTA, POR_IP, LimiteDeIntentos, ip_del_cliente, origen_permitido
 from ariadna.api.candados import CandadosPorLlave
 from ariadna.api.estaticos import TIPOS, buscar, listar_dist
-from ariadna.aplicacion import mesa, tickets
+from ariadna.aplicacion import mesa, metricas, tickets
 from ariadna.aplicacion.acceso import Acceso, Cuenta, SesionActiva
 from ariadna.aplicacion.enviar_formulario import (
     FormularioInvalido,
@@ -177,6 +177,10 @@ def _es_de_la_mesa(ruta: str) -> bool:
     return ruta == "/api/mesa" or ruta.startswith("/api/mesa/")
 
 
+def _es_de_supervision(ruta: str) -> bool:
+    return ruta == "/api/supervisor" or ruta.startswith("/api/supervisor/")
+
+
 _PUBLICAS = {("POST", "/api/sesion"), ("GET", "/api/salud"), ("HEAD", "/api/salud")}
 
 
@@ -258,6 +262,8 @@ def construir_app(
         if sesion.cuenta.empresa_id != ctx.config.empresa_id:  # FR-39, P-24: antes de tocar el grafo o las tablas
             return _error(403, "sin_acceso")
         if _es_de_la_mesa(ruta) and sesion.cuenta.rol != "ti":
+            return _error(403, "sin_acceso")
+        if _es_de_supervision(ruta) and sesion.cuenta.rol != "supervisor":
             return _error(403, "sin_acceso")
         return None
 
@@ -497,6 +503,12 @@ def construir_app(
     @app.post("/api/mesa/solicitudes/{id}/rechazar")
     def rechazar(id_solicitud: Id, cuenta: Quien):
         return _decidir(id_solicitud, False, cuenta)
+
+    # --- Cifras agregadas (solo supervisor: lo decide `_puerta`; SDD 016, FR-55)
+
+    @app.get("/api/supervisor/metricas")
+    def ver_metricas():
+        return metricas.resumen(ctx)
 
     # --- Tickets registrados (solo TI: lo decide `_puerta`; spec 008)
 

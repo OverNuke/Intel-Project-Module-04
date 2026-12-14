@@ -9,8 +9,10 @@ import { navegar, type PantallaMontada, type Parametros, type Ruta } from "./cor
 import { NOMBRE_PARA_SIN_ACCESO } from "./core/secciones.ts";
 import { recordarDestino, sesionActual } from "./core/sesion.ts";
 import { fijarTitulo } from "./core/titulo.ts";
+import { COMO_MEDIMOS } from "./domain/index.ts";
 import { montarEnArmazon } from "./screens/armazon.ts";
 import { montarAcceso } from "./screens/acceso.ts";
+import { montarComoMedimos } from "./screens/como-medimos.ts";
 import { montarChat } from "./screens/chat.ts";
 import { montarEquipo } from "./screens/equipo.ts";
 import { montarFormulario } from "./screens/formulario.ts";
@@ -79,6 +81,7 @@ export function crearRutas(api: Api, reloj: Reloj): Ruta[] {
   const definiciones: Definicion[] = [
     { patron: "/", clave: "landing", acceso: "publica", montar: (c) => montarLanding(c) },
     { patron: "/acceso", clave: "acceso", titulo: "Inicia sesión", acceso: "publica", montar: (c) => montarAcceso(c, api) },
+    { patron: "/como-medimos", clave: "como-medimos", titulo: COMO_MEDIMOS.titulo, acceso: "publica", montar: (c) => montarComoMedimos(c) },
     { patron: "/sesion-cerrada", clave: "sesion-cerrada", titulo: "Cerraste sesión", acceso: "publica", montar: (c) => montarSesionCerrada(c) },
     { patron: "/inicio", clave: "inicio", titulo: "Inicio", acceso: "sesion", montar: (c) => montarInicio(c, api) },
     { patron: "/tickets", clave: "tickets", titulo: "Mis tickets", acceso: "sesion", montar: (c) => montarTickets(c, api) },
@@ -87,7 +90,7 @@ export function crearRutas(api: Api, reloj: Reloj): Ruta[] {
     { patron: "/equipo", clave: "equipo", titulo: "Mi equipo", acceso: "sesion", montar: (c) => montarEquipo(c) },
     { patron: "/ti", clave: "ti", titulo: "Seguimiento de tickets", acceso: "ti", montar: (c, p) => montarTi(c, p, api) },
     { patron: "/ti/:folio", clave: "ti", titulo: (p) => `Ticket ${p.folio ?? ""}`, acceso: "ti", montar: (c, p) => montarTi(c, p, api) },
-    { patron: "/supervisor", clave: "supervisor", titulo: "Seguimiento del agente", acceso: "supervisor", montar: (c) => montarSupervisor(c) },
+    { patron: "/supervisor", clave: "supervisor", titulo: "Seguimiento del agente", acceso: "supervisor", montar: (c) => montarSupervisor(c, api) },
     { patron: "/mesa/solicitudes", clave: "mesa", titulo: "Solicitudes por aprobar", acceso: "ti", montar: (c, p) => montarMesa(c, p, api, reloj) },
     { patron: "/mesa/solicitudes/:id", clave: "mesa", titulo: "Revisar borrador", acceso: "ti", montar: (c, p) => montarMesa(c, p, api, reloj) },
     { patron: "/mesa/solicitudes/:id/resultado", clave: "resultado", titulo: "Resultado de la decisión", seccion: "mesa", acceso: "ti", montar: (c, p) => montarResultado(c, p, api) },

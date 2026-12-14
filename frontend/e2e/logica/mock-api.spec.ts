@@ -170,3 +170,18 @@ test.describe("Api simulada: tickets de TI (spec 008)", () => {
     expect(cerrada?.solucion?.length).toBeGreaterThan(0);
   });
 });
+
+test.describe("Api simulada: cifras del agente", () => {
+  test("las cifras de prueba cuadran entre sí", async () => {
+    const m = await api().leerMetricas();
+    const decididas = m.aprobacion.resultados.reduce((suma, r) => suma + r.casos, 0);
+    expect(decididas).toBe(m.aprobacion.casos);
+    expect(m.aprobacion.casos + m.transferidas.casos).toBe(m.terminadas);
+    expect(m.motivos.reduce((suma, x) => suma + x.casos, 0)).toBe(m.transferidas.casos);
+  });
+
+  test("«vacia» no trae solicitudes y «error» falla", async () => {
+    expect((await api("vacia").leerMetricas()).terminadas).toBe(0);
+    await expect(api("error").leerMetricas()).rejects.toThrow();
+  });
+});

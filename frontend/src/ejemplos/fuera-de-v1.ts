@@ -45,7 +45,3 @@ export const EQUIPOS: readonly EquipoDeEjemplo[] = [
     tickets: [],
   },
 ];
-
-export const SEMANAS = ["S1", "S2", "S3", "S4", "S5", "S6 · actual"] as const;
-export const ADOPCION = [52, 58, 61, 64, 66, 68] as const;
-export const CON_CORRECCION = [22, 19, 17, 15, 13, 12] as const;

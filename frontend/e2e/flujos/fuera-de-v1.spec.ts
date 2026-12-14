@@ -84,29 +84,3 @@ test.describe("TI · Seguimiento de tickets", () => {
     }
   });
 });
-
-test.describe("Supervisor · Seguimiento del agente", () => {
-  test("muestra lo medido y las estimaciones de ejemplo, con el rótulo", async ({ page }) => {
-    await page.goto("/supervisor?rol=supervisor");
-    await expect(titulo(page)).toHaveText("Hola, Sara");
-    await expect(page.getByText(ROTULO)).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 2, name: "Medido" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Estimaciones" })).toBeVisible();
-    const tabla = page.getByRole("table", { name: "Adopción por semana (datos de ejemplo)" });
-    await expect(tabla.getByRole("columnheader")).toHaveText(["Semana", "S1", "S2", "S3", "S4", "S5", "S6 · actual"]);
-    await expect(tabla.getByRole("row", { name: /Adopción/ })).toContainText("68");
-    await expect(page.getByText("Calidad del proceso")).toBeVisible();
-  });
-
-  test("no usa prioridad ni resultados de tickets individuales", async ({ page }) => {
-    await page.goto("/supervisor?rol=supervisor");
-    await expect(page.getByText(/Prioridad|Crítica|ALFA-TI-/)).toHaveCount(0);
-  });
-
-  test("Usuario y TI ven «Sin acceso»", async ({ page }) => {
-    for (const rol of ["usuario", "ti"]) {
-      await page.goto(`/supervisor?rol=${rol}`);
-      await expect(page.getByText("Seguimiento del agente es solo para Supervisor.")).toBeVisible();
-    }
-  });
-});

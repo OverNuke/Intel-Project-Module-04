@@ -218,3 +218,10 @@ test.describe("Api real: aprobar un borrador manual (SDD 015)", () => {
     expect(await api.leerResultado(SOLICITUD)).toEqual({ tipo: "transferida" });
   });
 });
+
+test("las cifras del supervisor se piden a su ruta con la cookie", async () => {
+  const { api, llamadas } = doble({ cuerpo: { terminadas: 0 } });
+  await expect(api.leerMetricas()).resolves.toEqual({ terminadas: 0 });
+  expect(llamadas.map((l) => `${l.init.method ?? "GET"} ${l.url}`)).toEqual(["GET /api/supervisor/metricas"]);
+  expect(llamadas[0]?.init.credentials).toBe("same-origin");
+});
