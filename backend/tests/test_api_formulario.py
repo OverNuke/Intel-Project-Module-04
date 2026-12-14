@@ -166,3 +166,15 @@ def test_una_aprobacion_del_chat_sigue_sin_cuerpo_y_no_lo_admite(tmp_path):
     assert (con_cuerpo.status_code, con_cuerpo.json()["error"]) == (422, "ajuste_no_permitido")
     assert ti.post(ruta).json()["tipo"] == "aprobada"
     montaje.cerrar()
+
+
+def test_el_resultado_de_una_transferida_se_puede_volver_a_leer(montaje):
+    usuario, ti = montaje.cliente("usuario"), montaje.cliente("ti")
+    formulario(usuario, cuerpo(hilo_fallido(usuario)))
+    (ficha,) = ti.get(SOLICITUDES).json()
+    ruta = f"{SOLICITUDES}/{ficha['id']}"
+    ti.post(f"{ruta}/aprobar", json={"impacto": "Alto", "urgencia": "Alta"})
+
+    respuesta = ti.get(f"{ruta}/resultado")
+
+    assert (respuesta.status_code, respuesta.json()) == (200, {"tipo": "transferida"})
