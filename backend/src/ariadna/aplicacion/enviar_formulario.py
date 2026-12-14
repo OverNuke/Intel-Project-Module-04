@@ -5,6 +5,7 @@ Aqui no hay prioridad, impacto ni urgencia: los fija TI al decidir (BR-3).
 """
 
 from collections.abc import Mapping
+from typing import Any
 
 from ariadna.aplicacion.contexto import Contexto
 from ariadna.aplicacion.enviar_mensaje import (
@@ -53,8 +54,38 @@ def formulario_disponible(ctx: Contexto, id_hilo: str) -> bool:
     return not ctx.registro.aviso_entregado(empresa_id, id_hilo, "transferencia")  # nadie se entero todavia
 
 
-def _validar(obligatorios: list[str], valores: Mapping[str, str]) -> dict[str, str]:
-    """Los campos en una linea y listos para el Guardian. Lanza `FormularioInvalido`."""
+def catalogo_del_formulario(ctx: Contexto) -> dict[str, Any]:
+    """Lo que la pantalla necesita para pintar el formulario; los nombres y los topes salen de un solo lugar."""
+    categorias = []
+    for fila in ctx.config.catalogo_ti:
+        obligatorios = obligatorios_de(fila)
+        categorias.append({
+            "categoria": fila["categoria"],
+            "subcategoria": fila["subcategoria"],
+            "campos": [
+                {"nombre": c, "etiqueta": formulario.ETIQUETAS.get(c, c)}
+                for c in formulario.campos_propios(obligatorios)
+            ],
+            # las preguntas generales obligatorias para esta categoria
+            "requeridos": list(formulario.faltantes(
+                [c for c in obligatorios if c not in formulario.campos_propios(obligatorios)], {}
+            )),
+        })
+    generales = [
+        {"nombre": nombre, "etiqueta": formulario.ETIQUETAS[nombre], "largo": largo}
+        for nombre, largo in formulario.LARGO_MAXIMO.items()
+    ]
+    return {"categorias": categorias, "generales": generales, "largoDeCampo": formulario.LARGO_DE_CAMPO_PROPIO}
+
+
+def validar_formulario(
+    ctx: Contexto, categoria: str, subcategoria: str, valores: Mapping[str, str]
+) -> dict[str, str]:
+    """Los campos en una linea y listos para el Guardian. Lanza `FormularioInvalido` y no guarda nada."""
+    fila = fila_del_catalogo(ctx, categoria, subcategoria)
+    if fila is None:
+        raise FormularioInvalido("categoria_invalida")
+    obligatorios = obligatorios_de(fila)
     permitidos = {*formulario.LARGO_MAXIMO, *formulario.campos_propios(obligatorios)}
     de_mas = tuple(sorted(set(valores) - permitidos))
     if de_mas:  # tambien `prioridad`, `impacto` y `urgencia`: el usuario no las fija
@@ -91,10 +122,7 @@ def enviar_formulario(
     if previa is not None:
         return previa
 
-    fila = fila_del_catalogo(ctx, categoria, subcategoria)
-    if fila is None:
-        raise FormularioInvalido("categoria_invalida")
-    campos = _validar(obligatorios_de(fila), valores)
+    campos = validar_formulario(ctx, categoria, subcategoria, valores)
 
     config = configuracion_de_hilo(id_hilo)
     if ctx.grafo.get_state(config).values:

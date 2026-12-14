@@ -32,6 +32,13 @@ from ariadna.api.candados import CandadosPorLlave
 from ariadna.api.estaticos import TIPOS, buscar, listar_dist
 from ariadna.aplicacion import mesa, tickets
 from ariadna.aplicacion.acceso import Acceso, Cuenta, SesionActiva
+from ariadna.aplicacion.enviar_formulario import (
+    FormularioInvalido,
+    catalogo_del_formulario,
+    enviar_formulario,
+    formulario_disponible,
+    validar_formulario,
+)
 from ariadna.aplicacion.contexto import Contexto
 from ariadna.aplicacion.enviar_mensaje import HiloInterrumpido, configuracion_de_hilo, enviar_mensaje
 from ariadna.aplicacion.expirar_pendientes import expirar_pendientes
@@ -100,6 +107,37 @@ class EntradaCierre(BaseModel):
     def _se_puede_guardar(cls, valor: str) -> str:
         valor.encode("utf-8")  # un sustituto suelto no se puede guardar: mejor 422
         return valor
+
+
+class EntradaFormulario(BaseModel):
+    """El formulario manual (SDD 015). Sin prioridad, impacto ni urgencia: un campo de mas es 422."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id_mensaje: str = Field(pattern=_UUID)
+    hilo_origen: str = Field(pattern=_UUID)  # el hilo donde fallo el modelo
+    categoria: str = Field(max_length=64)
+    subcategoria: str = Field(max_length=64)
+    valores: dict[str, str] = Field(max_length=16)  # los topes de cada campo los pone `aplicacion`
+
+    @field_validator("valores")
+    @classmethod
+    def _se_puede_guardar(cls, valores: dict[str, str]) -> dict[str, str]:
+        for clave, valor in valores.items():
+            clave.encode("utf-8")
+            valor.encode("utf-8")  # un sustituto suelto no se puede guardar: mejor 422
+        return valores
+
+
+class EntradaAprobacion(BaseModel):
+    """Lo que TI fija al aprobar un borrador manual. Una aprobacion del chat no lleva cuerpo."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    impacto: str = Field(max_length=16)
+    urgencia: str = Field(max_length=16)
+    categoria: str | None = Field(default=None, max_length=64)
+    subcategoria: str | None = Field(default=None, max_length=64)
 
 
 def _folio_de_ruta(folio: str) -> str:
@@ -361,6 +399,48 @@ def construir_app(
             salida.append(item)
         return salida
 
+    # --- Formulario manual de respaldo (SDD 015): solo cuando el modelo fallo
+
+    @app.get("/api/catalogo")
+    def catalogo():
+        return catalogo_del_formulario(ctx)
+
+    def _invalido(error: FormularioInvalido) -> JSONResponse:
+        estado = 409 if error.codigo == "hilo_en_uso" else 422
+        return JSONResponse({"error": error.codigo, "campos": list(error.campos)}, status_code=estado)
+
+    @app.post("/api/hilos/{id}/formulario")
+    def llenar_formulario(id_hilo: Id, cuerpo: EntradaFormulario, cuenta: Quien):
+        empresa_id = ctx.config.empresa_id
+        origen, id_mensaje = cuerpo.hilo_origen.lower(), cuerpo.id_mensaje.lower()
+        if _no_es_suyo(cuenta, id_hilo) or acceso.dueno(empresa_id, origen) != cuenta.id:
+            return _error(404, "no_existe")
+        with candados.tomar(f"mensaje:{id_mensaje}"):
+            previo = ctx.registro.buscar_mensaje(empresa_id, id_mensaje)
+            if previo is not None and previo["id_hilo"] != id_hilo:
+                return _error(409, "id_mensaje_en_otro_hilo")
+            if previo is None:  # un reenvio ya paso estas dos puertas
+                with candado_de_hilo(origen):
+                    if not formulario_disponible(ctx, origen):
+                        return _error(409, "formulario_no_disponible")
+                try:  # antes de reclamar el hilo: un formulario malo no deja una solicitud vacia en la lista
+                    validar_formulario(ctx, cuerpo.categoria, cuerpo.subcategoria, cuerpo.valores)
+                except FormularioInvalido as error:
+                    return _invalido(error)
+            if not acceso.reclamar_hilo(empresa_id, id_hilo, cuenta.id, ctx.reloj.ahora()):
+                return _error(404, "no_existe")
+            with candado_de_hilo(id_hilo):
+                try:
+                    enviar_formulario(
+                        ctx, empresa_id=empresa_id, id_hilo=id_hilo, id_mensaje=id_mensaje,
+                        categoria=cuerpo.categoria, subcategoria=cuerpo.subcategoria, valores=cuerpo.valores,
+                        contacto=contacto,
+                    )
+                except FormularioInvalido as error:
+                    return _invalido(error)
+                acceso.actualizar_hilo(empresa_id, id_hilo, ctx.reloj.ahora())
+                return ver_hilo(ctx, id_hilo=id_hilo)
+
     # --- La mesa (solo TI: lo decide `_puerta`)
 
     @app.get("/api/mesa/solicitudes")
@@ -380,13 +460,17 @@ def construir_app(
                 return _error(409, "hilo_interrumpido")
             except mesa.NoEsperaAprobacion:
                 return _error(409, "no_espera_aprobacion")
+            except mesa.AjusteInvalido as error:  # el texto es un codigo nuestro; la solicitud sigue pendiente
+                return _error(422, str(error))
 
-    def _decidir(id_solicitud: str, decision: bool, cuenta: Cuenta) -> Any:
+    def _decidir(
+        id_solicitud: str, decision: bool, cuenta: Cuenta, ajuste: dict[str, str] | None = None
+    ) -> Any:
         def hacer(ficha: dict[str, Any]) -> dict[str, Any]:
             # Con el candado del hilo ya tomado: solo la decision que de verdad se aplica queda atribuida (D-52, O-3).
             ctx.registro.anotar_aprobador(ctx.config.empresa_id, ficha["id_hilo"], cuenta.id)
             try:
-                return mesa.decidir_solicitud(ctx, id_solicitud, decision)
+                return mesa.decidir_solicitud(ctx, id_solicitud, decision, ajuste)
             finally:
                 ctx.registro.soltar_aprobador(ctx.config.empresa_id, ficha["id_hilo"])  # llego tarde o se interrumpio
 
@@ -405,8 +489,8 @@ def construir_app(
         )
 
     @app.post("/api/mesa/solicitudes/{id}/aprobar")
-    def aprobar(id_solicitud: Id, cuenta: Quien):
-        return _decidir(id_solicitud, True, cuenta)
+    def aprobar(id_solicitud: Id, cuenta: Quien, cuerpo: EntradaAprobacion | None = None):
+        return _decidir(id_solicitud, True, cuenta, cuerpo.model_dump(exclude_none=True) if cuerpo else None)
 
     @app.post("/api/mesa/solicitudes/{id}/rechazar")
     def rechazar(id_solicitud: Id, cuenta: Quien):
