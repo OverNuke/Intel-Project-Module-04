@@ -263,7 +263,7 @@ class MesaDB:
 
     @_serializado
     def describir_aprobacion(
-        self, empresa_id: str, id_hilo: str, *, resumen: str, categoria: str, prioridad: str
+        self, empresa_id: str, id_hilo: str, *, resumen: str, categoria: str, prioridad: str | None
     ) -> None:
         """Lo que la mesa ve en su lista. Solo sobre una aprobacion pendiente; repetirlo es inocuo."""
         self.conexion.execute(

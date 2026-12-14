@@ -36,7 +36,7 @@ def construir_grafo(
     grafo.add_edge(START, "evaluar_riesgo")
     grafo.add_conditional_edges(
         "evaluar_riesgo", n.tras_evaluar_riesgo,
-        ["transferir", "responder_bloqueo", "pedir_problema", "validar", "enrutar"],
+        ["transferir", "responder_bloqueo", "pedir_problema", "validar", "enrutar", "armar_borrador_manual"],
     )
     grafo.add_conditional_edges("enrutar", n.si_falla_enrutar, ["transferir", "verificar_senal"])
     grafo.add_conditional_edges(
@@ -49,6 +49,7 @@ def construir_grafo(
         "completitud", n.tras_completitud, ["prioridad_sla", "preguntar", "transferir"]
     )
     grafo.add_edge("preguntar", "evaluar_riesgo")
+    grafo.add_edge("armar_borrador_manual", "verificar_formato")  # formulario manual (SDD 015)
     grafo.add_edge("prioridad_sla", "regla_modo")
     grafo.add_conditional_edges("regla_modo", n.tras_regla_modo, ["transferir", "redactar"])
     grafo.add_conditional_edges("redactar", n.si_falla_redactar, ["transferir", "verificar_formato"])
@@ -57,7 +58,8 @@ def construir_grafo(
     )
     grafo.add_edge("avisar_aprobador", "esperar_aprobacion")
     grafo.add_conditional_edges(
-        "esperar_aprobacion", n.tras_esperar_aprobacion, ["registrar", "responder_sin_registro"]
+        "esperar_aprobacion", n.tras_esperar_aprobacion,
+        ["registrar", "responder_sin_registro", "transferir"],
     )
     grafo.add_edge("registrar", "responder_folio")
     for terminal in (

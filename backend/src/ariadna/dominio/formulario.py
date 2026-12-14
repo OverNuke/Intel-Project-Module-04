@@ -11,6 +11,9 @@ from ariadna.dominio.completitud import faltante
 from ariadna.dominio.fechas import fecha_imposible
 from ariadna.dominio.recorte import recortar
 
+# Con este `canal` el grafo sabe que la solicitud se lleno a mano; queda en el ticket (FR-38).
+CANAL = "formulario"
+
 # Preguntas que el formulario hace siempre, y su largo maximo (la API usa los mismos numeros).
 LARGO_MAXIMO = {"que_ocurre": 400, "donde": 200, "desde_cuando": 100, "afectados": 200, "ya_intentado": 400}
 LARGO_DE_CAMPO_PROPIO = 100  # cada campo obligatorio de la categoria que no es una pregunta general
