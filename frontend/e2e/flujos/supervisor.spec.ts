@@ -39,6 +39,11 @@ test.describe("Supervisor · Seguimiento del agente", () => {
     await expect(fuentes.getByRole("definition")).toHaveText(["2 casos", "1 caso"]);
   });
 
+  test("el subtítulo dice qué se ve, sin prometer lo que no se mide", async ({ page }) => {
+    await abrir(page);
+    await expect(page.getByText("Seguimiento del agente: cifras de las solicitudes de TI. Solo tú ves esta sección.", { exact: true })).toBeVisible();
+  });
+
   test("sin solicitudes lo dice y no muestra ceros", async ({ page }) => {
     await abrir(page, "&escenario=vacia");
     await expect(page.getByText("Todavía no hay solicitudes terminadas.")).toBeVisible();

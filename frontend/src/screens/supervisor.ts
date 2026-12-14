@@ -54,7 +54,7 @@ function medido(m: Metricas): Seguro {
 export function montarSupervisor(contenedor: HTMLElement, api: Api): PantallaMontada {
   let vivo = true;
   const nombre = (sesionActual()?.nombre ?? "").trim().split(/\s+/)[0] ?? "";
-  contenedor.innerHTML = html`<div class="pagina"><main class="fondo"><div class="greet"><div class="greet-text"><h1 class="t-greeting" id="supervisor-t" tabindex="-1">${nombre ? `Hola, ${nombre}` : "Hola"}</h1><p class="t-meta sin-margen">Seguimiento del agente: cómo se usa Ariadna y qué tanto ayuda. Solo tú ves esta sección.</p></div></div><div data-region="cifras"></div></main></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo"><div class="greet"><div class="greet-text"><h1 class="t-greeting" id="supervisor-t" tabindex="-1">${nombre ? `Hola, ${nombre}` : "Hola"}</h1><p class="t-meta sin-margen">Seguimiento del agente: cifras de las solicitudes de TI. Solo tú ves esta sección.</p></div></div><div data-region="cifras"></div></main></div>`.valor;
   const region = contenedor.querySelector<HTMLElement>('[data-region="cifras"]')!;
   contenedor.querySelector<HTMLElement>("#supervisor-t")?.focus();
 
