@@ -28,9 +28,9 @@ def _al_maximo(relleno: str) -> dict[str, str]:
     return campos
 
 
-@pytest.mark.parametrize("relleno", ["x", "Ana ", "a@b.mx "])
+@pytest.mark.parametrize("relleno", ["x", "Ana ", "a@b.example "])
 def test_con_todo_al_maximo_el_borrador_cumple_el_formato_y_cabe_en_el_ticket(relleno):
-    # "Ana " y los correos crecen al enmascararse: [NOMBRE] y [CORREO] son mas largos.
+    # "Ana " crece al enmascararse: [NOMBRE] es mas largo.
     campos = {
         campo: guardar(formulario.preparar_valor(campo, valor)).texto_enmascarado
         for campo, valor in _al_maximo(relleno).items()
