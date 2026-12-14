@@ -1,0 +1,17 @@
+Imagen de la aplicación (API + web) construida y ejecutada en local, con el commit 445229b de main.
+Contexto: copia limpia del commit (git archive), sin archivos sin seguimiento.
+Orden: docker build --platform linux/amd64 --provenance=false -f despliegue/app/Dockerfile -t ariadna-app:445229b .
+Imagen: sha256:33a16978c7d379c414794f99f6b0cd10ca89b6ba208f5aea590e154329ec4a3c, 427267114 bytes, amd64, usuario ariadna.
+Ejecución: docker run con ARIADNA_AGENTES=simulados, LANGSMITH_TRACING=false y tres claves aleatorias.
+Prueba: la imagen arranca, sirve la web y la API, y la cookie sale con Secure detrás del proxy.
+NO prueba: Gemini real, `mesa` en la nube, Cloud Run ni el formulario manual de punta a punta.
+
+GET /api/salud: 200 {"estado":"ok","agentes":"simulados"}
+GET /api/hilos (sin sesión): 401
+GET /: 200 text/html; charset=utf-8
+GET /formulario/x: 200 text/html; charset=utf-8
+POST /api/sesion: 200 | Secure: True | HttpOnly: True
+GET /api/hilos (con sesión): 200
+GET /api/catalogo (con sesión): 200
+ARIADNA_PROXY_SALTOS en la imagen: 1
+errores en el registro: 0 | claves en el registro: False

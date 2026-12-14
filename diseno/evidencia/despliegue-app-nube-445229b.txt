@@ -1,0 +1,16 @@
+Verificación de `ariadna-app` en Cloud Run después del redespliegue (2026-12-14).
+La URL se omite a propósito: el repositorio es público.
+
+Despliegue: lo ejecutó Keff desde su PC. La salida de gcloud que pegó en la conversación muestra el 100 % del tráfico en LATEST (ariadna-app-00005-j9r).
+Comprobación: ejecutada por Claude Code desde la misma PC, sin sesión y sin llamar a Gemini.
+
+GET /api/salud: 200 {"estado":"ok","agentes":"gemini"}
+GET /api/hilos: 401
+GET /: 200
+GET /formulario/x: 200
+Archivos web publicados: assets/index-8VnXCX-9.css, assets/index-CatM9AYo.js
+Archivos web de la imagen local ariadna-app:445229b: assets/index-8VnXCX-9.css, assets/index-CatM9AYo.js
+
+Qué prueba: el servicio responde, exige sesión y publica la misma web compilada que la imagen del commit 445229b.
+Qué NO prueba: inicio de sesión, una solicitud completa con Gemini, el formulario manual, ni que la app llame a `mesa` en la nube.
+No se cambió `mesa`.
