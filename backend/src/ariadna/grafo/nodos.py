@@ -39,6 +39,7 @@ from ariadna.dominio.formulario import armar_descripcion, armar_resumen
 from ariadna.dominio.guardian import Bandera
 from ariadna.dominio.modo import Modo, decidir_modo, es_critica
 from ariadna.dominio.prioridad import calcular_prioridad
+from ariadna.dominio.texto import a_bool
 from ariadna.dominio.riesgo import (
     EvaluacionRiesgo,
     Salida,
@@ -281,6 +282,10 @@ def crear_nodos(
             "nota_sla": limite.nota_sla or None,
         }
 
+    def _es_sensible(categoria: str) -> bool:
+        """La columna `sensible` del catalogo. En el chat la revisa `completitud`, que el formulario no recorre."""
+        return any(f["categoria"] == categoria and a_bool(f["sensible"]) for f in config.catalogo_ti)
+
     def regla_modo(estado: Mapping[str, Any]) -> dict[str, Any]:
         modo = decidir_modo(
             prioridad=estado["prioridad"], mesa=config.mesa, categoria=estado["categoria"],
@@ -423,6 +428,8 @@ def crear_nodos(
             # para que `registrar` siga teniendo una sola entrada: esta, despues de la decision de una persona.
             cambios |= prioridad_sla({**estado, **cambios})
             cambios |= regla_modo({**estado, **cambios})
+            if _es_sensible(cambios.get("categoria", estado["categoria"])):  # BR-15(b): sin folio
+                cambios |= {"modo": Modo.TRANSFERIR.value, "motivo": cambios["motivo"] or "categoria_sensible"}
         return cambios | {
             "decision": decision,
             "aprobador_rol": config.aprobador_rol if decision != "expirado" else None,

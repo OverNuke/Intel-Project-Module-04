@@ -8,16 +8,32 @@ o del estado ya enmascarado; el contacto del solicitante no se lee (BR-9). El fo
 a la vez (`buscar_solicitud` dice cual es).
 """
 
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
 
 from ariadna.aplicacion.contexto import Contexto
 from ariadna.aplicacion.decidir_aprobacion import decidir_aprobacion
+from ariadna.aplicacion.enviar_formulario import fila_del_catalogo, obligatorios_de
 from ariadna.aplicacion.enviar_mensaje import configuracion_de_hilo
 from ariadna.aplicacion.vista_hilo import fragmentos
+from ariadna.dominio.completitud import IMPACTOS, URGENCIAS
 from ariadna.dominio.formato import ROTULOS
+from ariadna.dominio.formulario import CANAL, faltantes
+from ariadna.dominio.modo import Modo, decidir_modo
+from ariadna.dominio.prioridad import calcular_prioridad
+from ariadna.dominio.texto import a_bool
 
 _MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+
+
+MOTIVOS_DE_AJUSTE = frozenset({
+    "requiere_impacto_y_urgencia", "categoria_invalida", "faltan_datos_de_la_categoria", "ajuste_no_permitido",
+})
+
+
+class AjusteInvalido(ValueError):
+    """Lo que TI mando para aprobar no sirve; la solicitud sigue pendiente. El texto es un codigo nuestro."""
 
 
 class NoEsperaAprobacion(RuntimeError):
@@ -69,19 +85,47 @@ def leer_borrador(ctx: Contexto, id_solicitud: str) -> dict[str, Any] | None:
     valores = _valores(ctx, ficha["id_hilo"])
     if not valores.get("descripcion"):
         return None
-    return {
+    manual = valores.get("canal") == CANAL
+    borrador = {
         "id": ficha["id_solicitud"],
         "referencia": ficha["referencia"],
         "categoria": valores["categoria"],
         "subcategoria": valores.get("subcategoria"),
         "impacto": valores.get("impacto"),
         "urgencia": valores.get("urgencia"),
-        "prioridad": valores["prioridad"],
+        "prioridad": valores.get("prioridad"),
         "fechaLimite": valores.get("fecha_limite"),
         "resumen": valores["resumen"],
         "descripcion": filas_de_descripcion(valores["descripcion"]),
         "venceEn": ficha["vence_en"],
     }
+    if manual:
+        borrador |= {"manual": True, **_para_decidir(ctx, valores)}
+    return borrador
+
+
+def _para_decidir(ctx: Contexto, valores: dict[str, Any]) -> dict[str, Any]:
+    """Lo que TI necesita para fijar la prioridad, calculado AQUI: el cliente no copia la matriz (BR-3, FR-14)."""
+    config = ctx.config
+    fila = fila_del_catalogo(ctx, valores["categoria"], valores["subcategoria"])
+    sensible = fila is not None and a_bool(fila["sensible"])
+    opciones = []
+    for impacto in IMPACTOS:
+        for urgencia in URGENCIAS:
+            prioridad = calcular_prioridad(config.matriz, impacto, urgencia).prioridad
+            modo = decidir_modo(
+                prioridad=prioridad, mesa=config.mesa, categoria=valores["categoria"], politica=config.politica
+            )
+            opciones.append({
+                "impacto": impacto, "urgencia": urgencia, "prioridad": prioridad,
+                "transfiere": sensible or modo == Modo.TRANSFERIR,
+            })
+    categorias = [
+        {"categoria": f["categoria"], "subcategoria": f["subcategoria"]}
+        for f in config.catalogo_ti
+        if not faltantes(obligatorios_de(f), valores["campos"])  # BR-2: solo las que ya tienen sus datos
+    ]
+    return {"opciones": opciones, "categorias": categorias}
 
 
 def _cuando(decidida_en: str, ahora: datetime) -> str:
@@ -110,14 +154,20 @@ def leer_resultado(ctx: Contexto, id_solicitud: str) -> dict[str, Any] | None:
     return _resultado(ctx, ficha, repetida=False)
 
 
-def decidir_solicitud(ctx: Contexto, id_solicitud: str, decision: bool) -> dict[str, Any]:
-    """Aprueba (True) o rechaza (False). `KeyError` si la solicitud no existe."""
+def decidir_solicitud(
+    ctx: Contexto, id_solicitud: str, decision: bool, ajuste: Mapping[str, str] | None = None
+) -> dict[str, Any]:
+    """Aprueba (True) o rechaza (False). `KeyError` si la solicitud no existe; `AjusteInvalido` si no corresponde."""
     ficha = buscar_solicitud(ctx, id_solicitud)
     if ficha is None:
         raise KeyError(id_solicitud)
     if ficha["estado"] != "pendiente":
         return _resultado(ctx, ficha, repetida=True)
-    hecho = decidir_aprobacion(ctx, empresa_id=ctx.config.empresa_id, id_hilo=ficha["id_hilo"], decision=decision)
+    hecho = decidir_aprobacion(
+        ctx, empresa_id=ctx.config.empresa_id, id_hilo=ficha["id_hilo"], decision=decision, ajuste=ajuste
+    )
+    if hecho.motivo in MOTIVOS_DE_AJUSTE:
+        raise AjusteInvalido(hecho.motivo)
     if hecho.motivo == "expirada":
         return {"tipo": "llego_tarde"}  # A27: la decision se ignoro
     ficha = buscar_solicitud(ctx, id_solicitud)

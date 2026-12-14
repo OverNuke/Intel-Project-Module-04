@@ -13,6 +13,7 @@ from datetime import datetime
 from typing import Any
 
 from ariadna.aplicacion.contexto import Contexto
+from ariadna.aplicacion.enviar_formulario import formulario_disponible
 from ariadna.aplicacion.enviar_mensaje import configuracion_de_hilo
 from ariadna.aplicacion.ver_estado import situacion_de
 from ariadna.dominio import mensajes
@@ -89,7 +90,9 @@ def _mensaje(id_mensaje: str, autor: str, texto: str) -> dict[str, Any]:
 def _conversacion(id_hilo: str, filas: list[dict[str, Any]], valores: Mapping[str, Any], terminado: bool):
     """Los turnos guardados y, en su lugar, el aviso de la decision (que no llega como mensaje del usuario)."""
     decision = None
-    if terminado and valores.get("resultado") in _RESULTADOS_DE_UNA_DECISION:
+    # Un borrador manual critico termina "transferido" DESPUES de una decision de TI: tambien se anuncia.
+    decidida = valores.get("resultado") == "transferido" and valores.get("decidido_en")
+    if terminado and (valores.get("resultado") in _RESULTADOS_DE_UNA_DECISION or decidida):
         decision = _mensaje(f"{id_hilo}:decision", "ariadna", valores["respuesta"])
         decidido = datetime.fromisoformat(valores["decidido_en"])
     salida: list[dict[str, Any]] = []
@@ -145,6 +148,8 @@ def ver_hilo(ctx: Contexto, *, id_hilo: str) -> dict[str, Any]:
         datos |= {"folio": valores["folio"], "prioridad": valores["prioridad"], "fechaLimite": valores["fecha_limite"]}
     aviso = _aviso_fijo(ctx, id_hilo, datos)
     datos["borradorEnChat"] = False  # el chat no puede leer borradores de la mesa (spec 006 §3)
+    if formulario_disponible(ctx, id_hilo):
+        datos["formularioDisponible"] = True  # SDD 015: solo tras una falla del modelo
 
     vence_en = valores.get("vence_en")
     hilo: dict[str, Any] = {
