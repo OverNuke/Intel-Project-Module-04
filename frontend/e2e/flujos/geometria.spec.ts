@@ -274,13 +274,14 @@ test("RC-12: en «Mi equipo» ninguna línea empieza con el separador «·»", a
   }
 });
 
-test("RC-15: las primeras cifras de los dos paneles del supervisor empiezan a la misma altura", async ({ page }) => {
+test("RC-15: las cifras de la primera fila del supervisor empiezan a la misma altura", async ({ page }) => {
   await page.goto("/supervisor?rol=supervisor");
-  await expect(page.locator(".tracker-grid .panel").first()).toBeVisible();
+  await expect(page.locator(".grid-4 .tile").first()).toBeVisible();
   for (const ancho of [1440, 1920]) {
     await page.setViewportSize({ width: ancho, height: 900 });
-    const tops = await page.locator(".tracker-grid .panel").evaluateAll((p) => p.slice(0, 2).map((x) => x.querySelector(".t-metric")!.getBoundingClientRect().top));
-    expect(Math.abs(tops[0]! - tops[1]!), `${ancho} px`).toBeLessThanOrEqual(1);
+    const tops = await page.locator(".grid-4 .tile .t-metric").evaluateAll((c) => c.map((x) => x.getBoundingClientRect().top));
+    expect(tops).toHaveLength(4);
+    expect(Math.max(...tops) - Math.min(...tops), `${ancho} px`).toBeLessThanOrEqual(1);
   }
 });
 

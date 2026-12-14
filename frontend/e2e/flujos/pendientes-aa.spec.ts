@@ -46,17 +46,6 @@ test.describe("El tooltip se cierra con Esc sin mover el foco ni el cursor (S1)"
   });
 });
 
-test.describe("La tabla desplazable se alcanza con el teclado (S2)", () => {
-  test("a 320 px, la región con la tabla del supervisor recibe el foco y tiene nombre", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto("/supervisor?rol=supervisor");
-    const region = page.getByRole("region", { name: /Adopción por semana/ });
-    await region.focus();
-    await expect(region).toBeFocused();
-    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-  });
-});
-
 test.describe("Resultado de la decisión (S3)", () => {
   test("tiene un solo banner y el título dentro del contenido principal", async ({ page }) => {
     await page.goto("/mesa/solicitudes/PROV-0039?rol=ti");

@@ -90,7 +90,7 @@ export function crearRutas(api: Api, reloj: Reloj): Ruta[] {
     { patron: "/equipo", clave: "equipo", titulo: "Mi equipo", acceso: "sesion", montar: (c) => montarEquipo(c) },
     { patron: "/ti", clave: "ti", titulo: "Seguimiento de tickets", acceso: "ti", montar: (c, p) => montarTi(c, p, api) },
     { patron: "/ti/:folio", clave: "ti", titulo: (p) => `Ticket ${p.folio ?? ""}`, acceso: "ti", montar: (c, p) => montarTi(c, p, api) },
-    { patron: "/supervisor", clave: "supervisor", titulo: "Seguimiento del agente", acceso: "supervisor", montar: (c) => montarSupervisor(c) },
+    { patron: "/supervisor", clave: "supervisor", titulo: "Seguimiento del agente", acceso: "supervisor", montar: (c) => montarSupervisor(c, api) },
     { patron: "/mesa/solicitudes", clave: "mesa", titulo: "Solicitudes por aprobar", acceso: "ti", montar: (c, p) => montarMesa(c, p, api, reloj) },
     { patron: "/mesa/solicitudes/:id", clave: "mesa", titulo: "Revisar borrador", acceso: "ti", montar: (c, p) => montarMesa(c, p, api, reloj) },
     { patron: "/mesa/solicitudes/:id/resultado", clave: "resultado", titulo: "Resultado de la decisión", seccion: "mesa", acceso: "ti", montar: (c, p) => montarResultado(c, p, api) },

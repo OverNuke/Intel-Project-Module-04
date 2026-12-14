@@ -352,6 +352,7 @@ Volver a una revisión también crea instancias nuevas: el estado en disco se pi
 | Emergencias | Las exclusiones («simulacro», «ejemplo») entienden solo una lista cerrada de negaciones: «no es», «no fue», «no era» y «no se trata de», solas o con «un/una» («Hay fuego, no es simulacro» sí activa). Cualquier otra, como «nunca fue simulacro», sigue sin entenderse y la oración queda excluida. Los falsos positivos «No hay fuego» y «No hay nadie herido» siguen activando (se prefiere avisar de más) |
 | Aviso a las 24 h | No hay planificador: vence al usar la API (arranque o consultas) o con `/expirar` |
 | Una sola empresa | Datos sintéticos de `ALFA` |
+| Cifras de «Seguimiento del agente» | Solo las ve la cuenta de supervisor y son totales desde que existe la base: en la nube se reinician con el servidor, así que no hay tendencia. No miden adopción, satisfacción ni tiempo ahorrado. Definiciones en `diseno/metricas.md` |
 
 ## Documentación incluida
 

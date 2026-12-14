@@ -4,7 +4,7 @@
 //
 // Sin tiempo límite a propósito: un mensaje puede tardar minutos si el modelo falla (spec §8: no cortar antes de
 // 10 minutos). Tampoco se pasa `signal` a `fetch`: cortar la petición no cancela el trabajo del servidor.
-import type { Ajuste, Borrador, CatalogoDeFormulario, DatosDeFormulario, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
+import type { Ajuste, Borrador, CatalogoDeFormulario, DatosDeFormulario, Hilo, Metricas, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 import { nuevoUuid } from "../core/uuid.ts";
 import type { Api, Sesion, SolicitudPropia } from "./api.ts";
 import { ErrorDeAcceso, ErrorDeApi, ErrorDeFormulario } from "./api.ts";
@@ -166,6 +166,9 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
     },
     async listarMisSolicitudes() {
       return json<SolicitudPropia[]>(await pedir("hilos"));
+    },
+    async leerMetricas() {
+      return json<Metricas>(await pedir("supervisor/metricas"));
     },
     async listarTickets() {
       return json<TicketResumen[]>(await pedir("mesa/tickets"));

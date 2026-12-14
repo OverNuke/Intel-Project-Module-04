@@ -1,6 +1,6 @@
 // Contrato del frontend con el backend (ver docs/api-contract.md). Lo implementan `http-api.ts` (el cliente real,
 // el único en producción) y `mock-api.ts` (doble de prueba, solo en desarrollo).
-import type { Ajuste, Borrador, CatalogoDeFormulario, DatosDeFormulario, EstadoDeHilo, Fragmento, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
+import type { Ajuste, Borrador, CatalogoDeFormulario, DatosDeFormulario, EstadoDeHilo, Fragmento, Hilo, Metricas, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 
 export type Rol = "usuario" | "ti" | "supervisor";
 
@@ -80,6 +80,8 @@ export interface Api {
   listarMisSolicitudes(): Promise<SolicitudPropia[]>;
   /** Tickets registrados, el más reciente primero (solo TI, spec 008). */
   listarTickets(): Promise<TicketResumen[]>;
+  /** Cifras agregadas del agente; solo para el rol supervisor (SDD 016). */
+  leerMetricas(): Promise<Metricas>;
   /** `null` si el folio no existe. */
   leerTicket(folio: string): Promise<TicketDetalle | null>;
   /** Definitivo: un segundo cierre devuelve `ya_cerrado` y no cambia nada. */

@@ -11,6 +11,7 @@ import type { Api, ArchivoAdjunto, OpcionesDeEnvio, Rol, Sesion, SolicitudPropia
 import { ErrorDeAcceso, ErrorDeApi, ErrorDeFormulario } from "./api.ts";
 import { CLAVE_DE_EJEMPLO, CUENTAS_DE_EJEMPLO } from "../fixtures/cuentas.ts";
 import { CATALOGO_DE_EJEMPLO } from "../fixtures/catalogo.ts";
+import { METRICAS_DE_PRUEBA, SIN_METRICAS } from "../fixtures/metricas.ts";
 import { detalleManual, ID_MANUAL, RESUMEN_MANUAL } from "../fixtures/solicitud-manual.ts";
 import { SOLICITUDES_DE_EJEMPLO, detalleDePROV0039, detalleParcial } from "../fixtures/solicitudes.ts";
 import {
@@ -295,6 +296,12 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
       // El doble no enmascara: eso lo hace el backend. Solo convierte las marcas escritas.
       Object.assign(ticket, { estado: "cerrado", cerradoEn: new Date(reloj.ahora()).toISOString(), solucion: fragmentosDeTexto(solucion.trim()) });
       return { tipo: "cerrado", ticket: structuredClone(ticket) };
+    },
+    async leerMetricas() {
+      await pausa();
+      revisarAcceso();
+      if (escenario === "error") throw new ErrorDeApi("No se pudieron cargar las cifras");
+      return structuredClone(escenario === "vacia" ? SIN_METRICAS : METRICAS_DE_PRUEBA);
     },
     async leerCatalogo() {
       await pausa();

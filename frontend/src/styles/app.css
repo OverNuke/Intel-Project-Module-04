@@ -353,3 +353,11 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
 .aviso-formulario { align-items: flex-start; }
 .aviso-formulario > span { line-height: var(--size-control); }
 .aviso-formulario > .icon { margin-top: calc((var(--size-control) - var(--size-icon-sm)) / 2); }
+
+/* Seguimiento del agente (SDD 016): una cifra o un reparto por tarjeta */
+.cifras .tile { grid-template-columns: minmax(0, 1fr); align-content: start; }
+/* Con titulos de una o dos lineas, las cifras de la fila empiezan a la misma altura */
+@media (min-width: 768px) { .cifras .grid-4 .tile-label { min-height: 2lh; } }
+.cifras-lista { display: grid; gap: var(--space-2); margin: 0; }
+.cifras-lista .row-between { flex-wrap: wrap; }
+.cifras-lista dd { margin: 0; }

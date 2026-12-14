@@ -69,7 +69,7 @@ const PANTALLAS: Array<{ nombre: string; ruta: string; listo: string; antes?: (p
   { nombre: "¿Qué necesitas?", ruta: "/necesitas?rol=usuario", listo: "article" },
   { nombre: "Mi equipo", ruta: "/equipo?rol=usuario", listo: "article" },
   { nombre: "TI · Seguimiento", ruta: "/ti?rol=ti", listo: "table" },
-  { nombre: "Supervisor · Seguimiento del agente", ruta: "/supervisor?rol=supervisor", listo: "table" },
+  { nombre: "Supervisor · Seguimiento del agente", ruta: "/supervisor?rol=supervisor", listo: ".cifras article" },
   { nombre: "404", ruta: "/no-existe?rol=usuario", listo: "h1" },
   // Spec 008: la ventana del ticket, su confirmación y lo que ve el solicitante.
   { nombre: "TI vacía", ruta: "/ti?rol=ti&escenario=vacia", listo: ".empty" },

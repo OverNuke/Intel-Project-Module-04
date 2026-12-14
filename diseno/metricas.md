@@ -2,7 +2,7 @@
 
 **Para qué:** define cada cifra antes de mostrarla en «Seguimiento del agente». Si una cifra no está aquí, no se muestra.
 
-**Estado:** los datos de `medicion` **se escriben hoy** (implementado). Ninguna métrica se calcula ni se muestra todavía: los cálculos están **diseñados**. Lo de LangSmith está **diseñado** y sin comprobar con datos reales. Leído en el código el 2026-12-14.
+**Estado:** las cifras de `medicion` se calculan y se muestran en «Seguimiento del agente», **probadas con datos sintéticos** (`backend/tests/test_dominio_metricas.py`, `test_app_metricas.py`, `test_api_metricas.py`); no se han visto en el servicio publicado. Lo de LangSmith está **diseñado** y sin comprobar con datos reales. Actualizado el 2026-12-14.
 
 **Aprobado** por Keff el 2026-12-14, con los mínimos propuestos. Las reglas del formulario manual (spec 015) se aprobaron el mismo día.
 
@@ -39,27 +39,29 @@ La tabla no guarda el resultado; se deduce. Las reglas se aplican en este orden 
 
 - Sus filas llevan `canal` = `formulario` y **cuentan junto con las del chat**, salvo en «Preguntas por solicitud»: el formulario no hace preguntas.
 - Una solicitud crítica o sensible del formulario se aprueba y **aun así se transfiere**, sin folio: cuenta solo como transferida.
-- Si de una conversación que falló salió un formulario (`mensajes_recibidos.hilo_origen`), **cuenta una sola vez**: cuando el formulario ya tiene su fila, la de la conversación que falló no se cuenta. Mientras el formulario espera aprobación, cuenta la que falló. Costo: esa falla deja de aparecer en «Falla del modelo».
+- Si de una conversación que falló salió un formulario (`mensajes_recibidos.hilo_origen`), **cuenta una sola vez**: cuando el formulario ya tiene su fila, la de la conversación que falló no se cuenta. Mientras el formulario espera aprobación, o si quedó bloqueado, cuenta la que falló. Costo: esa falla deja de aparecer en «Falla del modelo».
 
 ### Métricas
 
 | Métrica | Numerador | Denominador | Periodo | n mínimo propuesto | Columna de origen | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| Solicitudes de TI terminadas | Los cuatro grupos | — | Desde la primera fila | Se muestra siempre | `decision_aprobacion`, `registrado_en`, `motivo_rechazo_o_transferencia`, `mensajes_recibidos.hilo_origen` | Diseñado |
-| Tasa de transferencia | Transferidas | Solicitudes de TI terminadas | Desde la primera fila | 10 | `motivo_rechazo_o_transferencia` | Diseñado |
-| Motivos de transferencia | Transferidas de cada motivo | Transferidas | Desde la primera fila | 10 | `motivo_rechazo_o_transferencia` | Diseñado |
-| Resultado de la aprobación | Registradas, rechazadas y vencidas | Registradas + rechazadas + vencidas | Desde la primera fila | 10 | `decision_aprobacion`, `registrado_en` | Diseñado |
-| Preguntas de seguimiento por solicitud | Suma de preguntas, sin el formulario | Solicitudes de TI terminadas que no son del formulario | Desde la primera fila | 10 | `preguntas_seguimiento`, `canal` | Diseñado |
-| Escalamientos por fuente (`lista` o `enrutador`) | Conversaciones con un riesgo de cada fuente | Conversaciones con algún riesgo | Desde la primera fila | Se muestra como conteo | `activaciones.fuente` | Diseñado |
-| Tiempo hasta el registro (mediana) | Diferencia entre las dos marcas, incluida la espera de aprobación | Registradas | Desde la primera fila | 10 | `recibido_en`, `registrado_en` | Diseñado |
+| Solicitudes de TI terminadas | Los cuatro grupos | — | Desde la primera fila | Se muestra siempre | `decision_aprobacion`, `registrado_en`, `motivo_rechazo_o_transferencia`, `mensajes_recibidos.hilo_origen` | Probado |
+| Tasa de transferencia | Transferidas | Solicitudes de TI terminadas | Desde la primera fila | 10 | `motivo_rechazo_o_transferencia` | Probado |
+| Motivos de transferencia | Transferidas de cada motivo | Transferidas | Desde la primera fila | 10 | `motivo_rechazo_o_transferencia` | Probado |
+| Resultado de la aprobación | Registradas, rechazadas y vencidas | Registradas + rechazadas + vencidas | Desde la primera fila | 10 | `decision_aprobacion`, `registrado_en` | Probado |
+| Preguntas de seguimiento por solicitud | Suma de preguntas, sin el formulario | Solicitudes de TI terminadas que no son del formulario | Desde la primera fila | 10 | `preguntas_seguimiento`, `canal` | Probado |
+| Escalamientos por fuente (`lista` o `enrutador`) | Conversaciones con un riesgo de cada fuente | Conversaciones con algún riesgo | Desde la primera fila | Se muestra como conteo | `activaciones.fuente` | Probado |
+| Tiempo hasta el registro (mediana) | Diferencia entre las dos marcas, incluida la espera de aprobación | Registradas | Desde la primera fila | 10 | `recibido_en`, `registrado_en` | Probado |
 
 «Desde la primera fila» es el `recibido_en` más antiguo, que es la fecha que se muestra; en la versión publicada coincide con el último reinicio. Por debajo del n mínimo se muestran los conteos, sin porcentaje ni mediana.
 
 ### Qué puede torcer estas cifras
 
-- **Faltan conversaciones.** No hay fila si la conversación espera aprobación, se abandonó o se cortó con `servicio_no_disponible` o `limite_de_pasos`. Cuando el modelo agota reintentos y respaldo sí hay fila: es una transferencia por `falla_modelo`.
+- **Faltan conversaciones.** No hay fila si la conversación espera aprobación, se abandonó o se cortó con `servicio_no_disponible` o `limite_de_pasos`. Cuando el modelo agota reintentos y respaldo sí hay fila: es una transferencia por `falla_modelo`. Una conversación cortada que después recibe un mensaje de riesgo sí genera fila, como transferida.
 - **Vencidas:** solo aparecen cuando algo ejecuta el vencimiento (al arrancar, al listar y al leer un hilo vencido).
-- **Riesgo mientras se espera aprobación:** se atiende aparte y crea la fila antes de la decisión, así que la conversación cuenta como transferida hasta que la fila final la reemplaza. La corrida de riesgo nunca reemplaza una fila existente (diseñado; se prueba en la etapa 4).
+- **Riesgo mientras se espera aprobación:** se atiende aparte y crea la fila antes de la decisión, así que la conversación cuenta como transferida hasta que la fila final la reemplaza. La corrida de riesgo nunca reemplaza una fila existente (probado: `backend/tests/test_app_medicion_riesgo.py`).
+- **Emergencia en una conversación que ya tenía fila sin ser solicitud** (fuera de TI, o un reinicio tras un mensaje vacío que aún espera aprobación): como la corrida de riesgo no reemplaza filas, cuenta en «Escalamientos» pero no en «Transferidas». Si es el único caso, la pantalla dice que no hay solicitudes.
+- **Emergencia en la conversación que falló, después de registrar su formulario:** cuenta en «Escalamientos» y no en «Transferidas», porque esa conversación se descarta.
 - **Escalamientos:** se leen de `activaciones`, que guarda todos los riesgos. Esa tabla no tiene fecha: en la versión publicada comparte el periodo (ambas se borran al reiniciar), en local puede no coincidir.
 - En local también cuentan las pruebas de consola (`canal` = `consola`).
 

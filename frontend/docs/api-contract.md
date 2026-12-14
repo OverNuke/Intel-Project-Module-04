@@ -28,6 +28,7 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 | `enviarMensaje` | `POST /api/hilos/{id}/mensajes` | `409 hilo_interrumpido` → aviso propio que manda a recargar; otro → «No pudimos enviar tu mensaje. Inténtalo de nuevo.». En ambos se conserva el texto. Más de 4000 caracteres (se cuentan caracteres) ni siquiera se envía: «Enviar» queda deshabilitado con su motivo |
 | `detener`, `adjuntar` | No existen | Controles desactivados (`capacidades`) |
 | `listarTickets` | `GET /api/mesa/tickets` | Cualquiera → estado de error con «Reintentar» |
+| `leerMetricas` | `GET /api/supervisor/metricas` (solo rol `supervisor`) | Cualquiera → «No pudimos cargar las cifras.» y «Reintentar» |
 | `leerTicket(folio)` | `GET /api/mesa/tickets/{folio}` | 404 → `null` (vuelve a `/ti`); otro → estado de error de la lista |
 | `cerrarTicket(folio, solucion)` | `POST /api/mesa/tickets/{folio}/cerrar` con `{ solucion }` | 409 → `ya_cerrado`; 422 → `solucion_invalida`; otro → «No pudimos cerrar el ticket.», se conserva lo escrito |
 
@@ -66,6 +67,7 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 | `leerResultado(id)` | id | `Resultado` o `null` si aún no hay decisión | `null` → se vuelve a la lista |
 | `leerHilo(hilo)` | id del hilo | `Hilo` | — |
 | `enviarMensaje(hilo, texto, { adjuntos?, signal? })` | texto del usuario | `Hilo` completo, ya con la respuesta | `AbortError` si se detuvo; `ErrorDeApi` → se conserva el texto y se avisa |
+| `leerMetricas()` | — | `Metricas` (`src/domain/metricas.ts`): solo agregados de la empresa; sin solicitudes, textos, folios ni identificadores | `ErrorDeApi` → la pantalla avisa y ofrece «Reintentar» |
 | `detener(hilo)` | id del hilo | `Hilo` en su estado anterior | — |
 | `adjuntar(hilo, archivo)` | `{ name, type, size }` | `{ nombre }` | — |
 
@@ -85,7 +87,7 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 
 ## Pantallas con datos de ejemplo («Fuera de V1»)
 
-Supervisor · Seguimiento del agente y Mi equipo **no tienen API** (spec 007, «Fuera de alcance»). Se pintan con datos sintéticos de `src/ejemplos/fuera-de-v1.ts` y llevan el rótulo «Fuera de V1 · Datos de ejemplo». No leen ni escriben nada. El cierre de tickets ya es real (spec 008); el correo C6 **no está implementado** (envío externo: sería SDD).
+Mi equipo **no tiene API** (spec 007, «Fuera de alcance»). Se pinta con datos sintéticos de `src/ejemplos/fuera-de-v1.ts` y lleva el rótulo «Fuera de V1 · Datos de ejemplo». No lee ni escribe nada. Supervisor · Seguimiento del agente ya no está aquí: muestra cifras reales de `GET /api/supervisor/metricas` (SDD 016), definidas en `diseno/metricas.md`. El cierre de tickets ya es real (spec 008); el correo C6 **no está implementado** (envío externo: sería SDD).
 
 ## Lo que este contrato no define
 

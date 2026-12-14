@@ -84,39 +84,3 @@ test.describe("TI · Seguimiento de tickets", () => {
     }
   });
 });
-
-test.describe("Supervisor · Seguimiento del agente", () => {
-  test("muestra los indicadores y las estimaciones de ejemplo, con el rótulo", async ({ page }) => {
-    await page.goto("/supervisor?rol=supervisor");
-    await expect(titulo(page)).toHaveText("Hola, Sara");
-    await expect(page.getByText(ROTULO)).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 2, name: "Indicadores de ejemplo", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Estimaciones", exact: true })).toBeVisible();
-    // SDD 016: no title claims the example numbers were measured.
-    await expect(page.getByRole("heading", { name: "Medido", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("region", { name: "Estimaciones" }).getByText("No son resultados medidos")).toBeVisible();
-    const tabla = page.getByRole("table", { name: "Adopción por semana (datos de ejemplo)" });
-    await expect(tabla.getByRole("columnheader")).toHaveText(["Semana", "S1", "S2", "S3", "S4", "S5", "S6 · actual"]);
-    await expect(tabla.getByRole("row", { name: /Adopción/ })).toContainText("68");
-    await expect(page.getByText("Calidad del proceso")).toBeVisible();
-  });
-
-  test("las estimaciones de ejemplo muestran sus dos cifras", async ({ page }) => {
-    await page.goto("/supervisor?rol=supervisor");
-    const estimaciones = page.getByRole("region", { name: "Estimaciones" });
-    await expect(estimaciones).toContainText("14 h");
-    await expect(estimaciones).toContainText("4.4 / 5");
-  });
-
-  test("no usa prioridad ni resultados de tickets individuales", async ({ page }) => {
-    await page.goto("/supervisor?rol=supervisor");
-    await expect(page.getByText(/Prioridad|Crítica|ALFA-TI-/)).toHaveCount(0);
-  });
-
-  test("Usuario y TI ven «Sin acceso»", async ({ page }) => {
-    for (const rol of ["usuario", "ti"]) {
-      await page.goto(`/supervisor?rol=${rol}`);
-      await expect(page.getByText("Seguimiento del agente es solo para Supervisor.")).toBeVisible();
-    }
-  });
-});
