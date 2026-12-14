@@ -93,6 +93,6 @@ export const COMO_MEDIMOS = {
     { titulo: "Registro de funcionamiento.", texto: "Enviamos a LangSmith, un servicio de LangChain, un registro de cada solicitud: tu mensaje y las respuestas del agente, ya filtrados. Sirve para revisar cómo responde y mejorar las métricas." },
     { titulo: "Cuánto dura.", texto: "En la versión publicada, lo que guarda el servidor se borra cuando se reinicia, se actualiza o se duerme. Los correos ya enviados permanecen en el buzón de demostración, y LangSmith conserva sus registros 14 o 180 días. No hay una opción para borrar tus datos." },
     { titulo: "En tu navegador.", texto: "Una cookie de sesión, la fecha en que cerraste el aviso del chat y, si elegiste el modo oscuro, esa preferencia." },
-    { titulo: "Correo.", texto: "En la versión publicada, los avisos dirigidos a TI se envían por Gmail a un buzón de demostración; pueden incluir tu mensaje o un resumen, ya filtrados. Los demás avisos se guardan, pero no se envían." },
+    { titulo: "Correo.", texto: "En la versión publicada, Ariadna decide cuándo hay que avisar a TI y envía el aviso por Gmail a un buzón de demostración. El aviso puede incluir tu mensaje o un resumen, ya filtrados y, en una emergencia, tu contacto. En una emergencia o al pasar tu caso a una persona, Ariadna solo dice que avisó si el correo salió; si no pudo, te pide que contactes a la mesa de TI. Ninguna solicitud se registra como ticket hasta que una persona de TI la aprueba. Los demás avisos se guardan, pero no se envían." },
   ],
 };
