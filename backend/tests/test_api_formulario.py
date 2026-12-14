@@ -178,3 +178,17 @@ def test_el_resultado_de_una_transferida_se_puede_volver_a_leer(montaje):
     respuesta = ti.get(f"{ruta}/resultado")
 
     assert (respuesta.status_code, respuesta.json()) == (200, {"tipo": "transferida"})
+
+
+def test_el_mismo_envio_se_puede_reintentar_si_no_se_guardo_la_respuesta(montaje, monkeypatch):
+    usuario, ti = montaje.cliente("usuario"), montaje.cliente("ti")
+    datos, id_hilo = cuerpo(hilo_fallido(usuario)), nuevo_id()
+    registro = montaje.banco.ctx.registro
+    with monkeypatch.context() as parche:
+        parche.setattr(registro, "guardar_mensaje", lambda *a, **k: (_ for _ in ()).throw(OSError("disco lleno")))
+        assert formulario(usuario, datos, id_hilo).status_code == 500
+
+    respuesta = formulario(usuario, datos, id_hilo)
+
+    assert respuesta.status_code == 200 and respuesta.json()["estado"] == "en_revision"
+    assert len(ti.get(SOLICITUDES).json()) == 1

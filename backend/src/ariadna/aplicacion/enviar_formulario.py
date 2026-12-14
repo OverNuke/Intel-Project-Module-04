@@ -17,6 +17,7 @@ from ariadna.aplicacion.enviar_mensaje import (
     leer_respuesta,
     respuesta_duplicada,
 )
+from ariadna.aplicacion.ver_estado import situacion_de
 from ariadna.dominio import formulario
 from ariadna.dominio.completitud import faltante
 from ariadna.dominio.guardian import Bandera, guardar
@@ -125,28 +126,34 @@ def enviar_formulario(
     campos = validar_formulario(ctx, categoria, subcategoria, valores)
 
     config = configuracion_de_hilo(id_hilo)
-    if ctx.grafo.get_state(config).values:
+    previo = ctx.grafo.get_state(config)
+    reintento = previo.values.get("canal") == formulario.CANAL and previo.values.get("id_mensaje") == id_mensaje
+    if previo.values and not reintento:
         raise FormularioInvalido("hilo_en_uso")  # el hilo que fallo quedo a medias: la solicitud usa uno nuevo
-
     # Las listas leen lo que se escribio (solo en memoria, P-9); a la base y al estado llega lo enmascarado, campo
     # por campo para que una mascara no se coma el rotulo de la linea.
     enmascarados = {c: guardar(v).texto_enmascarado for c, v in campos.items() if not faltante(v)}
     evaluado = evaluar_texto(
         ctx, "\n".join(valores.values()), formulario.armar_descripcion(enmascarados)
     )
-    recibido_en = ctx.reloj.ahora().isoformat()
+    recibido_en = previo.values["recibido_en"] if reintento else ctx.reloj.ahora().isoformat()
     if contacto:
         ctx.registro.guardar_contacto(empresa_id, id_hilo, contacto)  # FR-19: fuera del estado
 
-    ctx.grafo.invoke(  # sin agentes en este camino: no puede fallar por el modelo
-        {
-            "empresa_id": empresa_id, "id_hilo": id_hilo, "id_mensaje": id_mensaje, "canal": formulario.CANAL,
-            "recibido_en": recibido_en, "mensajes": [evaluado.enmascarado], "bandera": evaluado.bandera,
-            "evaluacion": evaluado.evaluacion, "es_respuesta": False,
-            "categoria": categoria, "subcategoria": subcategoria, "campos": enmascarados,
-        },
-        config,
-    )
+    # R4-001: el envio pudo fallar despues de que el grafo empezo. El mismo envio se termina, no se rechaza: a medias
+    # se reanuda (sin modelo; la aprobacion se reutiliza y cada aviso sale una vez) y, si ya llego, solo se guarda.
+    if not reintento:
+        ctx.grafo.invoke(  # sin agentes en este camino: no puede fallar por el modelo
+            {
+                "empresa_id": empresa_id, "id_hilo": id_hilo, "id_mensaje": id_mensaje, "canal": formulario.CANAL,
+                "recibido_en": recibido_en, "mensajes": [evaluado.enmascarado], "bandera": evaluado.bandera,
+                "evaluacion": evaluado.evaluacion, "es_respuesta": False,
+                "categoria": categoria, "subcategoria": subcategoria, "campos": enmascarados,
+            },
+            config,
+        )
+    elif situacion_de(previo) == "interrumpido":
+        ctx.grafo.invoke(None, config)
     return cerrar_turno(
         ctx, empresa_id=empresa_id, id_mensaje=id_mensaje, id_hilo=id_hilo, recibido_en=recibido_en,
         respuesta=leer_respuesta(ctx.grafo.get_state(config)), evaluado=evaluado,

@@ -267,3 +267,43 @@ def test_la_consola_no_puede_aprobar_un_borrador_manual_y_dice_por_que(banco):
     _decidir(banco.ctx, "f1", True, lineas.append)
 
     assert lineas == ["No se aplicó la decisión: requiere_impacto_y_urgencia"]
+
+
+# --- Reintento tras un envio que fallo a la mitad (R4-001)
+
+
+def fallar_una_vez(monkeypatch, objeto, metodo):
+    real, fallos = getattr(objeto, metodo), [OSError("disco lleno")]
+
+    def doble(*args, **kwargs):
+        if fallos:
+            raise fallos.pop()
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(objeto, metodo, doble)
+
+
+@pytest.mark.parametrize("donde_falla", ["guardar_mensaje", "abrir_aprobacion"])
+def test_reintentar_un_envio_que_fallo_a_la_mitad_lo_completa(banco, monkeypatch, donde_falla):
+    fallar_una_vez(monkeypatch, banco.ctx.registro, donde_falla)
+    with pytest.raises(OSError):
+        llenar(banco)
+
+    respuesta = llenar(banco)
+
+    assert respuesta.resultado == "en_aprobacion" and respuesta.respuesta == mensajes.espera_aprobacion()
+    assert len(mesa.listar_solicitudes(banco.ctx)) == 1
+    assert [c["tipo"] for c in banco.correos()] == ["aprobacion"]
+    assert ver_hilo(banco.ctx, id_hilo="f1")["mensajes"][-1]["contenido"] == [respuesta.respuesta]
+
+
+def test_reintentar_una_emergencia_devuelve_las_instrucciones_sin_otro_aviso(banco, monkeypatch):
+    emergencia = VALORES | {"que_ocurre": "Hay fuego en el cuarto de máquinas"}
+    fallar_una_vez(monkeypatch, banco.ctx.registro, "guardar_mensaje")
+    with pytest.raises(OSError):
+        llenar(banco, valores=emergencia)
+
+    respuesta = llenar(banco, valores=emergencia)
+
+    assert respuesta.resultado == "transferido" and "911" in respuesta.respuesta
+    assert [c["tipo"] for c in banco.correos()] == ["emergencia"]
