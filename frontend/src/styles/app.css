@@ -339,3 +339,15 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
 /* SDD 015: what TI sets on a manually filled draft. */
 .decision-manual { border: 0; border-top: var(--border-hairline) solid var(--color-hairline); margin: 0; padding: var(--space-4) 0 0; min-width: 0; gap: var(--space-3); }
 .decision-manual > legend { padding: 0; float: left; width: 100%; }
+
+/* SDD 015: the manual form. Two columns from the medium width up, so it stays close to one screen tall. */
+.formulario-intro { display: grid; gap: var(--space-2); }
+.formulario-manual { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; }
+@media (min-width: 768px) {
+  .formulario-manual { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .formulario-manual > .alerta, .formulario-manual > .campo-ancho, .formulario-manual > .btn { grid-column: 1 / -1; }
+}
+/* On a phone the ghost button's padding would push its arrow away from the title. */
+@media (max-width: 767px) { .cabecera--formulario > .btn { padding-left: 0; } }
+/* The link drops to its own line instead of leaving the icon between two lines. */
+.aviso-formulario { flex-wrap: wrap; }

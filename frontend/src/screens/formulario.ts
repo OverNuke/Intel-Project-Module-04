@@ -31,7 +31,7 @@ export function montarFormulario(contenedor: HTMLElement, params: Parametros, ap
   let enviando = false;
   let vivo = true;
 
-  contenedor.innerHTML = html`<div class="pagina"><main class="fondo"><header class="cabecera cabecera--chat"><a class="btn btn-ghost" href="/chat/${origen}">${icono("arrow-left")}Volver al chat</a><h1 class="t-title sin-margen" id="formulario-t" tabindex="-1">Llenar la solicitud</h1></header><div class="columna-chat"><p class="sin-margen">Ariadna no está disponible. La mesa de TI revisa tu solicitud antes de registrarla y fija su prioridad.</p><p class="note sin-margen">${icono("eye-off", "16")}No escribas nombres, correos, contraseñas ni otros datos personales.</p><div data-region="formulario"></div></div></main></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo"><header class="cabecera cabecera--chat cabecera--formulario"><a class="btn btn-ghost" href="/chat/${origen}">${icono("arrow-left")}Volver al chat</a><h1 class="t-title sin-margen" id="formulario-t" tabindex="-1">Llenar la solicitud</h1></header><div class="columna-chat"><div class="formulario-intro"><p class="sin-margen">Ariadna no está disponible. La mesa de TI revisa tu solicitud antes de registrarla y fija su prioridad.</p><p class="note sin-margen">${icono("eye-off", "16")}No escribas nombres, correos, contraseñas ni otros datos personales.</p></div><div data-region="formulario"></div></div></main></div>`.valor;
   const region = contenedor.querySelector<HTMLElement>('[data-region="formulario"]')!;
   contenedor.querySelector<HTMLElement>("#formulario-t")?.focus();
 
@@ -42,9 +42,9 @@ export function montarFormulario(contenedor: HTMLElement, params: Parametros, ap
     if (!catalogo || !c) return [];
     const propios = c.campos.map((p) => ({ ...p, largo: catalogo!.largoDeCampo, obligatorio: true }));
     const generales = catalogo.generales.map((g) => ({ ...g, obligatorio: c.requeridos.includes(g.nombre) }));
-    // "What happens" goes first: people describe the problem before the details of the category.
-    const [queOcurre, ...resto] = generales;
-    return queOcurre ? [queOcurre, ...propios, ...resto] : propios;
+    // The long answers go first and share a row on wide screens: the problem, then the details of the category.
+    const larga = (x: Campo) => DE_VARIAS_LINEAS.has(x.nombre);
+    return [...generales.filter(larga), ...propios, ...generales.filter((x) => !larga(x))];
   }
 
   function control(c: Campo): Seguro {
@@ -60,7 +60,7 @@ export function montarFormulario(contenedor: HTMLElement, params: Parametros, ap
   function pintar(): void {
     if (!catalogo) return;
     const opciones = catalogo.categorias.map((c, i) => html`<option value="${i}"${String(i) === elegida ? html` selected` : ""}>${c.categoria} · ${c.subcategoria}</option>`);
-    region.innerHTML = html`<form class="acc-form" novalidate>${problema ? alerta({ tono: "error", icono: "octagon-alert", titulo: problema, role: "alert" }) : ""}<div class="field"><div class="field-head"><label class="field-label" for="f-categoria">Categoría</label></div><select class="input" id="f-categoria" aria-required="true"><option value="">Elige una categoría</option>${opciones}</select></div>${campos().map(control)}<button type="submit" class="btn btn-primary"${enviando ? html` aria-busy="true"` : ""}>${icono("send")}Enviar solicitud</button></form>`.valor;
+    region.innerHTML = html`<form class="acc-form formulario-manual" novalidate>${problema ? alerta({ tono: "error", icono: "octagon-alert", titulo: problema, role: "alert" }) : ""}<div class="field campo-ancho"><div class="field-head"><label class="field-label" for="f-categoria">Categoría</label></div><select class="input" id="f-categoria" aria-required="true"><option value="">Elige una categoría</option>${opciones}</select></div>${campos().map(control)}<button type="submit" class="btn btn-primary"${enviando ? html` aria-busy="true"` : ""}>${icono("send")}Enviar solicitud</button></form>`.valor;
   }
 
   async function enviar(): Promise<void> {
