@@ -43,9 +43,14 @@ def obligatorios_de(fila: Mapping[str, str]) -> list[str]:
     return [c for c in fila["campos_obligatorios"].split("|") if c]
 
 
-def formulario_disponible(ctx: Contexto, id_hilo: str) -> bool:
-    """El formulario solo se ofrece tras una falla del modelo: no es el canal principal (spec 015)."""
+def formulario_disponible(ctx: Contexto, id_hilo: str, destino: str | None = None) -> bool:
+    """El formulario solo se ofrece tras una falla del modelo, y una vez: no es el canal principal (spec 015).
+
+    `destino` es el hilo al que se quiere enviar: repetirlo no cuenta como un segundo envio.
+    """
     empresa_id = ctx.config.empresa_id
+    if ctx.registro.origen_usado(empresa_id, id_hilo, destino):
+        return False
     filas = ctx.registro.conversacion(empresa_id, id_hilo)
     if filas and filas[-1]["resultado"] == "servicio_no_disponible":
         return True
@@ -117,6 +122,7 @@ def enviar_formulario(
     subcategoria: str,
     valores: Mapping[str, str],
     contacto: str | None,
+    hilo_origen: str | None = None,
 ) -> Respuesta:
     comprobar_empresa(ctx, empresa_id)
     previa = respuesta_duplicada(ctx, empresa_id, id_mensaje)
@@ -156,5 +162,5 @@ def enviar_formulario(
         ctx.grafo.invoke(None, config)
     return cerrar_turno(
         ctx, empresa_id=empresa_id, id_mensaje=id_mensaje, id_hilo=id_hilo, recibido_en=recibido_en,
-        respuesta=leer_respuesta(ctx.grafo.get_state(config)), evaluado=evaluado,
+        respuesta=leer_respuesta(ctx.grafo.get_state(config)), evaluado=evaluado, hilo_origen=hilo_origen,
     )

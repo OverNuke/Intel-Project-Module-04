@@ -209,13 +209,23 @@ class MesaDB:
     def guardar_mensaje(
         self, empresa_id: str, id_mensaje: str, id_hilo: str, recibido_en: str,
         respuesta: str | None, *, texto_enmascarado: str | None = None, resultado: str | None = None,
+        hilo_origen: str | None = None,
     ) -> None:
         self.conexion.execute(
             "INSERT OR REPLACE INTO mensajes_recibidos "
-            "(empresa_id, id_mensaje, id_hilo, recibido_en, respuesta, texto_enmascarado, resultado) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (empresa_id, id_mensaje, id_hilo, recibido_en, respuesta, texto_enmascarado, resultado),
+            "(empresa_id, id_mensaje, id_hilo, recibido_en, respuesta, texto_enmascarado, resultado, hilo_origen) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (empresa_id, id_mensaje, id_hilo, recibido_en, respuesta, texto_enmascarado, resultado, hilo_origen),
         )
+
+    @_serializado
+    def origen_usado(self, empresa_id: str, hilo_origen: str, salvo_hilo: str | None = None) -> bool:
+        """`True` si desde esa conversacion fallida ya se envio un formulario a otro hilo (spec 015)."""
+        fila = self.conexion.execute(
+            "SELECT 1 FROM mensajes_recibidos WHERE empresa_id = ? AND hilo_origen = ? AND id_hilo IS NOT ?",
+            (empresa_id, hilo_origen, salvo_hilo),
+        ).fetchone()
+        return fila is not None
 
     @_serializado
     def conversacion(self, empresa_id: str, id_hilo: str) -> list[dict[str, Any]]:

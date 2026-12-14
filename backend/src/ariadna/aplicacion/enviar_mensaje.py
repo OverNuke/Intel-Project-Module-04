@@ -156,7 +156,7 @@ def evaluar_texto(ctx: Contexto, texto: str | None, enmascarado: str | None = No
 
 def cerrar_turno(
     ctx: Contexto, *, empresa_id: str, id_mensaje: str, id_hilo: str, recibido_en: str,
-    respuesta: Respuesta, evaluado: Evaluado,
+    respuesta: Respuesta, evaluado: Evaluado, hilo_origen: str | None = None,
 ) -> Respuesta:
     """Anade el aviso de credencial y guarda el turno (solo texto enmascarado) para la conversacion de la web."""
     # BR-8: se avisa que se oculto una credencial. No en una emergencia: nada debe distraer de las instrucciones.
@@ -164,7 +164,7 @@ def cerrar_turno(
         respuesta = Respuesta(mensajes.con_advertencia_de_credencial(respuesta.respuesta), respuesta.resultado)
     ctx.registro.guardar_mensaje(  # spec 006
         empresa_id, id_mensaje, id_hilo, recibido_en, respuesta.respuesta,
-        texto_enmascarado=evaluado.enmascarado, resultado=respuesta.resultado,
+        texto_enmascarado=evaluado.enmascarado, resultado=respuesta.resultado, hilo_origen=hilo_origen,
     )
     return respuesta
 

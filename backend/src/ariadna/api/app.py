@@ -416,30 +416,32 @@ def construir_app(
         if _no_es_suyo(cuenta, id_hilo) or acceso.dueno(empresa_id, origen) != cuenta.id:
             return _error(404, "no_existe")
         with candados.tomar(f"mensaje:{id_mensaje}"):
-            previo = ctx.registro.buscar_mensaje(empresa_id, id_mensaje)
-            if previo is not None and previo["id_hilo"] != id_hilo:
-                return _error(409, "id_mensaje_en_otro_hilo")
-            if previo is None:  # un reenvio ya paso estas dos puertas
-                with candado_de_hilo(origen):
-                    if not formulario_disponible(ctx, origen):
-                        return _error(409, "formulario_no_disponible")
-                try:  # antes de reclamar el hilo: un formulario malo no deja una solicitud vacia en la lista
-                    validar_formulario(ctx, cuerpo.categoria, cuerpo.subcategoria, cuerpo.valores)
-                except FormularioInvalido as error:
-                    return _invalido(error)
-            if not acceso.reclamar_hilo(empresa_id, id_hilo, cuenta.id, ctx.reloj.ahora()):
-                return _error(404, "no_existe")
-            with candado_de_hilo(id_hilo):
-                try:
-                    enviar_formulario(
-                        ctx, empresa_id=empresa_id, id_hilo=id_hilo, id_mensaje=id_mensaje,
-                        categoria=cuerpo.categoria, subcategoria=cuerpo.subcategoria, valores=cuerpo.valores,
-                        contacto=contacto,
-                    )
-                except FormularioInvalido as error:
-                    return _invalido(error)
-                acceso.actualizar_hilo(empresa_id, id_hilo, ctx.reloj.ahora())
-                return ver_hilo(ctx, id_hilo=id_hilo)
+            # un envio por conversacion fallida: nadie mas puede usar el mismo origen mientras este entra
+            with candados.tomar(f"formulario:{origen}"):
+                previo = ctx.registro.buscar_mensaje(empresa_id, id_mensaje)
+                if previo is not None and previo["id_hilo"] != id_hilo:
+                    return _error(409, "id_mensaje_en_otro_hilo")
+                if previo is None:  # un reenvio ya paso estas dos puertas
+                    with candado_de_hilo(origen):
+                        if not formulario_disponible(ctx, origen, destino=id_hilo):
+                            return _error(409, "formulario_no_disponible")
+                    try:  # antes de reclamar el hilo: un formulario malo no deja una solicitud vacia en la lista
+                        validar_formulario(ctx, cuerpo.categoria, cuerpo.subcategoria, cuerpo.valores)
+                    except FormularioInvalido as error:
+                        return _invalido(error)
+                if not acceso.reclamar_hilo(empresa_id, id_hilo, cuenta.id, ctx.reloj.ahora()):
+                    return _error(404, "no_existe")
+                with candado_de_hilo(id_hilo):
+                    try:
+                        enviar_formulario(
+                            ctx, empresa_id=empresa_id, id_hilo=id_hilo, id_mensaje=id_mensaje,
+                            categoria=cuerpo.categoria, subcategoria=cuerpo.subcategoria, valores=cuerpo.valores,
+                            contacto=contacto, hilo_origen=origen,
+                        )
+                    except FormularioInvalido as error:
+                        return _invalido(error)
+                    acceso.actualizar_hilo(empresa_id, id_hilo, ctx.reloj.ahora())
+                    return ver_hilo(ctx, id_hilo=id_hilo)
 
     # --- La mesa (solo TI: lo decide `_puerta`)
 

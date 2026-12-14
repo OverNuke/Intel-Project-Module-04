@@ -1,6 +1,8 @@
 """Formulario manual de respaldo (SDD 015): contrato de la API."""
 
 import json
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -191,4 +193,47 @@ def test_el_mismo_envio_se_puede_reintentar_si_no_se_guardo_la_respuesta(montaje
     respuesta = formulario(usuario, datos, id_hilo)
 
     assert respuesta.status_code == 200 and respuesta.json()["estado"] == "en_revision"
+    assert len(ti.get(SOLICITUDES).json()) == 1
+
+
+# --- Un solo envio por conversacion fallida
+
+
+def test_una_conversacion_fallida_admite_un_solo_envio(montaje):
+    usuario, ti = montaje.cliente("usuario"), montaje.cliente("ti")
+    origen = hilo_fallido(usuario)
+    assert formulario(usuario, cuerpo(origen)).status_code == 200
+
+    segundo = formulario(usuario, cuerpo(origen))
+
+    assert (segundo.status_code, segundo.json()["error"]) == (409, "formulario_no_disponible")
+    assert "formularioDisponible" not in usuario.get(f"/api/hilos/{origen}").json()["datos"]
+    assert len(ti.get(SOLICITUDES).json()) == 1 and len(usuario.get("/api/hilos").json()) == 2
+
+
+def test_un_formulario_rechazado_no_gasta_el_envio(montaje):
+    usuario = montaje.cliente("usuario")
+    origen = hilo_fallido(usuario)
+    assert formulario(usuario, cuerpo(origen, valores=VALORES | {"sistema_operativo": ""})).status_code == 422
+
+    assert usuario.get(f"/api/hilos/{origen}").json()["datos"]["formularioDisponible"] is True
+    assert formulario(usuario, cuerpo(origen)).status_code == 200
+
+
+def test_dos_envios_a_la_vez_desde_la_misma_conversacion_dejan_una_solicitud(montaje, monkeypatch):
+    usuario, ti = montaje.cliente("usuario"), montaje.cliente("ti")
+    origen = hilo_fallido(usuario)
+    registro, guardar = montaje.banco.ctx.registro, montaje.banco.ctx.registro.guardar_mensaje
+
+    def lento(*args, **kwargs):
+        time.sleep(0.5)  # abre la ventana entre "esta disponible" y "quedo enviado"
+        return guardar(*args, **kwargs)
+
+    monkeypatch.setattr(registro, "guardar_mensaje", lento)
+    otra_ventana = montaje.cliente("usuario")
+
+    with ThreadPoolExecutor(max_workers=2) as grupo:
+        estados = list(grupo.map(lambda c: formulario(c, cuerpo(origen)).status_code, (usuario, otra_ventana)))
+
+    assert sorted(estados) == [200, 409]
     assert len(ti.get(SOLICITUDES).json()) == 1
