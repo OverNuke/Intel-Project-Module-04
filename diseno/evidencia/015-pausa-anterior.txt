@@ -4,9 +4,11 @@ respuesta: en_aprobacion
 aprobaciones: [('pendiente',)]
 tickets: []
 llamadas al modelo: 4
+columnas antes: ['empresa_id', 'id_mensaje', 'id_hilo', 'recibido_en', 'respuesta', 'texto_enmascarado', 'resultado']
 aprobar: ariadna = 015-formulario-manual
 aplicada: True resultado: registrado
 aprobaciones: [('aprobada',)]
 tickets: [('ALFA-TI-2026-000001', 'Media', 'chat')]
 llamadas al modelo: 0
-rama: 9d605cc
+columnas despues: ['empresa_id', 'id_mensaje', 'id_hilo', 'recibido_en', 'respuesta', 'texto_enmascarado', 'resultado', 'hilo_origen']
+rama: c9969c5
