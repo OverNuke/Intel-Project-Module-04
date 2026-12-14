@@ -31,7 +31,7 @@ export function montarFormulario(contenedor: HTMLElement, params: Parametros, ap
   let enviando = false;
   let vivo = true;
 
-  contenedor.innerHTML = html`<div class="pagina"><main class="fondo"><header class="cabecera cabecera--chat cabecera--formulario"><a class="btn btn-ghost" href="/chat/${origen}">${icono("arrow-left")}Volver al chat</a><h1 class="t-title sin-margen" id="formulario-t" tabindex="-1">Llenar la solicitud</h1></header><div class="columna-chat"><div class="formulario-intro"><p class="sin-margen">Ariadna no está disponible. La mesa de TI revisa tu solicitud antes de registrarla y fija su prioridad.</p><p class="note sin-margen">${icono("eye-off", "16")}No escribas nombres, correos, contraseñas ni otros datos personales.</p></div><div data-region="formulario"></div></div></main></div>`.valor;
+  contenedor.innerHTML = html`<div class="pagina"><main class="fondo"><header class="cabecera cabecera--chat"><a class="btn btn-ghost" href="/chat/${origen}">${icono("arrow-left")}Volver al chat</a><h1 class="t-title sin-margen" id="formulario-t" tabindex="-1">Llenar la solicitud</h1></header><div class="columna-chat"><div class="formulario-intro"><p class="sin-margen">Ariadna no está disponible. La mesa de TI revisa tu solicitud antes de registrarla y fija su prioridad.</p><p class="note sin-margen">${icono("eye-off", "16")}No escribas nombres, correos, contraseñas ni otros datos personales.</p></div><div data-region="formulario"></div></div></main></div>`.valor;
   const region = contenedor.querySelector<HTMLElement>('[data-region="formulario"]')!;
   contenedor.querySelector<HTMLElement>("#formulario-t")?.focus();
 

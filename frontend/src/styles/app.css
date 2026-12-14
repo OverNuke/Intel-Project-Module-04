@@ -348,6 +348,8 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
   .formulario-manual > .alerta, .formulario-manual > .campo-ancho, .formulario-manual > .btn { grid-column: 1 / -1; }
 }
 /* On a phone the ghost button's padding would push its arrow away from the title. */
-@media (max-width: 767px) { .cabecera--formulario > .btn { padding-left: 0; } }
-/* The link drops to its own line instead of leaving the icon between two lines. */
-.aviso-formulario { flex-wrap: wrap; }
+@media (max-width: 767px) { .cabecera--chat > .btn { padding-left: 0; } }
+/* The link is a full-height control, so the whole notice uses that line height and the icon sits on the first line. */
+.aviso-formulario { align-items: flex-start; }
+.aviso-formulario > span { line-height: var(--size-control); }
+.aviso-formulario > .icon { margin-top: calc((var(--size-control) - var(--size-icon-sm)) / 2); }

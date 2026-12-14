@@ -31,7 +31,7 @@ test.describe("Formulario manual · geometría", () => {
         return { sobra: d.scrollWidth - d.clientWidth, izquierda: Math.min(...cajas.map((c) => c.left)), derecha: d.clientWidth - Math.max(...cajas.map((c) => c.right)) };
       });
       expect(medidas.sobra).toBeLessThanOrEqual(0);
-      expect(medidas.izquierda).toBeGreaterThanOrEqual(0);
+      expect(medidas.izquierda).toBeGreaterThanOrEqual(16);
       expect(medidas.derecha).toBeGreaterThanOrEqual(16);
     });
   }
@@ -63,5 +63,46 @@ test.describe("Formulario manual · geometría", () => {
     const arriba = (nombre: string) => page.getByText(nombre, { exact: true }).evaluate((e) => e.getBoundingClientRect().top);
     // "Qué ocurre" shows an error and its optional neighbour does not: the neighbour must not be pushed down.
     expect(Math.abs((await arriba("Qué ocurre")) - (await arriba("Qué intentaste (opcional)")))).toBeLessThanOrEqual(1);
+  });
+
+  for (const ancho of [320, 375]) {
+    test(`el chat sin servicio a ${ancho} px no desborda, deja margen y alinea la flecha y el enlace`, async ({ page }) => {
+      await page.setViewportSize({ width: ancho, height: 800 });
+      await page.goto("/chat/sin-servicio");
+      await expect(page.getByRole("link", { name: "Llenar la solicitud a mano" })).toBeVisible();
+      const medidas = await page.evaluate(() => {
+        const izq = (s: string) => document.querySelector(s)!.getBoundingClientRect().left;
+        const cajas = [...document.querySelectorAll(".contenido h1, .contenido p, .contenido a, .contenido .btn")].map((e) => e.getBoundingClientRect()).filter((c) => c.width > 0);
+        const d = document.documentElement;
+        return {
+          sobra: d.scrollWidth - d.clientWidth,
+          izquierda: Math.min(...cajas.map((c) => c.left)),
+          derecha: d.clientWidth - Math.max(...cajas.map((c) => c.right)),
+          flecha: Math.abs(izq(".cabecera--chat > .btn .icon") - izq(".cabecera--chat h1")),
+          enlace: Math.abs(izq(".aviso-formulario a") - izq(".aviso-formulario span")),
+        };
+      });
+      expect(medidas.sobra).toBeLessThanOrEqual(0);
+      expect(medidas.izquierda).toBeGreaterThanOrEqual(16);
+      expect(medidas.derecha).toBeGreaterThanOrEqual(16);
+      expect(medidas.flecha).toBeLessThanOrEqual(1);
+      expect(medidas.enlace).toBeLessThanOrEqual(1);
+    });
+  }
+
+  test("en escritorio, el aviso del chat y su enlace van en la misma línea", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/chat/sin-servicio");
+    await expect(page.getByRole("link", { name: "Llenar la solicitud a mano" })).toBeVisible();
+    // Measure the letters, not the boxes: a stretched box can be centred while its text is not.
+    const linea = (s: string) => page.locator(s).evaluate((e) => {
+      const letra = document.createRange();
+      letra.setStart(e.firstChild!, 0);
+      letra.setEnd(e.firstChild!, 1);
+      return letra.getBoundingClientRect().top;
+    });
+    expect(Math.abs((await linea(".aviso-formulario a")) - (await linea(".aviso-formulario > span")))).toBeLessThanOrEqual(2);
+    const centroIcono = await page.locator(".aviso-formulario .icon").evaluate((e) => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2);
+    expect(Math.abs(centroIcono - ((await linea(".aviso-formulario > span")) + 10))).toBeLessThanOrEqual(4);
   });
 });
