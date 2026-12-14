@@ -20,7 +20,9 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 | --- | --- | --- |
 | `listarPorAprobar` | `GET /api/mesa/solicitudes` | Cualquiera → estado de error de la lista con «Reintentar» |
 | `leerBorrador` | `GET /api/mesa/solicitudes/{id}` | 404 → `null` (vuelve a la lista y la recarga); otro → estado de error de la lista |
-| `aprobar` / `rechazar` | `POST …/aprobar`, `…/rechazar` | Cualquiera → «No pudimos registrar tu decisión.», la ventana sigue abierta |
+| `aprobar` / `rechazar` | `POST …/aprobar`, `…/rechazar` | Cualquiera → «No pudimos registrar tu decisión.», la ventana sigue abierta. `aprobar` lleva cuerpo `{ impacto, urgencia, categoria?, subcategoria? }` solo en un borrador manual; `422 requiere_impacto_y_urgencia`, `categoria_invalida`, `faltan_datos_de_la_categoria` o `ajuste_no_permitido` |
+| `leerCatalogo` | `GET /api/catalogo` | Cualquiera → error con «Reintentar» |
+| `enviarFormulario` | `POST /api/hilos/{id nuevo}/formulario` con `{ id_mensaje, hilo_origen, categoria, subcategoria, valores }` | `422 faltan_datos`, `demasiado_largo` o `campo_no_permitido` con `campos`; `409 formulario_no_disponible` o `hilo_en_uso`; `404` si el hilo no es de la cuenta. Reintentar lo mismo repite los dos ids |
 | `leerResultado` | Respuesta guardada del `POST`; si no, `GET …/resultado` | 404 → `null`; otro → error con «Reintentar» |
 | `leerHilo` | `GET /api/hilos/{id}` | Cualquiera → error con «Reintentar» |
 | `enviarMensaje` | `POST /api/hilos/{id}/mensajes` | `409 hilo_interrumpido` → aviso propio que manda a recargar; otro → «No pudimos enviar tu mensaje. Inténtalo de nuevo.». En ambos se conserva el texto. Más de 4000 caracteres (se cuentan caracteres) ni siquiera se envía: «Enviar» queda deshabilitado con su motivo |
@@ -60,7 +62,7 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 | --- | --- | --- | --- |
 | `listarPorAprobar()` | — | `Solicitud[]`, el que vence antes primero | `ErrorDeApi` → la lista muestra «No pudimos cargar las solicitudes por aprobar.» y «Reintentar» |
 | `leerBorrador(id)` | id del borrador | `Borrador` o `null` si no existe | `null` → se vuelve a la lista |
-| `aprobar(id)` / `rechazar(id)` | id | `Resultado` | `ErrorDeApi` → la ventana sigue abierta, no se decide nada y se avisa |
+| `aprobar(id, ajuste?)` / `rechazar(id)` | id; `ajuste` solo en un borrador manual | `Resultado` | `ErrorDeApi` → la ventana sigue abierta, no se decide nada y se avisa |
 | `leerResultado(id)` | id | `Resultado` o `null` si aún no hay decisión | `null` → se vuelve a la lista |
 | `leerHilo(hilo)` | id del hilo | `Hilo` | — |
 | `enviarMensaje(hilo, texto, { adjuntos?, signal? })` | texto del usuario | `Hilo` completo, ya con la respuesta | `AbortError` si se detuvo; `ErrorDeApi` → se conserva el texto y se avisa |
@@ -70,8 +72,9 @@ El cliente simulado **ya no es el cliente por omisión** de la aplicación. La f
 ## Lo que el frontend espera de los datos
 
 - **El frontend no decide nada de negocio.** Muestra lo que recibe: la prioridad, la fecha límite, el folio y el estado del hilo vienen calculados (BR-3, BR-5). Que el modelo proponga y las reglas decidan es del backend.
+- **Formulario manual (spec 015):** se ofrece solo si el hilo trae `datos.formularioDisponible`. El borrador manual llega con `manual: true`, `prioridad`, `impacto`, `urgencia` y `fechaLimite` en `null`, las `opciones` (cada par de impacto y urgencia con su `prioridad` y si `transfiere`) y las `categorias` permitidas. El cliente no calcula ninguna prioridad. En la lista, `Solicitud.prioridad` es `null`.
 - **Una sola decisión por borrador.** Si el backend recibe una segunda, responde `Resultado` de tipo `ya_decidida` (con la decisión, el folio si lo hubo y un texto de «cuándo»). El frontend la muestra tal cual; la pantalla además evita enviar dos veces con un doble clic.
-- **Resultados:** `aprobada { folio }`, `rechazada`, `llego_tarde`, `ya_decidida { decision, folio?, cuando }`. El folio llega **solo** con `aprobada` o con `ya_decidida` aprobada. Antes de aprobar, el hilo trae una referencia provisional (`datos.referencia`), nunca un folio (BR-11).
+- **Resultados:** `aprobada { folio }`, `rechazada`, `transferida` (sin folio), `llego_tarde`, `ya_decidida { decision, folio?, cuando }`. El folio llega **solo** con `aprobada` o con `ya_decidida` aprobada. Antes de aprobar, el hilo trae una referencia provisional (`datos.referencia`), nunca un folio (BR-11).
 - **Fechas** en ISO 8601 con zona. El frontend las muestra en America/Mexico_City.
 - **Tiempo restante:** `Solicitud.venceEn` es el instante de vencimiento; el frontend calcula «Vence en …» con su reloj. Si el reloj del equipo difiere del servidor, el texto será impreciso: pendiente de decidir si el backend manda también la hora del servidor.
 - **Hilo:** `estado` es uno de los 17 de `ESTADOS_DE_HILO`; `mensajes` trae el contenido ya **enmascarado**; `opciones` son las pastillas de respuesta; `avisoFijo` («emergencia» o «escalamiento») no se quita una vez puesto (BR-15); un hilo `hilo_cerrado` no se reabre.
