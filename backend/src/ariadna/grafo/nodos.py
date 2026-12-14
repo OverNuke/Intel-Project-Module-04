@@ -577,8 +577,8 @@ def crear_nodos(
         activaciones = activaciones_desde_dicts(estado.get("evaluacion"))
         primera = activaciones[0] if activaciones else None
         registrado = estado.get("resultado") == "registrado"
-        # La corrida auxiliar comparte `id_hilo` con la conversacion: solo mide si todavia no hay fila, para no
-        # borrar un registro ya medido (SDD 016). El escalamiento queda completo en `activaciones`.
+        # La corrida auxiliar comparte `id_hilo` con la conversacion: no reemplaza una solicitud ya medida (SDD 016),
+        # pero si una fila que no cuenta como solicitud. El escalamiento queda completo en `activaciones`.
         auxiliar = get_config()["configurable"]["thread_id"].endswith(SUFIJO_DE_RIESGO)
         registro.medir({
             "empresa_id": estado["empresa_id"],
@@ -598,7 +598,7 @@ def crear_nodos(
             "escalamiento_fuente": primera.fuente.value if primera else None,
             "recibido_en": estado.get("recibido_en"),
             "registrado_en": ahora() if registrado else None,
-        }, reemplazar=not auxiliar)
+        }, conservar_solicitud=auxiliar)
         return {}
 
     return {

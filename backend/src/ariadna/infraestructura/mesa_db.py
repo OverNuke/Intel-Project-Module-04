@@ -17,6 +17,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Any
 
+from ariadna.dominio.metricas import grupo
 from ariadna.dominio.riesgo import Activacion
 from ariadna.grafo.puertos import Correo, Reloj, ResultadoRegistro
 from ariadna.infraestructura.esquema import COLUMNAS_MEDICION, COLUMNAS_NUEVAS, COLUMNAS_TICKET, DDL
@@ -400,14 +401,22 @@ class MesaDB:
             )
 
     @_serializado
-    def medir(self, fila: Mapping[str, object], *, reemplazar: bool = True) -> None:
-        """Una fila por hilo. Con `reemplazar=False` solo escribe si el hilo todavia no tiene la suya."""
+    def medir(self, fila: Mapping[str, object], *, conservar_solicitud: bool = False) -> None:
+        """Una fila por hilo. Con `conservar_solicitud` no reemplaza una que ya sea una solicitud terminada."""
         desconocidas = set(fila) - set(COLUMNAS_MEDICION)
         if desconocidas:
             raise ValueError(f"columnas de medicion desconocidas: {sorted(desconocidas)}")
+        if conservar_solicitud:
+            previas = _filas(self.conexion.execute(
+                "SELECT decision_aprobacion, motivo_rechazo_o_transferencia, registrado_en FROM medicion "
+                "WHERE empresa_id = ? AND id_hilo = ?",
+                (fila["empresa_id"], fila["id_hilo"]),
+            ))
+            if previas and grupo(previas[0]) is not None:  # la misma regla que cuenta las cifras
+                return
         columnas = list(fila)
         self.conexion.execute(
-            f"INSERT OR {'REPLACE' if reemplazar else 'IGNORE'} INTO medicion ({', '.join(columnas)}) "  # nombres validados arriba
+            f"INSERT OR REPLACE INTO medicion ({', '.join(columnas)}) "  # nombres validados arriba
             f"VALUES ({', '.join('?' for _ in columnas)})",
             [fila[k] for k in columnas],
         )
