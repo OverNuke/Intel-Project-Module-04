@@ -3,7 +3,7 @@
 //   - qué mensaje es una emergencia o un escalamiento lo decidiría el backend (BR-5, BR-13, BR-18);
 //     aquí las frases de ejemplo del canvas disparan su situación (preguntas abiertas del frontend, Q-21; fuera del repo).
 // El cliente real es `http-api.ts`; este solo existe en desarrollo y en las pruebas (no entra a producción).
-import type { Borrador, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
+import type { Ajuste, Borrador, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 import { hiloVacio, horaDeLaCiudad, solucionDiceAlgo, TEXTO } from "../domain/index.ts";
 import type { Reloj } from "../core/reloj.ts";
 import { relojReal } from "../core/reloj.ts";
@@ -11,6 +11,7 @@ import type { Api, ArchivoAdjunto, OpcionesDeEnvio, Rol, Sesion, SolicitudPropia
 import { ErrorDeAcceso, ErrorDeApi, ErrorDeFormulario } from "./api.ts";
 import { CLAVE_DE_EJEMPLO, CUENTAS_DE_EJEMPLO } from "../fixtures/cuentas.ts";
 import { CATALOGO_DE_EJEMPLO } from "../fixtures/catalogo.ts";
+import { detalleManual, ID_MANUAL, RESUMEN_MANUAL } from "../fixtures/solicitud-manual.ts";
 import { SOLICITUDES_DE_EJEMPLO, detalleDePROV0039, detalleParcial } from "../fixtures/solicitudes.ts";
 import {
   ariadna, hilosDeEjemplo, misSolicitudesDeEjemplo, OPCIONES_DE_SEGUIMIENTO, usuario, REFERENCIA_DE_EJEMPLO,
@@ -21,8 +22,9 @@ import { DATOS_POR_OMISION, fragmentosDeTexto, type EstadoDeHilo } from "../doma
 // `sin-sesion` y `sin-acceso`: la API responde 401 / 403 en las pantallas de datos. `bloqueada`: el inicio de
 // sesión responde 429 (demasiados intentos, 14 min 0 s de espera). `ticket-cerrado`: TI ya cerró la solicitud
 // aprobada del usuario (spec 008). `ya-decidida` también hace que cerrar un ticket responda «ya cerrado».
-export type Escenario = "normal" | "vacia" | "error" | "lento" | "tarde" | "ya-decidida" | "sin-sesion" | "sin-acceso" | "bloqueada" | "ticket-cerrado";
-export const ESCENARIOS: readonly Escenario[] = ["normal", "vacia", "error", "lento", "tarde", "ya-decidida", "sin-sesion", "sin-acceso", "bloqueada", "ticket-cerrado"];
+// `manual`: la lista de la mesa trae además un borrador llenado a mano, sin prioridad (SDD 015).
+export type Escenario = "manual" | "normal" | "vacia" | "error" | "lento" | "tarde" | "ya-decidida" | "sin-sesion" | "sin-acceso" | "bloqueada" | "ticket-cerrado";
+export const ESCENARIOS: readonly Escenario[] = ["manual", "normal", "vacia", "error", "lento", "tarde", "ya-decidida", "sin-sesion", "sin-acceso", "bloqueada", "ticket-cerrado"];
 
 /** Quién tiene sesión al abrir la página (`?rol=`). Por omisión TI: así la mesa abre como antes. */
 export type RolInicial = Rol | "ninguno";
@@ -121,7 +123,11 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
     return { tipo: "ya_decidida", decision, ...(folio ? { folio } : {}), cuando: `Hoy · ${horaDeLaCiudad(reloj.ahora())}, por ti` };
   };
 
-  async function decidir(id: string, decision: "aprobada" | "rechazada"): Promise<Resultado> {
+  if (escenario === "manual") {
+    solicitudes.push({ id: ID_MANUAL, referencia: ID_MANUAL, resumen: RESUMEN_MANUAL, categoria: "Red y VPN", prioridad: null, venceEn: new Date(creada + 23 * 3_600_000).toISOString() });
+  }
+
+  async function decidir(id: string, decision: "aprobada" | "rechazada", ajuste?: Ajuste): Promise<Resultado> {
     await pausa();
     if (escenario === "error") throw new ErrorDeApi("No se pudo registrar la decisión");
     if (escenario === "tarde") {
@@ -138,7 +144,11 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
     if (!solicitudes.some((s) => s.id === id)) throw new ErrorDeApi("El borrador ya no espera aprobación");
     decisiones.set(id, decision);
     let resultado: Resultado;
-    if (decision === "aprobada") {
+    const eleccion = detalleManual("").opciones?.find((o) => o.impacto === ajuste?.impacto && o.urgencia === ajuste?.urgencia);
+    if (decision === "aprobada" && id === ID_MANUAL && !eleccion) throw new ErrorDeApi("La API respondió 422", "requiere_impacto_y_urgencia");
+    if (decision === "aprobada" && eleccion?.transfiere) {
+      resultado = { tipo: "transferida" };
+    } else if (decision === "aprobada") {
       const folio = formatoFolio(siguienteFolio++);
       folios.set(id, folio);
       resultado = { tipo: "aprobada", folio };
@@ -192,12 +202,16 @@ export function crearApiSimulada(opciones: OpcionesApiSimulada = {}): Api {
     },
     async leerBorrador(id): Promise<Borrador | null> {
       await pausa();
+      if (escenario === "manual" && id === ID_MANUAL) {
+        const fila = solicitudes.find((s) => s.id === id);
+        return fila ? detalleManual(fila.venceEn) : null;
+      }
       const base = SOLICITUDES_DE_EJEMPLO.find((s) => s.referencia === id);
       if (!base) return null;
       const venceEn = solicitudes.find((s) => s.id === id)?.venceEn ?? new Date(creada + base.restanteMs).toISOString();
       return id === "PROV-0039" ? detalleDePROV0039(venceEn) : detalleParcial(base, venceEn);
     },
-    aprobar: (id) => decidir(id, "aprobada"),
+    aprobar: (id, ajuste) => decidir(id, "aprobada", ajuste),
     rechazar: (id) => decidir(id, "rechazada"),
     async leerResultado(id) {
       await pausa();

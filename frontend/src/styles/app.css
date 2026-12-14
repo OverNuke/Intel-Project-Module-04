@@ -335,3 +335,7 @@ a.btn-secondary, a.btn-secondary:hover, a.btn-ghost, a.btn-ghost:hover { color: 
   .profile { flex-wrap: wrap; justify-content: flex-end; row-gap: 0; }
   .profile .t-strong { min-width: min-content; white-space: normal; }
 }
+
+/* SDD 015: what TI sets on a manually filled draft. */
+.decision-manual { border: 0; border-top: var(--border-hairline) solid var(--color-hairline); margin: 0; padding: var(--space-4) 0 0; min-width: 0; gap: var(--space-3); }
+.decision-manual > legend { padding: 0; float: left; width: 100%; }

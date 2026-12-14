@@ -4,7 +4,7 @@
 //
 // Sin tiempo límite a propósito: un mensaje puede tardar minutos si el modelo falla (spec §8: no cortar antes de
 // 10 minutos). Tampoco se pasa `signal` a `fetch`: cortar la petición no cancela el trabajo del servidor.
-import type { Borrador, CatalogoDeFormulario, DatosDeFormulario, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
+import type { Ajuste, Borrador, CatalogoDeFormulario, DatosDeFormulario, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 import { nuevoUuid } from "../core/uuid.ts";
 import type { Api, Sesion, SolicitudPropia } from "./api.ts";
 import { ErrorDeAcceso, ErrorDeApi, ErrorDeFormulario } from "./api.ts";
@@ -69,8 +69,9 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
   const deHilo = (id: string) => `hilos/${encodeURIComponent(id)}`;
   const deTicket = (folio: string) => `mesa/tickets/${encodeURIComponent(folio)}`;
 
-  async function decidir(id: string, accion: "aprobar" | "rechazar"): Promise<Resultado> {
-    const resultado = await json<Resultado>(await pedir(`${deSolicitud(id)}/${accion}`, { method: "POST" }));
+  async function decidir(id: string, accion: "aprobar" | "rechazar", ajuste?: Ajuste): Promise<Resultado> {
+    const cuerpo = ajuste ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(ajuste) } : {};
+    const resultado = await json<Resultado>(await pedir(`${deSolicitud(id)}/${accion}`, { method: "POST", ...cuerpo }));
     resultados.set(id, resultado);
     return resultado;
   }
@@ -86,7 +87,7 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
       // 404: no existe, ya se decidió o venció.
       return respuesta.status === 404 ? null : json<Borrador>(respuesta);
     },
-    aprobar: (id) => decidir(id, "aprobar"),
+    aprobar: (id, ajuste) => decidir(id, "aprobar", ajuste),
     rechazar: (id) => decidir(id, "rechazar"),
     async leerResultado(id) {
       const guardado = resultados.get(id);

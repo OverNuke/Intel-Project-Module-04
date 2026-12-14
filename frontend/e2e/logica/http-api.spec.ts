@@ -207,3 +207,14 @@ test.describe("Api real: formulario manual (SDD 015)", () => {
     expect(llamadas[0]?.url).toBe("/api/catalogo");
   });
 });
+
+test.describe("Api real: aprobar un borrador manual (SDD 015)", () => {
+  test("solo manda cuerpo cuando TI fija impacto y urgencia", async () => {
+    const { api, llamadas } = doble({ cuerpo: { tipo: "aprobada", folio: "F" } }, { cuerpo: { tipo: "transferida" } });
+    await api.aprobar(SOLICITUD);
+    expect(await api.aprobar(SOLICITUD, { impacto: "Alto", urgencia: "Alta" })).toEqual({ tipo: "transferida" });
+    expect(llamadas[0]?.init.body).toBeUndefined();
+    expect(JSON.parse(String(llamadas[1]?.init.body))).toEqual({ impacto: "Alto", urgencia: "Alta" });
+    expect(await api.leerResultado(SOLICITUD)).toEqual({ tipo: "transferida" });
+  });
+});

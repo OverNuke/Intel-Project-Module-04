@@ -1,6 +1,6 @@
 // Contrato del frontend con el backend (ver docs/api-contract.md). Lo implementan `http-api.ts` (el cliente real,
 // el único en producción) y `mock-api.ts` (doble de prueba, solo en desarrollo).
-import type { Borrador, CatalogoDeFormulario, DatosDeFormulario, EstadoDeHilo, Fragmento, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
+import type { Ajuste, Borrador, CatalogoDeFormulario, DatosDeFormulario, EstadoDeHilo, Fragmento, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 
 export type Rol = "usuario" | "ti" | "supervisor";
 
@@ -56,7 +56,8 @@ export interface Api {
   /** `null` si el borrador no existe. */
   leerBorrador(id: string): Promise<Borrador | null>;
   /** Una sola decisión por borrador: la segunda devuelve `ya_decidida`. */
-  aprobar(id: string): Promise<Resultado>;
+  /** `ajuste` only for a manually filled draft: the server rejects it on any other one. */
+  aprobar(id: string, ajuste?: Ajuste): Promise<Resultado>;
   rechazar(id: string): Promise<Resultado>;
   /** Resultado ya registrado para el borrador, o `null` si todavía no se decide. */
   leerResultado(id: string): Promise<Resultado | null>;
