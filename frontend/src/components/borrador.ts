@@ -29,7 +29,7 @@ export function cuerpoBorrador(b: Borrador, rotuloPrioridad: "Prioridad" | "Prio
       { icono: "tag", etiqueta: "Subcategoría", valor: b.subcategoria ?? NO_INDICADO },
       { icono: "users", etiqueta: "Impacto", valor: b.impacto ?? NO_INDICADO },
       { icono: "signal-high", etiqueta: "Urgencia", valor: b.urgencia ?? NO_INDICADO },
-      { icono: "gauge", etiqueta: rotuloPrioridad, valor: html`${pastillaPrioridad(b.prioridad)}${calculada}` },
+      { icono: "gauge", etiqueta: rotuloPrioridad, valor: html`${pastillaPrioridad(b.prioridad)}${b.prioridad ? calculada : ""}` },
       {
         icono: "calendar-clock",
         etiqueta: "Fecha límite",
@@ -40,7 +40,9 @@ export function cuerpoBorrador(b: Borrador, rotuloPrioridad: "Prioridad" | "Prio
   );
   const descripcion = lineasDeDescripcion(b.descripcion);
   const nota = html`<p class="note sin-margen">${icono("eye-off", "16")}Los datos personales aparecen como marcas: [NOMBRE], [TEL], [EXT]… El borrador nunca los lleva.</p>`;
-  return html`${datos}${campoLectura({ id: "campo-resumen", etiqueta: "Resumen", valor: b.resumen, delAsistente: true })}${grupoLectura({
-    id: "campo-descripcion", etiqueta: "Descripción", delAsistente: true, contenido: descripcion, nota,
+  // A manually filled draft was not written by the assistant, so it does not carry its label.
+  const delAsistente = !b.manual;
+  return html`${datos}${campoLectura({ id: "campo-resumen", etiqueta: "Resumen", valor: b.resumen, delAsistente })}${grupoLectura({
+    id: "campo-descripcion", etiqueta: "Descripción", delAsistente, contenido: descripcion, nota,
   })}`;
 }

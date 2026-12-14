@@ -4,10 +4,10 @@
 //
 // Sin tiempo límite a propósito: un mensaje puede tardar minutos si el modelo falla (spec §8: no cortar antes de
 // 10 minutos). Tampoco se pasa `signal` a `fetch`: cortar la petición no cancela el trabajo del servidor.
-import type { Borrador, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
+import type { Ajuste, Borrador, CatalogoDeFormulario, DatosDeFormulario, Hilo, Resultado, ResultadoDeCierre, Solicitud, TicketDetalle, TicketResumen } from "../domain/index.ts";
 import { nuevoUuid } from "../core/uuid.ts";
 import type { Api, Sesion, SolicitudPropia } from "./api.ts";
-import { ErrorDeAcceso, ErrorDeApi } from "./api.ts";
+import { ErrorDeAcceso, ErrorDeApi, ErrorDeFormulario } from "./api.ts";
 
 export interface OpcionesApiHttp {
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
@@ -22,6 +22,8 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
   const red = opciones.fetch ?? ((url: string, init: RequestInit) => fetch(url, init));
   /** Mensaje de cada hilo que todavía no tiene respuesta: al reintentarlo se repite su id (BR-7, FR-26). */
   const pendientes = new Map<string, { texto: string; idMensaje: string }>();
+  /** Manual form not answered yet, by origin thread: sending the same content again repeats both ids (BR-7). */
+  const formularios = new Map<string, { huella: string; idHilo: string; idMensaje: string }>();
   /** Respuesta del último POST de cada solicitud: `/resultado` no devuelve `ya_decidida` (spec, diferencia 3). */
   const resultados = new Map<string, Resultado>();
 
@@ -55,12 +57,21 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
     }
   }
 
+  /** Only short codes and field names are read from a rejection, never other text from the body. */
+  const esCodigo = (v: unknown): v is string => typeof v === "string" && /^[a-z_]{1,40}$/.test(v);
+  async function rechazo(respuesta: Response): Promise<ErrorDeFormulario> {
+    const cuerpo = (await respuesta.json().catch(() => null)) as { error?: unknown; campos?: unknown } | null;
+    const campos = Array.isArray(cuerpo?.campos) ? cuerpo.campos.filter(esCodigo) : [];
+    return new ErrorDeFormulario(esCodigo(cuerpo?.error) ? cuerpo.error : undefined, campos);
+  }
+
   const deSolicitud = (id: string) => `mesa/solicitudes/${encodeURIComponent(id)}`;
   const deHilo = (id: string) => `hilos/${encodeURIComponent(id)}`;
   const deTicket = (folio: string) => `mesa/tickets/${encodeURIComponent(folio)}`;
 
-  async function decidir(id: string, accion: "aprobar" | "rechazar"): Promise<Resultado> {
-    const resultado = await json<Resultado>(await pedir(`${deSolicitud(id)}/${accion}`, { method: "POST" }));
+  async function decidir(id: string, accion: "aprobar" | "rechazar", ajuste?: Ajuste): Promise<Resultado> {
+    const cuerpo = ajuste ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(ajuste) } : {};
+    const resultado = await json<Resultado>(await pedir(`${deSolicitud(id)}/${accion}`, { method: "POST", ...cuerpo }));
     resultados.set(id, resultado);
     return resultado;
   }
@@ -76,7 +87,7 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
       // 404: no existe, ya se decidió o venció.
       return respuesta.status === 404 ? null : json<Borrador>(respuesta);
     },
-    aprobar: (id) => decidir(id, "aprobar"),
+    aprobar: (id, ajuste) => decidir(id, "aprobar", ajuste),
     rechazar: (id) => decidir(id, "rechazar"),
     async leerResultado(id) {
       const guardado = resultados.get(id);
@@ -101,6 +112,24 @@ export function crearApiHttp(opciones: OpcionesApiHttp = {}): Api {
       );
       pendientes.delete(hilo);
       return respuesta;
+    },
+    async leerCatalogo() {
+      return json<CatalogoDeFormulario>(await pedir("catalogo"));
+    },
+    async enviarFormulario(hiloOrigen: string, datos: DatosDeFormulario) {
+      const huella = JSON.stringify(datos);
+      const previo = formularios.get(hiloOrigen);
+      const envio = previo?.huella === huella ? previo : { huella, idHilo: nuevoUuid(), idMensaje: nuevoUuid() };
+      formularios.set(hiloOrigen, envio);
+      const respuesta = await pedir(`${deHilo(envio.idHilo)}/formulario`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_mensaje: envio.idMensaje, hilo_origen: hiloOrigen, ...datos }),
+      });
+      if (respuesta.status === 404 || respuesta.status === 409 || respuesta.status === 422) throw await rechazo(respuesta);
+      const hilo = await json<Hilo>(respuesta);
+      formularios.delete(hiloOrigen);
+      return hilo;
     },
     async detener() {
       throw new ErrorDeApi("El servidor no puede detener una respuesta en curso");

@@ -45,6 +45,8 @@ export interface DatosDeHilo {
   fechaLimite?: string;
   /** A2-Usuario: el chat muestra la tarjeta «Borrador de tu solicitud» con «Abrir borrador». */
   borradorEnChat?: boolean;
+  /** SDD 015: the model failed, so the request can be filled in by hand. */
+  formularioDisponible?: boolean;
   /** Con aviso fijo: `false` si el aviso a la persona NO se pudo enviar (D-17, P-8). */
   avisado?: boolean;
 }
@@ -188,3 +190,17 @@ export function vistaDeHilo(hilo: Hilo): VistaHilo {
   };
 }
 
+
+/** `GET /api/catalogo`: what the manual form asks for. Names and limits come from the server. */
+export interface CatalogoDeFormulario {
+  categorias: Array<{ categoria: string; subcategoria: string; campos: Array<{ nombre: string; etiqueta: string }>; requeridos: string[] }>;
+  generales: Array<{ nombre: string; etiqueta: string; largo: number }>;
+  largoDeCampo: number;
+}
+
+/** What the person fills in. No priority, impact or urgency: TI sets them when deciding. */
+export interface DatosDeFormulario {
+  categoria: string;
+  subcategoria: string;
+  valores: Record<string, string>;
+}

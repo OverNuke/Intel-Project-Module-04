@@ -13,6 +13,7 @@ NODOS = {
     "verificar_senal", "responder_limite", "clasificar", "completitud", "preguntar", "prioridad_sla",
     "regla_modo", "redactar", "verificar_formato", "avisar_aprobador", "esperar_aprobacion",
     "registrar", "responder_sin_registro", "responder_folio", "medir",
+    "armar_borrador_manual",  # formulario manual de respaldo (SDD 015)
 }
 
 ARISTAS_DEL_DIAGRAMA = {
@@ -37,6 +38,12 @@ ARISTAS_DEL_DIAGRAMA = {
     ("medir", "__end__"),
 }
 
+# SDD 015, plan aprobado por Keff: el formulario manual es otra entrada al mismo grafo, sin modelo.
+ARISTAS_DEL_FORMULARIO = {
+    ("evaluar_riesgo", "armar_borrador_manual"), ("armar_borrador_manual", "verificar_formato"),
+    ("esperar_aprobacion", "transferir"),  # critica: sin folio (D-05)
+}
+
 ARISTAS_POR_FALLA_DEL_MODELO = {
     ("enrutar", "transferir"), ("validar", "transferir"), ("clasificar", "transferir"),
     ("redactar", "transferir"),
@@ -58,7 +65,7 @@ def test_los_nodos_son_los_del_diagrama(forma):
 
 def test_las_aristas_son_las_del_diagrama_mas_las_de_falla_del_modelo(forma):
     _, aristas = forma
-    assert aristas == ARISTAS_DEL_DIAGRAMA | ARISTAS_POR_FALLA_DEL_MODELO
+    assert aristas == ARISTAS_DEL_DIAGRAMA | ARISTAS_POR_FALLA_DEL_MODELO | ARISTAS_DEL_FORMULARIO
 
 
 def test_todo_nodo_terminal_pasa_por_medir(forma):

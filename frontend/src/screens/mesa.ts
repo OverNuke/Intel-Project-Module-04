@@ -6,6 +6,7 @@ import { ErrorDeApi } from "../api/api.ts";
 import { alerta } from "../components/alerta.ts";
 import { boton, marcarOcupado } from "../components/boton.ts";
 import { cuerpoBorrador } from "../components/borrador.ts";
+import { decisionManual, ELECCION_VACIA, opcionElegida, vistaPrevia, type Eleccion } from "../components/decision-manual.ts";
 import { estadoVacio } from "../components/estado-vacio.ts";
 import { pastillaPorAprobar } from "../components/pastilla.ts";
 import { ORDEN_DE_PRIORIDAD } from "../components/pastilla.ts";
@@ -17,7 +18,7 @@ import { icono } from "../core/icono.ts";
 import { activarModal } from "../core/modal.ts";
 import type { Reloj } from "../core/reloj.ts";
 import { hayHistorialInterno, navegar, volver, type PantallaMontada, type Parametros } from "../core/router.ts";
-import type { Borrador, Solicitud } from "../domain/index.ts";
+import type { Ajuste, Borrador, Solicitud } from "../domain/index.ts";
 
 type Carga = { tipo: "cargando" } | { tipo: "ok"; lista: Solicitud[] } | { tipo: "vacia" } | { tipo: "error" };
 
@@ -31,7 +32,8 @@ function esqueleto(): Seguro {
 
 function ordenar(lista: readonly Solicitud[], orden: Orden): Solicitud[] {
   const signo = orden.sentido === "ascendente" ? 1 : -1;
-  const clave = (s: Solicitud) => (orden.columna === "prioridad" ? ORDEN_DE_PRIORIDAD[s.prioridad] : Date.parse(s.venceEn));
+  // Without priority yet (manual draft) it sorts first: nobody has judged how urgent it is.
+  const clave = (s: Solicitud) => (orden.columna === "prioridad" ? (s.prioridad ? ORDEN_DE_PRIORIDAD[s.prioridad] : -1) : Date.parse(s.venceEn));
   return [...lista].sort((a, b) => (clave(a) - clave(b) || Date.parse(a.venceEn) - Date.parse(b.venceEn)) * signo);
 }
 
@@ -43,6 +45,8 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
   let confirmando = false;
   let decidiendo = false;
   let errorDeDecision = false;
+  let eleccion: Eleccion = { ...ELECCION_VACIA };
+  let faltaElegir = false;
   let abiertaDesdeLista = false;
   let idAbridor: string | null = null;
   let idVentana: string | null = null;
@@ -99,7 +103,7 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
 
   // ---- ventana del borrador ----
   function encabezado(b: Borrador): Seguro {
-    return html`<div class="row"><span class="t-id texto-apagado">${b.referencia}</span>${pastillaPorAprobar()}${slaVivo(b.venceEn, reloj.ahora())}</div><h2 id="dlg-t" class="t-title sin-margen">Revisar borrador</h2><p class="t-meta sin-margen">Preparado por Ariadna. Cerrar esta ventana no aprueba ni rechaza.</p>`;
+    return html`<div class="row"><span class="t-id texto-apagado">${b.referencia}</span>${pastillaPorAprobar()}${slaVivo(b.venceEn, reloj.ahora())}</div><h2 id="dlg-t" class="t-title sin-margen">Revisar borrador</h2><p class="t-meta sin-margen">${b.manual ? "Llenado a mano porque Ariadna no estaba disponible." : "Preparado por Ariadna."} Cerrar esta ventana no aprueba ni rechaza.</p>`;
   }
   function pie(): Seguro {
     if (confirmando) {
@@ -107,7 +111,9 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
         tono: "warning", icono: "triangle-alert", titulo: "¿Rechazar esta solicitud?", detalle: "El ticket no se registrará y avisaremos al usuario.", id: "conf-t",
       })}<div class="row ventana__acciones ventana__acciones--fin">${boton({ variante: "secondary", texto: "Volver al borrador", extra: { "data-accion": "volver-borrador" } })}${boton({ variante: "primary", texto: "Rechazar solicitud", icono: "circle-x", extra: { "data-accion": "confirmar-rechazo" } })}</div></div>`;
     }
-    return html`<div class="ventana__pie">${errorDeDecision ? html`<div class="ventana__nota">${alerta({ tono: "error", icono: "octagon-alert", titulo: "No pudimos registrar tu decisión.", detalle: "Revisa tu conexión e inténtalo de nuevo.", role: "alert" })}</div>` : html`<p class="note sin-margen ventana__nota">${icono("info", "16")}Al aprobar nace el folio y el usuario recibe el aviso.</p>`}<div class="row ventana__acciones">${boton({ variante: "secondary", texto: "Rechazar", icono: "circle-x", extra: { "data-accion": "rechazar" } })}${boton({ variante: "primary", texto: "Aprobar", icono: "check", extra: { "data-accion": "aprobar" } })}</div></div>`;
+    const transfiere = borrador?.manual ? opcionElegida(borrador, eleccion)?.transfiere === true : false;
+    const aviso = transfiere ? "No nace folio: se transfiere a atención inmediata." : "Al aprobar nace el folio y el usuario recibe el aviso.";
+    return html`<div class="ventana__pie">${faltaElegir ? html`<div class="ventana__nota">${alerta({ tono: "error", icono: "octagon-alert", titulo: "Elige impacto y urgencia.", role: "alert" })}</div>` : errorDeDecision ? html`<div class="ventana__nota">${alerta({ tono: "error", icono: "octagon-alert", titulo: "No pudimos registrar tu decisión.", detalle: "Revisa tu conexión e inténtalo de nuevo.", role: "alert" })}</div>` : html`<p class="note sin-margen ventana__nota">${icono("info", "16")}${aviso}</p>`}<div class="row ventana__acciones">${boton({ variante: "secondary", texto: "Rechazar", icono: "circle-x", extra: { "data-accion": "rechazar" } })}${boton({ variante: "primary", texto: transfiere ? "Marcar como transferida" : "Aprobar", icono: "check", extra: { "data-accion": "aprobar" } })}</div></div>`;
   }
   function pintarPie(): void {
     const actual = regionVentana.querySelector(".ventana__pie");
@@ -140,7 +146,10 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
     idVentana = abiertaId;
     confirmando = false;
     errorDeDecision = false;
-    regionVentana.innerHTML = ventanaModal({ tituloId: "dlg-t", encabezado: encabezado(b), cuerpo: cuerpoBorrador(b, "Prioridad"), pie: pie() }).valor;
+    eleccion = { ...ELECCION_VACIA };
+    faltaElegir = false;
+    const cuerpo = html`${cuerpoBorrador(b, "Prioridad")}${b.manual ? decisionManual(b, eleccion) : ""}`;
+    regionVentana.innerHTML = ventanaModal({ tituloId: "dlg-t", encabezado: encabezado(b), cuerpo, pie: pie() }).valor;
     const dialogo = regionVentana.querySelector<HTMLElement>('[role="dialog"]') as HTMLElement;
     desactivarModal = activarModal({
       dialogo,
@@ -198,6 +207,17 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
 
   async function decidir(decision: "aprobar" | "rechazar"): Promise<void> {
     if (decidiendo || !abiertaId) return;
+    // A manually filled draft is approved only with impact and urgency; the server checks it again.
+    let ajuste: Ajuste | undefined;
+    if (decision === "aprobar" && borrador?.manual) {
+      if (!opcionElegida(borrador, eleccion)) {
+        faltaElegir = true;
+        pintarPie();
+        return regionVentana.querySelector<HTMLElement>(eleccion.impacto ? "#d-urgencia" : "#d-impacto")?.focus();
+      }
+      const nueva = eleccion.categoria ? borrador.categorias?.[Number(eleccion.categoria)] : undefined;
+      ajuste = { impacto: eleccion.impacto, urgencia: eleccion.urgencia, ...nueva };
+    }
     decidiendo = true;
     errorDeDecision = false;
     const id = abiertaId;
@@ -205,7 +225,7 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
     const pulsado = regionVentana.querySelector<HTMLElement>(`[data-accion="${decision === "aprobar" ? "aprobar" : "confirmar-rechazo"}"]`);
     if (pulsado) marcarOcupado(pulsado);
     try {
-      if (decision === "aprobar") await api.aprobar(id);
+      if (decision === "aprobar") await api.aprobar(id, ajuste);
       else await api.rechazar(id);
       if (!vivo) return;
       navegar(`/mesa/solicitudes/${encodeURIComponent(id)}/resultado`, { reemplazar: true });
@@ -253,6 +273,18 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
   };
   contenedor.addEventListener("click", alHacerClic);
 
+  const alElegir = (e: Event) => {
+    const lista = e.target as HTMLSelectElement;
+    const campo = lista.dataset?.eleccion as keyof Eleccion | undefined;
+    if (!campo || !borrador) return;
+    eleccion = { ...eleccion, [campo]: lista.value };
+    faltaElegir = false;
+    const previa = regionVentana.querySelector('[data-region="vista-previa"]');
+    if (previa) previa.innerHTML = vistaPrevia(borrador, eleccion).valor;
+    pintarPie();
+  };
+  contenedor.addEventListener("change", alElegir);
+
   const reloj30s = setInterval(() => refrescarSla(contenedor, reloj.ahora()), 30_000);
 
   // Con un borrador en la URL el foco es de la ventana; sin él, del título de la pantalla.
@@ -274,9 +306,9 @@ export function montarMesa(contenedor: HTMLElement, params: Parametros, api: Api
       vivo = false;
       clearInterval(reloj30s);
       contenedor.removeEventListener("click", alHacerClic);
+      contenedor.removeEventListener("change", alElegir);
       desactivarModal?.();
       desactivarModal = null;
-      void borrador;
     },
   };
 }

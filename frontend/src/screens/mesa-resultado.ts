@@ -25,15 +25,22 @@ function tarjetaDe(r: Resultado): Tarjeta {
       return { rol: "status", icono: "circle-check", tono: "tono-exito", titulo: "Solicitud aprobada", texto: html`Registrada con el folio <span class="t-id">${r.folio}</span>. El usuario ya recibió el aviso de aprobado.` };
     case "rechazada":
       return { rol: "status", icono: "circle-x", tono: "tono-neutro", titulo: "Solicitud rechazada", texto: html`El usuario ya recibió el aviso.` };
+    case "transferida":
+      return { rol: "status", icono: "triangle-alert", tono: "tono-advertencia", titulo: "Solicitud transferida", texto: html`Por su prioridad o categoría no se registra: no tiene folio y requiere atención inmediata.` };
     case "llego_tarde":
       return { rol: "alert", icono: "clock-alert", tono: "tono-advertencia", titulo: "Tu decisión llegó tarde", texto: html`El plazo de 24 h venció antes de que decidieras, así que la decisión se ignoró. El borrador ya no se puede registrar.` };
     case "ya_decidida": {
       const aprobada = r.decision === "aprobada";
+      const marca = {
+        aprobada: pastilla({ tono: "success", icono: "circle-check", texto: "Aprobada" }),
+        rechazada: pastilla({ tono: "neutral", icono: "circle-x", texto: "Rechazada" }),
+        transferida: pastilla({ tono: "warning", icono: "triangle-alert", texto: "Transferida" }),
+      }[r.decision];
       return {
         rol: "status", icono: "user-check", tono: "tono-neutro", titulo: "Esta solicitud ya tiene una decisión",
         texto: html`Nadie puede decidir dos veces. Este es el resultado anterior.`,
         datos: filasDatos([
-          { icono: aprobada ? "circle-check" : "circle-x", etiqueta: "Decisión", valor: aprobada ? pastilla({ tono: "success", icono: "circle-check", texto: "Aprobada" }) : pastilla({ tono: "neutral", icono: "circle-x", texto: "Rechazada" }) },
+          { icono: aprobada ? "circle-check" : "circle-x", etiqueta: "Decisión", valor: marca },
           ...(r.folio ? [{ icono: "ticket", etiqueta: "Folio", valor: html`<span class="t-id">${r.folio}</span>` }] : []),
           { icono: "user-check", etiqueta: "Cuándo", valor: r.cuando },
         ], "resultado__datos"),

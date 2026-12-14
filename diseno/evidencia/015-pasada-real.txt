@@ -1,0 +1,16 @@
+# SDD 015: pasada real (servidor, web compilada y Chrome) con el modelo caído; rama 02df100
+422 del servidor pintado en sus campos: ok
+enviada (No conecta la VPN desde casa): en revisión
+la conversación fallida ya no ofrece el formulario: ok
+Medio x Media -> Registrada con el folio ALFA-TI-2026-000001. El usuario ya recibió el aviso de aprobado.
+el usuario ve su folio: ok
+TI abre el ticket manual en /ti: ok
+422 del servidor pintado en sus campos: ok
+enviada (Nadie puede conectarse a la VPN): en revisión
+la conversación fallida ya no ofrece el formulario: ok
+Alto x Alta -> Por su prioridad o categoría no se registra: no tiene folio y requiere atención inmediata.
+chat del usuario tras la crítica: Tú Qué ocurre: Nadie puede conectarse a la VPN; sistema operativo: Windows 11; tipo de conexión: VPN; mensaje de error: tiempo de espera agotado Dónde: No indicado Desde cuándo: hoy Impacto: No indicado Ya intentó: No indicado Ariadna Tu solicitud está completa. Un agente de TI la revisará y te aviso el resultado. Ariadna Tu solicitud es crítica, así que la pasé de inmediato a una persona de TI. Te contactarán.
+llamadas al modelo: 2 (solo los dos mensajes que fallaron)
+tickets: [('ALFA-TI-2026-000001', 'Media', 'formulario')]
+aprobaciones: [('aprobada',), ('transferida',)]
+salida: 0

@@ -114,6 +114,8 @@ export function montarChat(contenedor: HTMLElement, params: Parametros, api: Api
         html`<div class="card tarjeta-borrador-chat"><div class="row tarjeta-estado__fila">${icono("file-text")}<span class="t-strong">Borrador de tu solicitud</span><span class="t-id texto-apagado">${v.borrador.referencia}</span></div><div class="row tarjeta-borrador-chat__pie">${pastilla({ tono: "info", icono: "clock", texto: "Esperando a la mesa de TI" })}<button type="button" class="link" aria-haspopup="dialog" data-accion="abrir-borrador">Abrir borrador</button></div></div>`,
       );
     } else if (v.tarjeta) partes.push(tarjetaEstado(v.tarjeta));
+    // SDD 015: offered only when the server says the model failed.
+    if (hilo.datos.formularioDisponible) partes.push(html`<p class="note sin-margen aviso-formulario">${icono("file-text", "16")}<span>Ariadna no está disponible. <a class="link" href="/formulario/${idHilo}">Llenar la solicitud a mano</a></span></p>`);
     if (errorDeEnvio) partes.push(html`<p class="note sin-margen" role="alert">${icono("octagon-alert", "16")}${errorDeEnvio === "interrumpido" ? AVISO_INTERRUMPIDO : "No pudimos enviar tu mensaje. Inténtalo de nuevo."}</p>`);
     partes.push(opcionesRespuesta(v.cerrado || v.trabajando ? [] : v.opciones));
     pintarGuia(v.mensajes.length === 0 && !v.cerrado ? guiaDeChatNuevo().valor : "");

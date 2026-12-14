@@ -106,6 +106,69 @@ def _correr_riesgo(
     return desborde or leer_respuesta(ctx.grafo.get_state(config))
 
 
+# --- Lo que toda entrada de un usuario hace antes y despues del grafo (lo comparten el chat y el formulario, SDD 015)
+
+
+@dataclass(frozen=True)
+class Evaluado:
+    """Un texto ya pasado por el Guardian y por las listas de riesgo. El original no viaja en este objeto."""
+
+    enmascarado: str
+    bandera: str
+    evaluacion: list[dict[str, Any]]  # activaciones listas para el estado del grafo
+    salida: Salida
+    avisos: tuple[str, ...]
+
+    @property
+    def hay_riesgo(self) -> bool:
+        return self.salida in (Salida.EMERGENCIA, Salida.ESCALAMIENTO)
+
+
+def comprobar_empresa(ctx: Contexto, empresa_id: str) -> None:
+    """FR-39 y BR-16: la empresa la fija la configuracion, no quien llama. El mensaje no incluye texto del usuario."""
+    if empresa_id != ctx.config.empresa_id:
+        raise ValueError(
+            f"empresa_id {empresa_id!r} no coincide con la configuracion ({ctx.config.empresa_id!r})"
+        )
+
+
+def respuesta_duplicada(ctx: Contexto, empresa_id: str, id_mensaje: str) -> Respuesta | None:
+    """BR-7, FR-26: un `id_mensaje` ya respondido devuelve lo mismo sin tocar el grafo."""
+    previo = ctx.registro.buscar_mensaje(empresa_id, id_mensaje)
+    if previo is not None and previo["respuesta"] is not None:
+        return Respuesta(previo["respuesta"], "duplicado")
+    return None
+
+
+def evaluar_texto(ctx: Contexto, texto: str | None, enmascarado: str | None = None) -> Evaluado:
+    """El Guardian y las listas, ANTES del grafo. `enmascarado` sustituye al del Guardian cuando quien llama ya
+    armo un texto enmascarado por partes (el formulario)."""
+    resultado = guardar(texto)
+    enmascarado = resultado.texto_enmascarado if enmascarado is None else enmascarado
+    evaluado = evaluar_listas(
+        texto_original=texto or "", texto_enmascarado=enmascarado, criterios=ctx.config.criterios
+    )
+    salida = decidir_precedencia(EvaluacionRiesgo(evaluado.activaciones), resultado.bandera)
+    return Evaluado(
+        enmascarado, resultado.bandera.value, activaciones_a_dicts(evaluado.activaciones), salida, resultado.avisos
+    )
+
+
+def cerrar_turno(
+    ctx: Contexto, *, empresa_id: str, id_mensaje: str, id_hilo: str, recibido_en: str,
+    respuesta: Respuesta, evaluado: Evaluado, hilo_origen: str | None = None,
+) -> Respuesta:
+    """Anade el aviso de credencial y guarda el turno (solo texto enmascarado) para la conversacion de la web."""
+    # BR-8: se avisa que se oculto una credencial. No en una emergencia: nada debe distraer de las instrucciones.
+    if "credencial" in evaluado.avisos and evaluado.salida is not Salida.EMERGENCIA:
+        respuesta = Respuesta(mensajes.con_advertencia_de_credencial(respuesta.respuesta), respuesta.resultado)
+    ctx.registro.guardar_mensaje(  # spec 006
+        empresa_id, id_mensaje, id_hilo, recibido_en, respuesta.respuesta,
+        texto_enmascarado=evaluado.enmascarado, resultado=respuesta.resultado, hilo_origen=hilo_origen,
+    )
+    return respuesta
+
+
 def enviar_mensaje(
     ctx: Contexto,
     *,
@@ -116,27 +179,14 @@ def enviar_mensaje(
     texto: str | None,
     contacto: str | None,
 ) -> Respuesta:
-    # FR-39 y BR-16: la empresa la fija la configuracion, no quien llama. Se comprueba ANTES de tocar el grafo,
-    # las tablas o el Guardian (spec 004 Q4). El mensaje no incluye el texto del usuario.
-    if empresa_id != ctx.config.empresa_id:
-        raise ValueError(
-            f"empresa_id {empresa_id!r} no coincide con la configuracion ({ctx.config.empresa_id!r})"
-        )
+    comprobar_empresa(ctx, empresa_id)  # ANTES de tocar el grafo, las tablas o el Guardian (spec 004 Q4)
     registro = ctx.registro
-    previo = registro.buscar_mensaje(empresa_id, id_mensaje)
-    if previo is not None and previo["respuesta"] is not None:
-        return Respuesta(previo["respuesta"], "duplicado")  # BR-7, FR-26: sin tocar el grafo
+    previa = respuesta_duplicada(ctx, empresa_id, id_mensaje)
+    if previa is not None:
+        return previa
 
-    # El Guardian y las listas corren ANTES del grafo. `texto` no sale de esta funcion.
-    resultado = guardar(texto)
-    evaluado = evaluar_listas(
-        texto_original=texto or "",
-        texto_enmascarado=resultado.texto_enmascarado,
-        criterios=ctx.config.criterios,
-    )
-    evaluacion = activaciones_a_dicts(evaluado.activaciones)
-    enmascarado = resultado.texto_enmascarado
-    bandera = resultado.bandera.value
+    evaluado = evaluar_texto(ctx, texto)  # `texto` no sale de esta funcion
+    evaluacion, enmascarado, bandera = evaluado.evaluacion, evaluado.enmascarado, evaluado.bandera
     recibido_en = ctx.reloj.ahora().isoformat()
     config = configuracion_de_hilo(id_hilo)
 
@@ -144,8 +194,7 @@ def enviar_mensaje(
         registro.guardar_contacto(empresa_id, id_hilo, contacto)  # FR-19: fuera del estado
 
     estado = ctx.grafo.get_state(config)
-    salida = decidir_precedencia(EvaluacionRiesgo(evaluado.activaciones), resultado.bandera)
-    hay_riesgo = salida in (Salida.EMERGENCIA, Salida.ESCALAMIENTO)
+    hay_riesgo = evaluado.hay_riesgo
     try:
         pausa, a_medias = pausa_de(estado), False
     except HiloInterrumpido:
@@ -187,13 +236,7 @@ def enviar_mensaje(
             )
         respuesta = desborde or leer_respuesta(ctx.grafo.get_state(config))
 
-    # BR-8: se avisa que se oculto una credencial. No en una emergencia: nada debe distraer de las instrucciones.
-    if "credencial" in resultado.avisos and salida is not Salida.EMERGENCIA:
-        respuesta = Respuesta(mensajes.con_advertencia_de_credencial(respuesta.respuesta), respuesta.resultado)
-
-    # La conversacion que pinta la web (spec 006): solo el texto enmascarado.
-    registro.guardar_mensaje(
-        empresa_id, id_mensaje, id_hilo, recibido_en, respuesta.respuesta,
-        texto_enmascarado=enmascarado, resultado=respuesta.resultado,
+    return cerrar_turno(
+        ctx, empresa_id=empresa_id, id_mensaje=id_mensaje, id_hilo=id_hilo, recibido_en=recibido_en,
+        respuesta=respuesta, evaluado=evaluado,
     )
-    return respuesta

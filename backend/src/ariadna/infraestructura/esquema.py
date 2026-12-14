@@ -25,7 +25,7 @@ COLUMNAS_TICKET = (
 # correo; las de `tickets` son del cierre, spec 008). Una base ya creada no se rehace: se le agrega solo lo que falte.
 # Las bases nuevas pasan por el mismo camino, asi hay una sola fuente de estas columnas.
 COLUMNAS_NUEVAS = {
-    "mensajes_recibidos": ("texto_enmascarado", "resultado"),
+    "mensajes_recibidos": ("texto_enmascarado", "resultado", "hilo_origen"),  # spec 015: de que falla salio
     "aprobaciones": ("id_solicitud", "referencia", "resumen", "categoria", "prioridad", "aprobador_cuenta_id"),
     "tickets": ("cerrado_en", "cerrado_por_cuenta_id", "solucion"),
     "avisos_enviados": ("entregado",),  # spec 012: '1' si el aviso salio a una persona; NULL = no entregado

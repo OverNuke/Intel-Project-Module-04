@@ -276,6 +276,32 @@ def correo_aprobacion(
     return asunto, cuerpo
 
 
+def correo_aprobacion_manual(
+    *,
+    empresa_id: str,
+    mesa: str,
+    id_hilo: str,
+    categoria: str,
+    subcategoria: str,
+    resumen: str,
+    descripcion: str,
+) -> tuple[str, str]:
+    """Borrador llenado a mano (SDD 015): aun no tiene prioridad ni fecha limite. Sin contacto (BR-9)."""
+    asunto = f"[Ariadna] Revisar solicitud manual {empresa_id}-{mesa} · sin prioridad"
+    cuerpo = "\n".join([
+        f"Categoría: {categoria}",
+        f"Subcategoría: {subcategoria}",
+        "Sin prioridad: fija impacto y urgencia al decidir.",
+        f"Resumen: {resumen}",
+        "Descripción:",
+        descripcion,
+        "",
+        f"Hilo: {id_hilo}",
+        "Decisión: aprueba o rechaza desde la mesa.",
+    ])
+    return asunto, cuerpo
+
+
 def correo_transferencia(
     *,
     empresa_id: str,

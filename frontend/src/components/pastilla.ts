@@ -28,7 +28,8 @@ const DE_PRIORIDAD: Record<Prioridad, { tono: TonoPastilla; icono: string }> = {
 };
 
 /** Estados: Crítica, Alta, Media, Baja. */
-export function pastillaPrioridad(prioridad: Prioridad): Seguro {
+export function pastillaPrioridad(prioridad: Prioridad | null): Seguro {
+  if (!prioridad) return pastilla({ tono: "muted", icono: "clock", texto: "Sin prioridad" });
   const { tono, icono: nombre } = DE_PRIORIDAD[prioridad];
   return pastilla({ tono, icono: nombre, texto: prioridad });
 }

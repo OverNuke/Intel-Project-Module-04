@@ -37,10 +37,24 @@ export interface Borrador {
   subcategoria: string | null;
   impacto: string | null;
   urgencia: string | null;
-  prioridad: Prioridad;
+  prioridad: Prioridad | null;
   /** ISO 8601, o `null` si no se conoce. */
   fechaLimite: string | null;
   resumen: string;
   descripcion: CampoDescripcion[];
   venceEn: string;
+  /** SDD 015: filled by hand because the model was down. Only then come `opciones` and `categorias`. */
+  manual?: boolean;
+  /** Every impact and urgency pair with what the server computes for it. The client never copies the matrix. */
+  opciones?: OpcionDeDecision[];
+  /** Categories whose required fields are already filled (BR-2). */
+  categorias?: Array<{ categoria: string; subcategoria: string }>;
+}
+
+export interface OpcionDeDecision {
+  impacto: string;
+  urgencia: string;
+  prioridad: Prioridad;
+  /** Critical or sensitive: not registered, no folio (D-05). */
+  transfiere: boolean;
 }

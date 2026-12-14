@@ -34,9 +34,12 @@ from ariadna.dominio import mensajes
 from ariadna.dominio.completitud import IMPACTOS, URGENCIAS, Clasificacion, Extraccion, evaluar_completitud
 from ariadna.dominio.fechas import fecha_legible
 from ariadna.dominio.formato import verificar_formato
+from ariadna.dominio.formulario import CANAL as CANAL_FORMULARIO
+from ariadna.dominio.formulario import armar_descripcion, armar_resumen
 from ariadna.dominio.guardian import Bandera
 from ariadna.dominio.modo import Modo, decidir_modo, es_critica
 from ariadna.dominio.prioridad import calcular_prioridad
+from ariadna.dominio.texto import a_bool
 from ariadna.dominio.riesgo import (
     EvaluacionRiesgo,
     Salida,
@@ -74,6 +77,14 @@ def _pendiente(nombre: str, tarea: str) -> Nodo:
         raise NotImplementedError(f"el nodo {nombre!r} es de la tarea {tarea}")
 
     return nodo
+
+
+# Lo que un borrador manual no tiene hasta que TI decide.
+_CAMPOS_DE_LA_PRIORIDAD = frozenset({"impacto", "urgencia", "prioridad", "sla_horas", "fecha_limite_sla"})
+
+
+def _es_manual(estado: Mapping[str, Any]) -> bool:
+    return estado.get("canal") == CANAL_FORMULARIO
 
 
 def crear_nodos(
@@ -243,6 +254,15 @@ def crear_nodos(
             "es_respuesta": True,  # P-15: la bandera `vacio` se ignora en una respuesta
         }
 
+    # --- Formulario manual (SDD 015): el borrador sale de una plantilla, sin ningun modelo
+
+    def armar_borrador_manual(estado: Mapping[str, Any]) -> dict[str, Any]:
+        return {  # como el Redactor, pero sin modelo: despues pasa por `verificar_formato`
+            "resumen": armar_resumen(estado["categoria"], estado["campos"]),
+            "descripcion": armar_descripcion(estado["campos"]),
+            "motivo": None,
+        }
+
     # --- Prioridad, SLA y modo (BR-3, BR-5, FR-14, FR-16, FR-32)
 
     def prioridad_sla(estado: Mapping[str, Any]) -> dict[str, Any]:
@@ -261,6 +281,10 @@ def crear_nodos(
             "fecha_limite": limite.fecha_limite.isoformat(),
             "nota_sla": limite.nota_sla or None,
         }
+
+    def _es_sensible(categoria: str) -> bool:
+        """La columna `sensible` del catalogo. En el chat la revisa `completitud`, que el formulario no recorre."""
+        return any(f["categoria"] == categoria and a_bool(f["sensible"]) for f in config.catalogo_ti)
 
     def regla_modo(estado: Mapping[str, Any]) -> dict[str, Any]:
         modo = decidir_modo(
@@ -305,9 +329,9 @@ def crear_nodos(
             "tipo": fila["tipo_default"] if fila else estado.get("ruta"),
             "resumen": estado["resumen"], "descripcion": estado["descripcion"],
             "categoria": estado["categoria"], "subcategoria": estado["subcategoria"],
-            "impacto": estado["impacto"], "urgencia": estado["urgencia"],
-            "prioridad": estado["prioridad"], "sla_horas": estado["sla_horas"],
-            "fecha_limite_sla": estado["fecha_limite"], "nota_sla": estado.get("nota_sla"),
+            "impacto": estado.get("impacto"), "urgencia": estado.get("urgencia"),
+            "prioridad": estado.get("prioridad"), "sla_horas": estado.get("sla_horas"),
+            "fecha_limite_sla": estado.get("fecha_limite"), "nota_sla": estado.get("nota_sla"),
             "estado": "registrado", "canal": estado.get("canal"),
             "id_hilo": estado["id_hilo"],
             "id_mensaje": estado["id_mensaje"],  # el del mensaje de origen del hilo (DP-11)
@@ -320,10 +344,13 @@ def crear_nodos(
         try:
             DatosDelTicket(**_datos_del_ticket(estado))
         except ValidationError as error:
+            # Un borrador manual aun no tiene prioridad: esos campos los valida `registrar`, ya con ella.
+            aun_no = _CAMPOS_DE_LA_PRIORIDAD if _es_manual(estado) else frozenset()
             return [
                 f"El campo {'.'.join(str(parte) for parte in e['loc'])} no cumple el esquema del ticket "
                 f"({e['type']})."
                 for e in error.errors()
+                if e["loc"][0] not in aun_no
             ]
         return []
 
@@ -332,7 +359,8 @@ def crear_nodos(
             *verificar_formato(estado["resumen"], estado["descripcion"]),
             *_problemas_del_esquema(estado),
         ]
-        agotado = bool(problemas) and estado["intentos_formato"] >= _MAX_REDACCIONES
+        # Un borrador manual no se vuelve a redactar (no hay modelo): con un problema se transfiere.
+        agotado = bool(problemas) and (_es_manual(estado) or estado["intentos_formato"] >= _MAX_REDACCIONES)
         return {"problemas_formato": problemas, "motivo": "formato_invalido" if agotado else None}
 
     # --- Aprobacion (FR-20, FR-25, D-51 a D-53)
@@ -346,15 +374,21 @@ def crear_nodos(
         )
         registro.describir_aprobacion(
             empresa_id, id_hilo,
-            resumen=estado["resumen"], categoria=estado["categoria"], prioridad=estado["prioridad"],
+            resumen=estado["resumen"], categoria=estado["categoria"], prioridad=estado.get("prioridad"),
         )
-        asunto, cuerpo = mensajes.correo_aprobacion(
-            empresa_id=empresa_id, mesa=config.mesa, id_hilo=id_hilo,
-            categoria=estado["categoria"], subcategoria=estado["subcategoria"],
-            impacto=estado["impacto"], urgencia=estado["urgencia"], prioridad=estado["prioridad"],
-            fecha_limite=fecha_legible(estado["fecha_limite"]),
-            resumen=estado["resumen"], descripcion=estado["descripcion"],
-        )
+        borrador = {
+            "empresa_id": empresa_id, "mesa": config.mesa, "id_hilo": id_hilo,
+            "categoria": estado["categoria"], "subcategoria": estado["subcategoria"],
+            "resumen": estado["resumen"], "descripcion": estado["descripcion"],
+        }
+        if _es_manual(estado):  # todavia sin prioridad: la fija TI al decidir
+            asunto, cuerpo = mensajes.correo_aprobacion_manual(**borrador)
+        else:
+            asunto, cuerpo = mensajes.correo_aprobacion(
+                **borrador,
+                impacto=estado["impacto"], urgencia=estado["urgencia"], prioridad=estado["prioridad"],
+                fecha_limite=fecha_legible(estado["fecha_limite"]),
+            )
         correo = armar_correo(config=config, tipo="aprobacion", id_hilo=id_hilo, asunto=asunto, cuerpo=cuerpo)
         enviado = enviar_aviso_unico(registro=registro, notificador=notificador, correo=correo)
         return {
@@ -381,7 +415,22 @@ def crear_nodos(
             decision = "rechazado"
         else:
             decision = "expirado"
-        return {
+        cambios: dict[str, Any] = {}
+        if decision == "aprobado" and _es_manual(estado):
+            # TI fija impacto y urgencia (la aplicacion ya los valido) y puede corregir la categoria.
+            cambios = {"impacto": valor["impacto"], "urgencia": valor["urgencia"]}
+            if valor.get("categoria"):
+                cambios |= {
+                    "categoria": valor["categoria"], "subcategoria": valor["subcategoria"],
+                    "resumen": armar_resumen(valor["categoria"], estado["campos"]),
+                }
+            # Las MISMAS funciones que el chat (BR-3, FR-14, FR-32). Se llaman aqui, y no como otro paso del grafo,
+            # para que `registrar` siga teniendo una sola entrada: esta, despues de la decision de una persona.
+            cambios |= prioridad_sla({**estado, **cambios})
+            cambios |= regla_modo({**estado, **cambios})
+            if _es_sensible(cambios.get("categoria", estado["categoria"])):  # BR-15(b): sin folio
+                cambios |= {"modo": Modo.TRANSFERIR.value, "motivo": cambios["motivo"] or "categoria_sensible"}
+        return cambios | {
             "decision": decision,
             "aprobador_rol": config.aprobador_rol if decision != "expirado" else None,
             "decidido_en": decidido.isoformat(),
@@ -493,6 +542,14 @@ def crear_nodos(
             enviar("transferencia", asunto, cuerpo)
             respuesta = mensajes.texto_de_motivo(motivo, avisado=avisado("transferencia"))
 
+        # Un borrador manual que al aprobarse resulto critico (D-05): se cierra su aprobacion sin registrar.
+        # La condicion mira el estado de ESTE hilo, no si hay una fila pendiente: una emergencia escrita mientras
+        # otra solicitud del mismo hilo espera aprobacion (DP-15) no debe cerrarla.
+        if _es_manual(estado) and estado.get("decision") == "aprobado":
+            registro.cerrar_aprobacion(
+                empresa_id, id_hilo, "transferida", estado["decidido_en"], estado["aprobador_rol"]
+            )
+
         return {
             "respuesta": respuesta,
             "avisos": _unir_avisos(estado.get("avisos"), enviados),
@@ -542,6 +599,7 @@ def crear_nodos(
     return {
         "evaluar_riesgo": evaluar_riesgo,
         "responder_bloqueo": responder_bloqueo,
+        "armar_borrador_manual": armar_borrador_manual,
         "enrutar": enrutar,
         "verificar_senal": verificar_senal,
         "validar": validar,
@@ -606,6 +664,8 @@ def tras_evaluar_riesgo(estado: Mapping[str, Any]) -> str:
         return "responder_bloqueo"
     if salida == Salida.VACIO.value:
         return "pedir_problema"
+    if _es_manual(estado):
+        return "armar_borrador_manual"
     return "validar" if estado["es_respuesta"] else "enrutar"
 
 
@@ -638,7 +698,11 @@ def tras_verificar_formato(estado: Mapping[str, Any]) -> str:
 
 
 def tras_esperar_aprobacion(estado: Mapping[str, Any]) -> str:
-    return "registrar" if estado["decision"] == "aprobado" else "responder_sin_registro"
+    if estado["decision"] != "aprobado":
+        return "responder_sin_registro"
+    # Manual y critico (o categoria sensible): se transfiere sin folio (D-05).
+    critico = _es_manual(estado) and estado["modo"] == Modo.TRANSFERIR.value
+    return "transferir" if critico else "registrar"
 
 
 si_falla_enrutar = _si_falla_el_modelo("verificar_senal")

@@ -11,7 +11,8 @@ export interface Solicitud {
   referencia: string;
   resumen: string;
   categoria: string;
-  prioridad: Prioridad;
+  /** `null` on a manually filled draft: TI has not set it yet (SDD 015). */
+  prioridad: Prioridad | null;
   /** Momento en que vence el plazo de 24 h para decidir (ISO 8601). */
   venceEn: string;
 }
