@@ -413,6 +413,28 @@ class MesaDB:
         )
 
     @_serializado
+    def resumen_de_medicion(self, empresa_id: str) -> dict[str, Any]:
+        """Lo que piden las cifras de «Seguimiento del agente» (SDD 016): sin textos, cuentas ni identificadores.
+
+        Una conversacion que fallo y de la que salio un formulario ya medido no se cuenta dos veces. Un formulario
+        bloqueado no es una solicitud, asi que no descarta a la que fallo.
+        """
+        filas = _filas(self.conexion.execute(
+            "SELECT canal, decision_aprobacion, motivo_rechazo_o_transferencia, preguntas_seguimiento, "
+            "recibido_en, registrado_en FROM medicion AS m WHERE empresa_id = ? AND NOT EXISTS ("
+            "SELECT 1 FROM mensajes_recibidos AS r JOIN medicion AS f "
+            "ON f.empresa_id = r.empresa_id AND f.id_hilo = r.id_hilo "
+            "WHERE r.empresa_id = m.empresa_id AND r.hilo_origen = m.id_hilo "
+            "AND f.motivo_rechazo_o_transferencia IS NOT 'bloqueado')",
+            (empresa_id,),
+        ))
+        fuentes = self.conexion.execute(
+            "SELECT fuente, COUNT(DISTINCT id_hilo) FROM activaciones WHERE empresa_id = ? GROUP BY fuente",
+            (empresa_id,),
+        ).fetchall()
+        return {"filas": filas, "fuentes": dict(fuentes)}
+
+    @_serializado
     def auditar(
         self, empresa_id: str, id_hilo: str, veredicto: str, motivo: str, hora: str
     ) -> None:
