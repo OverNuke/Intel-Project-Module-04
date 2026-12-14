@@ -1,8 +1,9 @@
-# SDD 015: pasada real (servidor, web compilada y Chrome) con el modelo caído; rama 80be6cc
+# SDD 015: pasada real (servidor, web compilada y Chrome) con el modelo caído; rama 6a02e51
 422 del servidor pintado en sus campos: ok
 enviada (No conecta la VPN desde casa): en revisión
 Medio x Media -> Registrada con el folio ALFA-TI-2026-000001. El usuario ya recibió el aviso de aprobado.
 el usuario ve su folio: ok
+TI abre el ticket manual en /ti: ok
 422 del servidor pintado en sus campos: ok
 enviada (Nadie puede conectarse a la VPN): en revisión
 Alto x Alta -> Por su prioridad o categoría no se registra: no tiene folio y requiere atención inmediata.
