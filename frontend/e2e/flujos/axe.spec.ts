@@ -50,6 +50,7 @@ const PANTALLAS: Array<{ nombre: string; ruta: string; listo: string; antes?: (p
   },
   // ODD frontend-prototipo-completo: armazón, acceso, pantallas del Usuario, «Fuera de V1» y 404.
   { nombre: "Landing", ruta: "/?rol=ninguno", listo: "h1" },
+  { nombre: "Cómo medimos", ruta: "/como-medimos?rol=ninguno", listo: "h1" },
   { nombre: "Inicia sesión", ruta: "/acceso?rol=ninguno", listo: "h1" },
   {
     nombre: "Inicia sesión con errores", ruta: "/acceso?rol=ninguno", listo: "h1",

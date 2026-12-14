@@ -3,6 +3,7 @@
 import { html, type Seguro } from "../core/html.ts";
 import { icono } from "../core/icono.ts";
 import type { PantallaMontada } from "../core/router.ts";
+import { COMO_MEDIMOS } from "../domain/textos.ts";
 
 const FRENAN: ReadonlyArray<[string, string]> = [
   ["signpost", "Se clasifica mal o llega al área equivocada"],
@@ -43,7 +44,7 @@ export function montarLanding(contenedor: HTMLElement): PantallaMontada {
 <section class="lp-sec" aria-labelledby="obs-t"><h2 class="t-section sin-margen" id="obs-t">Lo que observamos</h2><p class="t-meta sin-margen" id="obs-nota">Estimaciones de un estudio en una sola organización; no son resultados de Ariadna</p><ul class="grid-3 lista-limpia" aria-describedby="obs-nota">${OBSERVAMOS.map(([valor, i, texto]) => html`<li class="card tile lp-obs"><span class="t-metric">${valor}</span>${icono(i)}<span class="t-meta lp-sub">${texto}</span></li>`)}</ul></section>
 <section class="band lp-close" aria-labelledby="cierre-t"><h2 class="t-section sin-margen" id="cierre-t">Empieza cuando quieras</h2><a class="btn btn-secondary" href="/acceso">Iniciar sesión</a></section>
 </main>
-<footer class="lp-foot">${marca()}<p class="t-meta sin-margen">Proyecto académico. Solo datos sintéticos.</p><p class="t-meta sin-margen">Ariadna no está afiliada a BMC Software. Remedy es marca de BMC Software.</p></footer>
+<footer class="lp-foot">${marca()}<p class="t-meta sin-margen">Proyecto académico. Solo datos sintéticos.</p><p class="t-meta sin-margen">Ariadna no está afiliada a BMC Software. Remedy es marca de BMC Software.</p><p class="sin-margen"><a class="link" href="/como-medimos">${COMO_MEDIMOS.titulo}</a></p></footer>
 </div></div>`.valor;
   return { desmontar: () => undefined };
 }

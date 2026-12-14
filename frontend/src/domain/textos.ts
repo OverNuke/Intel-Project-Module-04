@@ -78,3 +78,21 @@ export function textoEscalamiento(tipo: string, contacto: string, avisado = true
     : `Tu caso describe ${tipo} y necesita a ${contacto}. ${NO_PUDE_AVISAR}`;
   return `${inicio} ${NO_COMPARTIR}`;
 }
+
+/** Nota de transparencia (`screens/como-medimos.ts`, SDD 016). Texto aprobado por Keff (Q-6): no se cambia sin
+ * su aprobación. «Registro de funcionamiento», «Correo» y «Cuánto dura» dependen de cómo está desplegado. */
+export const COMO_MEDIMOS = {
+  titulo: "Cómo medimos y qué hacemos con tus datos",
+  introduccion:
+    "Ariadna es un proyecto académico. Usa solo datos sintéticos: no escribas datos reales. Esta página no es un aviso de privacidad legal.",
+  apartados: [
+    { titulo: "Qué se guarda.", texto: "Tu cuenta (nombre y correo), tu conversación, el borrador y el ticket, quién aprobó o rechazó y cuándo, y los avisos generados." },
+    { titulo: "Datos personales.", texto: "Antes de guardar la conversación o enviarla al modelo, un filtro oculta los tipos de datos que reconoce. No lo detecta todo." },
+    { titulo: "Quién procesa el texto.", texto: "El texto, ya filtrado, se envía a Gemini, de Google. Usamos el servicio de pago: Google no usa lo enviado para mejorar sus productos, y lo registra por un tiempo limitado para detectar usos prohibidos y cumplir obligaciones legales." },
+    { titulo: "Qué medimos.", texto: "De cada solicitud: el área, la categoría sugerida, si se aprobó, se rechazó, venció o se transfirió y por qué, cuántas preguntas hizo Ariadna, si se detectó una emergencia o un escalamiento, y cuándo llegó y se registró. Las cifras de «Seguimiento del agente» son hoy de ejemplo." },
+    { titulo: "Registro de funcionamiento.", texto: "Enviamos a LangSmith, un servicio de LangChain, un registro de cada solicitud: tu mensaje y las respuestas del agente, ya filtrados. Sirve para revisar cómo responde y mejorar las métricas." },
+    { titulo: "Cuánto dura.", texto: "En la versión publicada, lo que guarda el servidor se borra cuando se reinicia, se actualiza o se duerme. Los correos ya enviados permanecen en el buzón de demostración, y LangSmith conserva sus registros 14 o 180 días. No hay una opción para borrar tus datos." },
+    { titulo: "En tu navegador.", texto: "Una cookie de sesión, la fecha en que cerraste el aviso del chat y, si elegiste el modo oscuro, esa preferencia." },
+    { titulo: "Correo.", texto: "En la versión publicada, los avisos dirigidos a TI se envían por Gmail a un buzón de demostración; pueden incluir tu mensaje o un resumen, ya filtrados. Los demás avisos se guardan, pero no se envían." },
+  ],
+};

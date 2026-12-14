@@ -3,7 +3,7 @@
 // Las dos frases ya existían: la del login y la del SRS (§ escalamiento); no se escribe texto nuevo (Q-44).
 import type { Seguro } from "../core/html.ts";
 import { html } from "../core/html.ts";
-import { ENTORNO_DE_PRACTICA, NO_COMPARTIR } from "../domain/textos.ts";
+import { COMO_MEDIMOS, ENTORNO_DE_PRACTICA, NO_COMPARTIR } from "../domain/textos.ts";
 import { alerta } from "./alerta.ts";
 import { boton } from "./boton.ts";
 
@@ -14,5 +14,5 @@ export function avisoDeDatos(): Seguro {
     titulo: ENTORNO_DE_PRACTICA,
     detalle: NO_COMPARTIR,
     accion: boton({ variante: "secondary", texto: "Entendido", extra: { "data-accion": "entender-aviso" } }),
-  })}</section>`;
+  })}<a class="link" href="/como-medimos" target="_blank" rel="noopener">${COMO_MEDIMOS.titulo}</a></section>`;
 }
