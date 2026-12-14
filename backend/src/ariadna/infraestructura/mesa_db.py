@@ -400,13 +400,14 @@ class MesaDB:
             )
 
     @_serializado
-    def medir(self, fila: Mapping[str, object]) -> None:
+    def medir(self, fila: Mapping[str, object], *, reemplazar: bool = True) -> None:
+        """Una fila por hilo. Con `reemplazar=False` solo escribe si el hilo todavia no tiene la suya."""
         desconocidas = set(fila) - set(COLUMNAS_MEDICION)
         if desconocidas:
             raise ValueError(f"columnas de medicion desconocidas: {sorted(desconocidas)}")
         columnas = list(fila)
         self.conexion.execute(
-            f"INSERT OR REPLACE INTO medicion ({', '.join(columnas)}) "  # nombres validados arriba
+            f"INSERT OR {'REPLACE' if reemplazar else 'IGNORE'} INTO medicion ({', '.join(columnas)}) "  # nombres validados arriba
             f"VALUES ({', '.join('?' for _ in columnas)})",
             [fila[k] for k in columnas],
         )

@@ -13,6 +13,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
+from langgraph.config import get_config
 from langgraph.types import interrupt
 from pydantic import ValidationError
 
@@ -53,6 +54,7 @@ from ariadna.dominio.riesgo import (
 from ariadna.dominio.sla import calcular_fecha_limite
 from ariadna.grafo.avisos import armar_correo, enviar_aviso_unico
 from ariadna.grafo.estado import (
+    SUFIJO_DE_RIESGO,
     activaciones_a_dicts,
     activaciones_desde_dicts,
     senal_a_dict,
@@ -575,6 +577,9 @@ def crear_nodos(
         activaciones = activaciones_desde_dicts(estado.get("evaluacion"))
         primera = activaciones[0] if activaciones else None
         registrado = estado.get("resultado") == "registrado"
+        # La corrida auxiliar comparte `id_hilo` con la conversacion: solo mide si todavia no hay fila, para no
+        # borrar un registro ya medido (SDD 016). El escalamiento queda completo en `activaciones`.
+        auxiliar = get_config()["configurable"]["thread_id"].endswith(SUFIJO_DE_RIESGO)
         registro.medir({
             "empresa_id": estado["empresa_id"],
             "id_mensaje": estado["id_mensaje"],
@@ -593,7 +598,7 @@ def crear_nodos(
             "escalamiento_fuente": primera.fuente.value if primera else None,
             "recibido_en": estado.get("recibido_en"),
             "registrado_en": ahora() if registrado else None,
-        })
+        }, reemplazar=not auxiliar)
         return {}
 
     return {

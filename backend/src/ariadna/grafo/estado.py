@@ -16,6 +16,10 @@ from ariadna.dominio.completitud import ResultadoCompletitud
 from ariadna.dominio.riesgo import Activacion, Fuente, SenalEnrutador, TipoRiesgo
 
 
+# Hilo de la corrida auxiliar de riesgo (DP-15): la aplicacion lo arma y `medir` lo reconoce.
+SUFIJO_DE_RIESGO = ":riesgo"
+
+
 class Estado(TypedDict, total=False):
     # Entrada (la escribe `aplicacion`)
     empresa_id: str
