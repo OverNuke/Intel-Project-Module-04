@@ -64,6 +64,17 @@ def test_un_riesgo_reemplaza_una_fila_que_no_es_una_solicitud(banco, previo):
     assert fila(banco) == ("m2", None, "emergencia", 0)
 
 
+def test_un_riesgo_reemplaza_la_fila_de_un_tema_fuera_de_ti(tmp_path):
+    armado = armar_contexto(tmp_path, guiones={"enrutador": [{"ruta": "solicitud", "area": "RH"}]})
+    try:
+        enviar(armado, "Quiero pedir mis vacaciones", id_mensaje="m1")
+        assert fila(armado) == ("m1", None, None, 0)  # fuera de TI: no es una solicitud terminada
+        enviar(armado, FUEGO, id_mensaje="m2")
+        assert fila(armado) == ("m2", None, "emergencia", 0)
+    finally:
+        armado.cerrar()
+
+
 def test_un_riesgo_tras_el_reinicio_que_espera_aprobacion_tambien_cuenta(banco):
     enviar(banco, "??", id_mensaje="m1")
     enviar(banco, TEXTO_VPN, id_mensaje="m2")  # mismo hilo, esperando: la fila sigue siendo la del vacio
